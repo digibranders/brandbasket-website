@@ -30,6 +30,10 @@ describe("Ecommerce Store campaign source", () => {
 
   it("uses only configured sources and safely handles ambiguous parameters", () => {
     expect(campaignSource(["instagram", "building-standee"], "instagram")).toBe("instagram");
-    expect(campaignWhatsAppMessage(campaignSource("untrusted text"))).toBe("Hi BrandBasket! I'm interested in your managed Ecommerce Store. Can you tell me more?");
+    expect(campaignSource("untrusted text")).toBeNull();
+    expect(campaignWhatsAppMessage(campaignSource("untrusted text"))).toBe(
+      "Hi BrandBasket! I saw your Instagram offer for ₹20,000 and ₹10,000 off on e-commerce website packages. Could you share the details?",
+    );
+    expect(campaignWhatsAppMessage(null, false, "USD")).toBe("Hi BrandBasket! I'm interested in your managed Ecommerce Store. Can you tell me more?");
   });
 });

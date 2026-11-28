@@ -28,7 +28,7 @@ export function campaignSource(source: unknown, utmSource?: unknown): CampaignSo
 
 export function campaignWhatsAppMessage(source: CampaignSource | null, optedIn = false, currency: Currency = "INR"): string {
   const choice = optedIn ? " I opted in to the video testimonial offer and can share my experience after launch." : "";
-  if (source === "instagram" && currency === "INR") {
+  if (source !== "building-standee" && currency === "INR") {
     const campaign = formatMoney(ECOMMERCE_CAMPAIGN_DISCOUNT, "INR");
     const testimonial = formatMoney(ECOMMERCE_TESTIMONIAL_DISCOUNT, "INR");
     return `Hi BrandBasket! I saw your Instagram offer for ${campaign} and ${testimonial} off on e-commerce website packages.${choice} Could you share the details?`;

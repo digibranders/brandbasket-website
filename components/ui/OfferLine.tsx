@@ -26,7 +26,7 @@ export function OfferLine({ currency, offer = offerFor(currency) }: { readonly c
       </div>
       <div className="grid min-w-0 content-center gap-1 border-l border-dashed border-line px-5 py-3.5 max-[520px]:border-l-0 max-[520px]:border-t max-[420px]:px-4 max-[420px]:py-3">
         <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-          <Usual>{offer.run.was}</Usual>
+          {offer.run.was !== undefined && <Usual>{offer.run.was}</Usual>}
           <b className="num font-display text-[clamp(28px,2.7vw,34px)] font-medium leading-none tracking-[-0.035em]">{offer.run.price}</b>
           <small className="-ml-1.5 font-sans text-[13px] font-medium text-ink-2">{offer.run.unit}</small>
         </p>

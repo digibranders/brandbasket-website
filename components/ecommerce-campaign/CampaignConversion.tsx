@@ -3,6 +3,8 @@
 import dynamic from "next/dynamic";
 import { createContext, type ReactElement, type ReactNode, useContext, useState } from "react";
 import { Arrow, pillClasses } from "@/components/ui/ArrowButton";
+import { OfferLine } from "@/components/ui/OfferLine";
+import { SectionHead } from "@/components/ui/SectionHead";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { campaignWhatsAppMessage, ECOMMERCE_CAMPAIGN_PATH, type CampaignSource } from "@/content/ecommerce-campaign";
 import { trackAttrs } from "@/lib/analytics";
@@ -36,14 +38,14 @@ function useCampaignChoice(): Choice {
 export function CampaignHeroPrices({ currency }: { readonly currency: Currency }): ReactElement {
   const { optedIn } = useCampaignChoice();
   const price = ecommerceCampaignPrice(currency, optedIn);
+  const build = formatMoney(price.build, currency);
+  const maintenance = formatMoney(price.maintenance, currency);
   return (
-    <dl className="store-campaign-hero-prices">
-      <div>
-        <dt>One-time build</dt>
-        <dd>{price.campaignDiscount > 0 && <del>{formatMoney(price.list, currency)}</del>} <strong>{formatMoney(price.build, currency)}</strong></dd>
-      </div>
-      <div><dt>Maintenance</dt><dd>{formatMoney(price.maintenance, currency)}<span>/month</span></dd></div>
-    </dl>
+    <OfferLine currency={currency} offer={{
+      ariaLabel: `${build} to build your store and ${maintenance} a month for maintenance${currency === "INR" ? ", GST included" : ""}`,
+      build: { price: build, label: "to build your online store", ...(price.campaignDiscount > 0 ? { was: formatMoney(price.list, currency) } : {}) },
+      run: { price: maintenance, unit: "/month", label: currency === "INR" ? "to keep it running, incl. GST" : "to keep it running" },
+    }} />
   );
 }
 
@@ -72,7 +74,7 @@ export function CampaignConversion({ currency, source, hostedUrl, calendarEnable
       <div className="in-wrap store-campaign-offer-wrap">
         <div className="store-campaign-offer-grid">
           <div className="store-campaign-offer-copy">
-            <h2 id="store-campaign-price">Your store price.</h2>
+            <SectionHead id="store-campaign-price" className="mb-0" title={<>Your <span className="pivot">store price.</span></>} />
             <p>A one-time price for the build. A separate monthly plan keeps the store hosted, maintained and supported.</p>
             {currency === "INR" ? (
               <label className="store-campaign-toggle">
@@ -97,7 +99,7 @@ export function CampaignConversion({ currency, source, hostedUrl, calendarEnable
                 <dd>{money(price.maintenance)} <small>/ month</small></dd>
               </div>
             </dl>
-            <div className="store-campaign-actions">
+            <div className="cta-pair">
               {calendarEnabled ? (
                 <a href="#store-campaign-booking" aria-controls="store-campaign-booking" aria-expanded={calendarOpen} onClick={() => setCalendarOpen(true)} className={pillClasses("md", "action")} {...trackAttrs("cta_click", "ecommerce_campaign_booking")}>
                   Book a store planning call <Arrow size="md" />

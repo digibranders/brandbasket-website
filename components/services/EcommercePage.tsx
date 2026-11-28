@@ -1,12 +1,17 @@
-import { ArrowDown, CheckCircle, CreditCard, Gauge, Package, RocketLaunch, ShieldCheck, Storefront, Truck } from "@phosphor-icons/react/dist/ssr";
+import { Check, CreditCard, Gauge, Package, RocketLaunch, ShieldCheck, Storefront, Truck } from "@phosphor-icons/react/dist/ssr";
 import type { ReactElement } from "react";
 import { JsonLd } from "@/components/JsonLd";
 import { Reveal } from "@/components/motion/Reveal";
 import { ArrowButton } from "@/components/ui/ArrowButton";
 import { ArrowLink } from "@/components/ui/ArrowLink";
+import { Band } from "@/components/ui/Band";
+import { OfferLine } from "@/components/ui/OfferLine";
+import { Section } from "@/components/ui/Section";
+import { SectionHead } from "@/components/ui/SectionHead";
 import { Faq } from "@/components/ui/Faq";
 import { StepsList } from "@/components/ui/StepsList";
 import { ECOMMERCE_FAQ, ECOMMERCE_HERO, ECOMMERCE_LABEL, ECOMMERCE_MODULES, ECOMMERCE_PATH, ECOMMERCE_SCOPE, ECOMMERCE_STEPS } from "@/content/ecommerce";
+import { websiteOfferFor } from "@/content/home";
 import { type Currency, formatMoney } from "@/lib/currency";
 import { planPrice, siteBuildPrice } from "@/lib/pricing";
 import { breadcrumbJsonLd, ecommerceServiceJsonLd, faqJsonLd } from "@/lib/seo/jsonld";
@@ -29,87 +34,87 @@ export function EcommercePage({ currency }: { readonly currency: Currency }): Re
             <span className="ecommerce-hero-label">{ECOMMERCE_HERO.label}</span>
             <h1 id="ecommerce-heading"><span>{ECOMMERCE_HERO.headline}</span>{" "}<em>{ECOMMERCE_HERO.accent}</em></h1>
             <p>{ECOMMERCE_HERO.body}</p>
-            <div className="ecommerce-hero-pricing">
-              <dl className="ecommerce-price">
-                <div><dt>One-time build</dt><dd>{build}</dd></div>
-                <div><dt>Monthly maintenance</dt><dd>{maintenance}</dd></div>
-              </dl>
-              {currency === "INR" ? <small>GST included</small> : null}
-            </div>
+            <OfferLine currency={currency} offer={websiteOfferFor("ecommerce", currency)} />
             <div className="cta-pair">
               <ArrowButton href={checkout} location="ecommerce_hero">{ECOMMERCE_HERO.cta}</ArrowButton>
-              <a className="ecommerce-jump" href="#store-dashboard">Explore the dashboard <ArrowDown size={16} aria-hidden="true" /></a>
+              <ArrowLink href="#store-dashboard">Explore the dashboard</ArrowLink>
             </div>
           </div>
           <EcommerceOrderJourney />
         </div>
       </section>
 
-      <section id="store-dashboard" className="ecommerce-merchant" aria-labelledby="ecommerce-merchant-heading">
-        <span id="follow-an-order" className="ecommerce-merchant-anchor" aria-hidden="true" />
-        <div className="in-wrap ecommerce-merchant-layout">
-          <Reveal className="ecommerce-merchant-intro">
-            <h2 id="ecommerce-merchant-heading">Run your store from one dashboard.</h2>
-            <p>See what needs packing, update your catalog and keep stock accurate. We’ll show your team how to use the dashboard at handover.</p>
+      <Band tone="sunken">
+        <Section id="store-dashboard" className="ecommerce-anchor ecommerce-merchant-layout" labelledBy="ecommerce-merchant-heading">
+          <span id="follow-an-order" className="ecommerce-merchant-anchor" aria-hidden="true" />
+          <Reveal>
+            <SectionHead id="ecommerce-merchant-heading" className="mb-0" title={<>Run your store <span className="pivot">from one dashboard.</span></>} lede="See what needs packing, update your catalog and keep stock accurate. We’ll show your team how to use the dashboard at handover." />
           </Reveal>
           <Reveal><EcommerceMerchantPreview /></Reveal>
-        </div>
-      </section>
+        </Section>
+      </Band>
 
-      <section id="store-includes" className="in-wrap ecommerce-section" aria-labelledby="ecommerce-includes">
-        <Reveal><h2 id="ecommerce-includes">What’s included in the build.</h2></Reveal>
-        <ul className="ecommerce-modules">
-          {ECOMMERCE_MODULES.map(({ title, body }, index) => {
-            const Icon = MODULE_ICONS[index];
-            return <li key={title}><Reveal delay={(index % 3) * 45}><Icon size={28} weight="duotone" aria-hidden="true" /><h3>{title}</h3><p>{body}</p></Reveal></li>;
-          })}
-        </ul>
-      </section>
+      <Band tone="ink">
+        <section id="store-includes" data-dock-hide className="in-wrap ecommerce-anchor py-[clamp(56px,8vw,112px)]" aria-labelledby="ecommerce-includes">
+          <Reveal><SectionHead id="ecommerce-includes" onDark title={<>What’s included <span className="pivot">in the build.</span></>} /></Reveal>
+          <ul className="ecommerce-modules">
+            {ECOMMERCE_MODULES.map(({ title, body }, index) => {
+              const Icon = MODULE_ICONS[index];
+              return (
+                <li key={title}>
+                  <Reveal className="ecommerce-module" delay={(index % 3) * 45}>
+                    <span className="ecommerce-module-icon"><Icon size={23} weight="duotone" aria-hidden="true" /></span>
+                    <div><h3>{title}</h3><p>{body}</p></div>
+                  </Reveal>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      </Band>
 
-      <section className="in-wrap ecommerce-section" aria-labelledby="ecommerce-launch">
-        <Reveal>
-          <h2 id="ecommerce-launch">From kickoff to launch.</h2>
-          <p>Our target is 21 days once your catalog, brand assets and setup requirements are ready.</p>
-        </Reveal>
-        <StepsList steps={ECOMMERCE_STEPS} layout="columns" />
-      </section>
-
-      <section className="ecommerce-scope" aria-labelledby="ecommerce-scope-heading">
-        <div className="in-wrap ecommerce-section">
-          <Reveal><h2 id="ecommerce-scope-heading">What your price covers.</h2></Reveal>
+      <Band tone="glow">
+        <Section labelledBy="ecommerce-scope-heading">
+          <Reveal><SectionHead id="ecommerce-scope-heading" title="What your price covers." /></Reveal>
           <div className="ecommerce-scope-grid">
-            <div>
-              <Storefront size={28} weight="duotone" aria-hidden="true" />
+            <article className="glass-panel">
+              <Storefront className="ecommerce-scope-icon" size={28} weight="duotone" aria-hidden="true" />
               <h3>{build} to build</h3>
-              <ul>{ECOMMERCE_SCOPE.build.map((item) => <li key={item}>{item}</li>)}</ul>
-            </div>
-            <div>
-              <ShieldCheck size={28} weight="duotone" aria-hidden="true" />
+              <ul>{ECOMMERCE_SCOPE.build.map((item) => <li key={item}><Check size={17} aria-hidden="true" />{item}</li>)}</ul>
+            </article>
+            <article className="glass-panel glass-panel-warm">
+              <ShieldCheck className="ecommerce-scope-icon" size={28} weight="duotone" aria-hidden="true" />
               <h3>{maintenance} per month</h3>
-              <ul>{ECOMMERCE_SCOPE.maintenance.map((item) => <li key={item}>{item}</li>)}</ul>
-            </div>
+              <ul>{ECOMMERCE_SCOPE.maintenance.map((item) => <li key={item}><Check size={17} aria-hidden="true" />{item}</li>)}</ul>
+            </article>
           </div>
-          <p>{ECOMMERCE_SCOPE.note}</p>
-        </div>
-      </section>
+          <p className="mt-5 max-w-[67ch] text-ink-2">{ECOMMERCE_SCOPE.note}</p>
+        </Section>
+      </Band>
 
-      <section className="in-wrap ecommerce-section ecommerce-split" aria-labelledby="ecommerce-faq">
-        <div>
-          <h2 id="ecommerce-faq">Questions about your store?</h2>
-          <p>Third-party services and larger jobs, such as migrations or custom integrations, are scoped before work starts.</p>
-        </div>
-        <Faq items={ECOMMERCE_FAQ} id="ecommerce-faq-items" />
-      </section>
+      <Section labelledBy="ecommerce-launch">
+        <Reveal>
+          <SectionHead id="ecommerce-launch" title="From kickoff to launch." lede="Our target is 21 days once your catalog, brand assets and setup requirements are ready." />
+          <StepsList steps={ECOMMERCE_STEPS} layout="columns" />
+        </Reveal>
+      </Section>
 
-      <section className="ecommerce-closing" aria-labelledby="ecommerce-start">
-        <div className="in-wrap ecommerce-split">
-          <div><CheckCircle size={30} weight="duotone" aria-hidden="true" /><h2 id="ecommerce-start">Ready to open your store?</h2></div>
-          <div className="ecommerce-closing-actions">
+      <Band tone="sunken">
+        <Section className="ecommerce-split" labelledBy="ecommerce-faq">
+          <SectionHead id="ecommerce-faq" className="mb-0" title={<>Questions <span className="pivot">about your store?</span></>} lede="Third-party services and larger jobs, such as migrations or custom integrations, are scoped before work starts." />
+          <Faq items={ECOMMERCE_FAQ} id="ecommerce-faq-items" />
+        </Section>
+      </Band>
+
+      <Section labelledBy="ecommerce-start">
+        <div className="ecommerce-closing">
+          <SectionHead id="ecommerce-start" className="mb-0" title="Ready to open your store?" />
+          <div className="cta-pair">
             <ArrowButton href={checkout} location="ecommerce_footer">{ECOMMERCE_HERO.cta}</ArrowButton>
             <ArrowLink href="/services/managed-website">Explore Business Website Management</ArrowLink>
           </div>
         </div>
-      </section>
+      </Section>
       <JsonLd data={ecommerceServiceJsonLd(currency)} />
       <JsonLd data={faqJsonLd(ECOMMERCE_FAQ)} />
       <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: ECOMMERCE_LABEL, path: ECOMMERCE_PATH }])} />

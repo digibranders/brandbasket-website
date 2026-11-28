@@ -144,7 +144,6 @@ export function EcommerceOrderJourney(): ReactElement {
             return <div key={id} data-active={id === stage.id}><Icon size={23} weight="duotone" /><span>{label}</span></div>;
           })}
         </div>
-        <div className="ecommerce-order-signal" key={stage.id}><span />{stage.signal}</div>
       </div>
       <div className="ecommerce-order-controls" role="group" aria-label="Explore the order journey">
         {ECOMMERCE_ORDER_STEPS.map(({ id, label }, stepIndex) => {
@@ -170,6 +169,7 @@ export function EcommerceOrderJourney(): ReactElement {
             <div key={id} className="ecommerce-order-measure" aria-hidden="true"><strong>{title}</strong><p>{detail}</p></div>
           ))}
         </div>
+        <span className="ecommerce-order-signal" aria-hidden="true"><span />{stage.signal}</span>
       </div>
     </figure>
   );

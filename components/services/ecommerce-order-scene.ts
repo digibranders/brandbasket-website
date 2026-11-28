@@ -24,23 +24,34 @@ const STATIONS = {
 } as const satisfies Readonly<Record<OrderStage, readonly [number, number]>>;
 
 type Vector = readonly [number, number, number];
-type Colour = "skin" | "line" | "red" | "rubber" | "ink" | "slate" | "sand" | "gold" | "kraft" | "paper" | "teal" | "mint" | "glass";
+type Colour = "skin" | "line" | "red" | "rubber" | "ink" | "slate" | "sand" | "gold" | "kraft" | "paper" | "wood" | "mint" | "glass";
 
-const PALETTE: Readonly<Record<Colour, Vector>> = {
-  skin: [0.69, 0.44, 0.31],
-  line: [0.34, 0.43, 0.39],
-  red: [0.91, 0.42, 0.26],
-  rubber: [0.065, 0.085, 0.088],
-  ink: [0.13, 0.15, 0.16],
-  slate: [0.23, 0.27, 0.28],
-  sand: [0.74, 0.63, 0.47],
-  gold: [0.88, 0.61, 0.31],
-  kraft: [0.65, 0.42, 0.22],
-  paper: [0.98, 0.93, 0.82],
-  teal: [0.14, 0.41, 0.38],
-  mint: [0.53, 0.83, 0.65],
-  glass: [0.31, 0.52, 0.50],
+const COLOUR_TOKENS: Readonly<Record<Colour, string>> = {
+  skin: "--rim-light",
+  line: "--rim-deep",
+  red: "--error",
+  rubber: "--ink-2",
+  ink: "--ink",
+  slate: "--weave-deep",
+  sand: "--rim-light",
+  gold: "--rattan",
+  kraft: "--rattan-ink",
+  paper: "--surface",
+  wood: "--c-site",
+  mint: "--sage-on-ink",
+  glass: "--ink-2",
 };
+
+function sceneColour(styles: CSSStyleDeclaration, colour: Colour): Vector {
+  const token = COLOUR_TOKENS[colour];
+  const value = styles.getPropertyValue(token).trim().replace(/^#([\da-f])([\da-f])([\da-f])$/i, "#$1$1$2$2$3$3");
+  if (!/^#[\da-f]{6}$/i.test(value)) throw new Error(`Expected a hex colour for ${token}.`);
+  return [
+    Number.parseInt(value.slice(1, 3), 16) / 255,
+    Number.parseInt(value.slice(3, 5), 16) / 255,
+    Number.parseInt(value.slice(5, 7), 16) / 255,
+  ];
+}
 
 const VERTEX = `
   attribute vec3 position;
@@ -87,7 +98,7 @@ function alignLimb(mesh: Mesh, from: Vec3, to: Vec3): void {
   mesh.lookAt(to, true);
 }
 
-function buildWorkshop(gl: OGLRenderingContext): {
+function buildWorkshop(gl: OGLRenderingContext, styles: CSSStyleDeclaration): {
   readonly world: Transform;
   readonly awning: Transform;
   readonly lift: Transform;
@@ -119,7 +130,7 @@ function buildWorkshop(gl: OGLRenderingContext): {
   function paint(colour: Colour): Program {
     const existing = paints.get(colour);
     if (existing !== undefined) return existing;
-    const material = new Program(gl, { vertex: VERTEX, fragment: FRAGMENT, uniforms: { uColour: { value: PALETTE[colour] } } });
+    const material = new Program(gl, { vertex: VERTEX, fragment: FRAGMENT, uniforms: { uColour: { value: sceneColour(styles, colour) } } });
     paints.set(colour, material);
     return material;
   }
@@ -151,10 +162,10 @@ function buildWorkshop(gl: OGLRenderingContext): {
   solid(world, "rubber", [.55, .02, -.14], [10.03, .06, .72]);
   solid(world, "rubber", [5.28, .021, .47], [.72, .06, 1.94]);
   for (const z of [-.48, .20]) {
-    solid(world, "teal", [.54, .072, z], [10.02, .09, .073]);
+    solid(world, "wood", [.54, .072, z], [10.02, .09, .073]);
   }
   for (const x of [4.94, 5.62]) {
-    solid(world, "teal", [x, .073, .50], [.075, .09, 1.85]);
+    solid(world, "wood", [x, .073, .50], [.075, .09, 1.85]);
   }
   for (let x = -4.37; x < 5.25; x += .24) {
     solid(world, "line", [x, .059, -.14], [.11, .038, .60]);
@@ -172,10 +183,10 @@ function buildWorkshop(gl: OGLRenderingContext): {
   }
 
   const catalog = assembly(world, STATIONS.catalog[0], 0, STATIONS.catalog[1]);
-  solid(catalog, "teal", [0, 1.0, -.45], [1.92, 1.96, .16]);
-  for (const x of [-.9, .9]) solid(catalog, "teal", [x, 1.0, 0], [.14, 1.98, .9]);
+  solid(catalog, "wood", [0, 1.0, -.45], [1.92, 1.96, .16]);
+  for (const x of [-.9, .9]) solid(catalog, "wood", [x, 1.0, 0], [.14, 1.98, .9]);
   for (const y of [.16, .74, 1.33, 2.0]) solid(catalog, "sand", [0, y, 0], [1.92, .094, .88]);
-  for (const [x, y, colour] of [[-.5, .38, "gold"], [.27, .38, "paper"], [-.5, .94, "teal"], [.44, .94, "kraft"], [-.42, 1.54, "mint"]] as const) {
+  for (const [x, y, colour] of [[-.5, .38, "gold"], [.27, .38, "paper"], [-.5, .94, "wood"], [.44, .94, "kraft"], [-.42, 1.54, "mint"]] as const) {
     solid(catalog, colour, [x, y, .10], [.39, .33, .46]);
   }
   for (const y of [.20, .78, 1.37]) {
@@ -184,19 +195,19 @@ function buildWorkshop(gl: OGLRenderingContext): {
   }
   solid(catalog, "paper", [0, 2.12, .33], [1.77, .16, .18]);
   for (const [index, height] of [.06, .11, .08, .11, .06].entries()) {
-    solid(catalog, "teal", [-.56 + index * .13, 2.12, .431], [.052, height, .025]);
+    solid(catalog, "wood", [-.56 + index * .13, 2.12, .431], [.052, height, .025]);
   }
   const lift = assembly(world, ...LIFT_DOCK);
-  solid(world, "teal", [-3.39, .86, .38], [.12, 1.78, .16]);
+  solid(world, "wood", [-3.39, .86, .38], [.12, 1.78, .16]);
   solid(world, "sand", [-3.39, .05, .38], [.32, .12, .28]);
-  solid(lift, "teal", [0, -.008, .19], [.44, .084, .19]);
+  solid(lift, "wood", [0, -.008, .19], [.44, .084, .19]);
   for (const x of [-.12, .12]) {
     solid(lift, "gold", [x, 0, -.10], [.085, .045, .73]);
   }
 
   // The storefront uses the BrandBasket awning colours and a window facing the order track.
   const shop = assembly(world, STATIONS.storefront[0], 0, STATIONS.storefront[1]);
-  solid(shop, "teal", [0, .74, 0], [2.36, 1.48, 1.68]);
+  solid(shop, "wood", [0, .74, 0], [2.36, 1.48, 1.68]);
   solid(shop, "ink", [0, 1.58, 0], [2.51, .17, 1.81]);
   solid(shop, "sand", [0, 1.69, .71], [2.34, .10, .25]);
   for (const x of [-1.05, 1.05]) solid(shop, "paper", [x, .76, .92], [.07, 1.24, .12]);
@@ -218,9 +229,9 @@ function buildWorkshop(gl: OGLRenderingContext): {
   solid(shop, "paper", [-.5, .63, 1.08], [.045, .29, .022]);
 
   const terminal = assembly(world, STATIONS.checkout[0], 0, STATIONS.checkout[1]);
-  solid(terminal, "teal", [0, .13, 0], [1.68, .26, 1.22]);
+  solid(terminal, "wood", [0, .13, 0], [1.68, .26, 1.22]);
   solid(terminal, "ink", [0, .72, -.12], [.24, 1.17, .34]);
-  solid(terminal, "teal", [0, 1.37, 0], [1.62, .99, .2]);
+  solid(terminal, "wood", [0, 1.37, 0], [1.62, .99, .2]);
   solid(terminal, "ink", [0, 1.37, .115], [1.43, .81, .055]);
   solid(terminal, "mint", [0, .68, .14], [.8, .05, .1]);
   solid(terminal, "slate", [.13, .82, .44], [.55, .16, .42]);
@@ -235,10 +246,10 @@ function buildWorkshop(gl: OGLRenderingContext): {
   solid(card, "ink", [.12, -.08, .044], [.17, .045, .022]);
 
   const orders = assembly(world, STATIONS.orders[0], 0, STATIONS.orders[1]);
-  solid(orders, "teal", [0, .21, 0], [1.85, .42, 1.15]);
+  solid(orders, "wood", [0, .21, 0], [1.85, .42, 1.15]);
   solid(orders, "sand", [0, .46, 0], [1.95, .14, 1.21]);
   solid(orders, "ink", [-.32, .72, -.14], [.27, .48, .29]);
-  solid(orders, "teal", [-.28, 1.17, -.16], [1.25, .88, .20]);
+  solid(orders, "wood", [-.28, 1.17, -.16], [1.25, .88, .20]);
   solid(orders, "slate", [-.28, 1.17, -.045], [1.10, .72, .045]);
   for (const y of [.96, 1.13, 1.30]) {
     solid(orders, "mint", [-.68, y, -.014], [.09, .077, .025]);
@@ -246,7 +257,7 @@ function buildWorkshop(gl: OGLRenderingContext): {
   }
   solid(orders, "ink", [.59, .61, .31], [.59, .27, .48]);
   solid(orders, "glass", [.59, .71, .554], [.41, .045, .025]);
-  solid(orders, "teal", [-.30, .55, .36], [.79, .06, .25]);
+  solid(orders, "wood", [-.30, .55, .36], [.79, .06, .25]);
   for (const x of [-.54, -.37, -.20, -.03]) solid(orders, "sand", [x, .586, .37], [.10, .014, .10]);
   const orderSlip = assembly(orders, .59, .75, .42);
   solid(orderSlip, "paper", [0, 0, 0], [.36, .05, .48]);
@@ -254,23 +265,23 @@ function buildWorkshop(gl: OGLRenderingContext): {
 
   const packing = assembly(world, STATIONS.packing[0], 0, STATIONS.packing[1]);
   for (const x of [-.75, .75]) {
-    for (const z of [-.4, .4]) solid(packing, "teal", [x, .44, z], [.16, .88, .16]);
+    for (const z of [-.4, .4]) solid(packing, "wood", [x, .44, z], [.16, .88, .16]);
   }
   solid(packing, "sand", [0, .94, 0], [1.92, .17, 1.36]);
   solid(packing, "slate", [0, .32, 0], [1.63, .1, .9]);
   solid(packing, "glass", [0, 1.029, 0], [.80, .025, .79]);
-  solid(packing, "teal", [-.67, 1.18, -.39], [.37, .31, .29]);
+  solid(packing, "wood", [-.67, 1.18, -.39], [.37, .31, .29]);
   solid(packing, "paper", [-.67, 1.35, -.39], [.30, .039, .24]);
   for (const z of [-.43, -.29]) solid(packing, "kraft", [.59, 1.09, z], [.42, .12, .12]);
 
   // A lift table lines up with the sorter and then the packing bench.
-  solid(world, "teal", [5.28, .055, 1.03], [.77, .12, .78]);
+  solid(world, "wood", [5.28, .055, 1.03], [.77, .12, .78]);
   const packingScissor = [
     solid(world, "sand", [5.28, .08, .81], [.11, .14, .095]),
     solid(world, "sand", [5.28, .08, .81], [.11, .14, .095]),
   ] as const;
   const packingLift = assembly(world, 5.28, .055, 1.03);
-  solid(packingLift, "teal", [0, -.012, 0], [.76, .06, .73]);
+  solid(packingLift, "wood", [0, -.012, 0], [.76, .06, .73]);
   for (const z of [-.24, -.12, 0, .12, .24]) solid(packingLift, "line", [0, .020, z], [.61, .024, .076]);
 
   // Align the chute with the parcel's route from the packing bench to the road.
@@ -280,7 +291,7 @@ function buildWorkshop(gl: OGLRenderingContext): {
   const rampLength = Math.hypot(rampDrop, rampRun);
   const chute = assembly(world, rampStart[0], (rampStart[1] + rampEnd[1]) / 2 - .28, (rampStart[2] + rampEnd[2]) / 2);
   chute.rotation.x = Math.atan2(rampDrop, rampRun);
-  solid(chute, "teal", [0, -.037, 0], [.76, .08, rampLength]);
+  solid(chute, "wood", [0, -.037, 0], [.76, .08, rampLength]);
   for (const x of [-.37, .37]) solid(chute, "sand", [x, .029, 0], [.05, .085, rampLength]);
   for (let index = 1; index < 12; index++) {
     solid(chute, "line", [0, .016, rampLength * (index / 12 - .5)], [.68, .044, .075]);
@@ -305,9 +316,9 @@ function buildWorkshop(gl: OGLRenderingContext): {
   solid(rightFlap, "gold", [-.147, 0, 0], [.294, .037, .5]);
 
   const tracking = assembly(world, 1.18, 0, 1.52);
-  solid(tracking, "teal", [0, .14, 0], [1.40, .28, .80]);
+  solid(tracking, "wood", [0, .14, 0], [1.40, .28, .80]);
   solid(tracking, "ink", [0, .53, -.14], [.18, .66, .24]);
-  solid(tracking, "teal", [0, .97, -.14], [1.12, .7, .18]);
+  solid(tracking, "wood", [0, .97, -.14], [1.12, .7, .18]);
   solid(tracking, "ink", [0, .97, -.034], [1.00, .57, .048]);
   solid(tracking, "glass", [-.22, .91, 0], [.39, .16, .02]).rotation.z = -.25;
   solid(tracking, "glass", [.18, 1.04, 0], [.42, .15, .02]).rotation.z = .26;
@@ -316,22 +327,22 @@ function buildWorkshop(gl: OGLRenderingContext): {
   const van = assembly(world, STATIONS.delivery[0], 0, STATIONS.delivery[1]);
   van.rotation.y = Math.PI;
   solid(van, "ink", [0, .29, 0], [1.96, .21, .91]);
-  solid(van, "teal", [-.32, 1.21, 0], [1.34, .09, .89]);
-  solid(van, "teal", [.33, .76, 0], [.09, .85, .89]);
-  for (const z of [-.40, .40]) solid(van, "teal", [-.32, .78, z], [1.34, .82, .09]);
+  solid(van, "wood", [-.32, 1.21, 0], [1.34, .09, .89]);
+  solid(van, "wood", [.33, .76, 0], [.09, .85, .89]);
+  for (const z of [-.40, .40]) solid(van, "wood", [-.32, .78, z], [1.34, .82, .09]);
   const cargoDoor = solid(van, "glass", [-1.0, .78, 0], [.07, .78, .74]);
   solid(van, "sand", [-.32, .37, 0], [1.34, .07, .82]);
   for (const side of [-1, 1]) {
     solid(van, "paper", [-.35, .89, side * .453], [.99, .45, .026]);
     solid(van, "kraft", [-.57, .88, side * .474], [.18, .22, .021]);
     solid(van, "gold", [-.57, .99, side * .474], [.19, .045, .023]);
-    solid(van, "teal", [-.24, .92, side * .474], [.32, .046, .022]);
-    solid(van, "teal", [-.29, .83, side * .474], [.22, .035, .022]);
+    solid(van, "wood", [-.24, .92, side * .474], [.32, .046, .022]);
+    solid(van, "wood", [-.29, .83, side * .474], [.22, .035, .022]);
     solid(van, "red", [-.97, .52, side * .449], [.11, .13, .05]);
   }
   solid(van, "paper", [-.45, 1.26, 0], [.47, .033, .47]);
   solid(van, "gold", [-.45, 1.28, 0], [.25, .02, .19]);
-  solid(van, "teal", [.68, .57, 0], [.68, .57, .91]);
+  solid(van, "wood", [.68, .57, 0], [.68, .57, .91]);
   solid(van, "glass", [.71, .94, 0], [.5, .25, .76]);
   solid(van, "paper", [1.03, .49, .27], [.06, .13, .19]);
   solid(van, "paper", [1.03, .49, -.27], [.06, .13, .19]);
@@ -343,7 +354,7 @@ function buildWorkshop(gl: OGLRenderingContext): {
       wheel.rotation.x = Math.PI / 2;
       wheel.setParent(hub);
       solid(hub, "sand", [0, 0, Math.sign(z) * .073], [.21, .21, .025]);
-      solid(hub, "teal", [0, 0, Math.sign(z) * .09], [.08, .08, .018]);
+      solid(hub, "wood", [0, 0, Math.sign(z) * .09], [.08, .08, .018]);
       wheels.push(hub);
     }
   }
@@ -351,12 +362,12 @@ function buildWorkshop(gl: OGLRenderingContext): {
   const entrance = assembly(world, -4.65, 0, CUSTOMER_POSITION[2] - .92);
   solid(entrance, "sand", [.35, .045, .35], [2.64, .11, 1.61]);
   solid(entrance, "paper", [-.16, .89, -.18], [1.53, 1.71, .39]);
-  solid(entrance, "teal", [-.24, .77, .034], [.61, 1.26, .09]);
+  solid(entrance, "wood", [-.24, .77, .034], [.61, 1.26, .09]);
   solid(entrance, "glass", [-.24, 1.07, .086], [.43, .38, .045]);
   solid(entrance, "gold", [-.04, .68, .104], [.074, .095, .048]);
   solid(entrance, "ink", [-.16, 1.76, -.14], [1.66, .14, .63]);
   solid(entrance, "gold", [-.16, 1.70, .193], [1.62, .085, .084]);
-  solid(entrance, "teal", [.49, .34, .28], [.24, .26, .25]);
+  solid(entrance, "wood", [.49, .34, .28], [.24, .26, .25]);
   solid(entrance, "mint", [.49, .51, .28], [.22, .24, .19]);
   solid(entrance, "ink", [-.21, .112, .47], [.70, .035, .35]);
 
@@ -370,7 +381,7 @@ function buildWorkshop(gl: OGLRenderingContext): {
   const legs = [-1, 1].map((side): Transform => {
     solid(customer, "ink", [side * .079, 1.448, .169], [.039, .036, .018]);
     const leg = assembly(customer, side * .117, .65, 0);
-    solid(leg, "teal", [0, -.28, 0], [.17, .56, .19]);
+    solid(leg, "wood", [0, -.28, 0], [.17, .56, .19]);
     solid(leg, "ink", [0, -.577, .071], [.19, .14, .31]);
     return leg;
   });
@@ -385,7 +396,7 @@ function buildWorkshop(gl: OGLRenderingContext): {
   const careLights: Mesh[] = [];
   for (const x of [-.55, .13, .81]) {
     const h = x < 0 ? .88 : x < .5 ? 1.12 : .78;
-    solid(care, "teal", [x, h / 2, 0], [.57, h, .68]);
+    solid(care, "wood", [x, h / 2, 0], [.57, h, .68]);
     solid(care, "ink", [x, h / 2, .35], [.46, h * .81, .07]);
     solid(care, "sand", [x, h - .18, .4], [.25, .048, .038]);
     for (const y of [.25, .40]) careLights.push(solid(care, "mint", [x + .11, y, .401], [.082, .07, .034]));
@@ -453,7 +464,7 @@ export function createOrderScene(canvas: HTMLCanvasElement, host: HTMLElement): 
   // Keep the camera's vertical axis perpendicular to the long edge of the base.
   camera.up.set(0, camera.position.z - target.z, target.y - camera.position.y).normalize();
   camera.lookAt(target);
-  const workshop = buildWorkshop(gl);
+  const workshop = buildWorkshop(gl, getComputedStyle(host));
   const bounds = workshopViewBounds(workshop.world, camera);
   let stage: OrderStage = "catalog";
   let playhead = 0;

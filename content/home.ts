@@ -35,7 +35,7 @@ export type HomeIconKey =
 export interface OfferLineContent {
   readonly ariaLabel: string;
   readonly build: { readonly was?: string; readonly price: string; readonly label: string };
-  readonly run: { readonly was: string; readonly price: string; readonly unit: string; readonly label: string };
+  readonly run: { readonly was?: string; readonly price: string; readonly unit: string; readonly label: string };
 }
 
 /** The "0 + monthly" offer line. Shared by the homepage hero and the pricing hero. Rupees end with ", incl. GST"; dollars drop it. */

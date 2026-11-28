@@ -18,6 +18,7 @@
     radial-gradient(ellipse 70% 40% at 68% 90%, color-mix(in srgb, var(--rattan) 30%, transparent), transparent 70%),
     linear-gradient(180deg, color-mix(in srgb, var(--ink) 94%, white), var(--ink));
 }
+.band-ink .pivot { color: var(--rattan); }
 @media (min-width: 1000px) {
   .band-ink {
     background:

@@ -13,16 +13,19 @@ import { CAMPAIGN_FAQ, CAMPAIGN_STEPS, campaignSource, ECOMMERCE_CAMPAIGN_PATH }
 import { ECOMMERCE_SCOPE } from "@/content/ecommerce";
 import { currencyParam } from "@/lib/currency";
 import { faqJsonLd } from "@/lib/seo/jsonld";
-import { pageMetadata } from "@/lib/seo/metadata";
+import { ECOMMERCE_OFFER_SHARE_IMAGE_META, pageMetadata } from "@/lib/seo/metadata";
 import { campaignCalendarConfig } from "@/lib/server-ecommerce-calendar";
 import "./campaign.css";
 
-export const metadata: Metadata = pageMetadata({
-  path: ECOMMERCE_CAMPAIGN_PATH,
-  title: "Managed Ecommerce Store | BrandBasket",
-  description: "Explore BrandBasket's managed ecommerce store, from storefront and checkout to launch and ongoing support.",
-  noindex: true,
-});
+export const metadata: Metadata = pageMetadata(
+  {
+    path: ECOMMERCE_CAMPAIGN_PATH,
+    title: "Managed Ecommerce Store | BrandBasket",
+    description: "Explore BrandBasket's managed ecommerce store, from storefront and checkout to launch and ongoing support.",
+    noindex: true,
+  },
+  { image: ECOMMERCE_OFFER_SHARE_IMAGE_META },
+);
 
 interface PageProps {
   readonly params: Promise<{ readonly currency: string }>;

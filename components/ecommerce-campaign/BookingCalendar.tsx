@@ -2,6 +2,7 @@
 
 import { CalendarDots } from "@phosphor-icons/react";
 import { type FormEvent, type ReactElement, useEffect, useRef, useState } from "react";
+import { useCurrency } from "@/components/currency/CurrencyProvider";
 import { useFormToken } from "@/components/start/use-form-token";
 import { FORM_TOKEN_FIELD, HONEYPOT_FIELDS } from "@/lib/security/form-fields";
 import { ArrowSubmitButton } from "@/components/ui/ArrowButton";
@@ -34,6 +35,7 @@ export default function BookingCalendar({ source, testimonialOptIn, fallback }: 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
+  const currency = useCurrency();
   const submitLock = useRef(false);
   const readyToken = useFormToken();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -122,7 +124,7 @@ export default function BookingCalendar({ source, testimonialOptIn, fallback }: 
     ?? days.find(({ date }) => calendarMonth(date) === visibleMonth);
   const contact = (
     <div className="store-campaign-actions">
-      <WhatsAppButton location="ecommerce_campaign_calendar" message={campaignWhatsAppMessage(source, testimonialOptIn)} />
+      <WhatsAppButton location="ecommerce_campaign_calendar" message={campaignWhatsAppMessage(source, testimonialOptIn, currency)} />
       {fallback && <a className="store-campaign-link" href={fallback} target="_blank" rel="noopener noreferrer">Open Cal.com</a>}
     </div>
   );

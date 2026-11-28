@@ -11,7 +11,7 @@ describe("service pages", () => {
   it("lists the three pages, at their own addresses, without any price", () => {
     expect(SERVICE_PAGES.map((page) => page.id)).toEqual([...PLAN_IDS]);
     expect(SERVICE_PAGES.map((page) => page.path)).toEqual([
-      "/services/managed-website",
+      "/services/business-website",
       "/services/social-media-management",
       "/services/paid-ads-management",
     ]);

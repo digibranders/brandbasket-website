@@ -31,6 +31,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/start", destination: "/website-landing-page", permanent: false },
+      { source: "/services/managed-website", destination: "/services/business-website", permanent: true },
       { source: "/services/social-media-and-ads", destination: "/services/social-media-management", permanent: true },
       { source: "/services/local-seo-aeo", destination: "/", permanent: true },
     ];

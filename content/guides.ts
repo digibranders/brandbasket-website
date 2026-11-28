@@ -38,7 +38,7 @@ export interface GuidePageContent {
 export const GUIDE_COPY = {
   faqHeading: "Common questions.",
   nextHeading: "Read next.",
-  planLink: { label: "See the Website Management plan", href: "/services/managed-website" },
+  planLink: { label: "See the Website Management plan", href: "/services/business-website" },
 } as const;
 
 const HOW_IT_GOES = {
@@ -104,7 +104,7 @@ export const GUIDE_PAGES: readonly GuidePageContent[] = [
     next: [
       { label: "Local SEO for clinics and dentists in India", href: "/blog/local-seo-for-clinics-and-dentists-india", summary: "Why clinics and dentists need local SEO, and how to get found on Google Maps." },
       { label: "How to set up and verify your Google Business Profile in India", href: "/blog/set-up-verify-google-business-profile-india", summary: "Set up and verify your Google Business Profile so your listing shows in local search." },
-      { label: "Website Management plan", href: "/services/managed-website", summary: "Our website plan: built free, then hosted, secured and kept up to date every month." },
+      { label: "Website Management plan", href: "/services/business-website", summary: "Our website plan: built free, then hosted, secured and kept up to date every month." },
     ],
   },
   {
@@ -286,7 +286,7 @@ export const GLOSSARY = {
   next: [
     { label: "Local SEO and AEO: what is the difference, and which first?", href: "/blog/local-seo-vs-aeo-which-first", summary: "Local SEO and AEO solve different problems. Here is which one to start with." },
     { label: "How to set up and verify your Google Business Profile in India", href: "/blog/set-up-verify-google-business-profile-india", summary: "Set up and verify your Google Business Profile so your listing shows in local search." },
-    { label: "Website Management plan", href: "/services/managed-website", summary: "Our website plan: built free, then hosted, secured and kept up to date every month." },
+    { label: "Website Management plan", href: "/services/business-website", summary: "Our website plan: built free, then hosted, secured and kept up to date every month." },
   ],
 } as const;
 

@@ -32,7 +32,7 @@ function pick<T>(items: readonly T[], match: (item: T) => boolean, what: string)
 }
 
 /**
- * /services/managed-website: the website-first homepage as it was before the platform homepage (owner, 2026-11-06),
+ * /services/business-website: the website-first homepage as it was before the platform homepage (owner, 2026-11-06),
  * without the plan picker (that lives on Pricing). Kept from the old service page: the list of 10 pages, what is not
  * included, the two FAQ answers the homepage lacked, and the service and breadcrumb structured data.
  */

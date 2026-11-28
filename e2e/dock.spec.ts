@@ -30,7 +30,7 @@ test("on the homepage it hides over the hero only and shows down to the closing 
 });
 
 test("on the website page it hides over the hero and the dark care section, and shows over the closing band", async ({ page }) => {
-  await page.goto("/services/managed-website");
+  await page.goto("/services/business-website");
   await expect.poll(() => dockHidden(page)).toBe(true);
 
   await scrollTo(page, "#responsibility", "center");

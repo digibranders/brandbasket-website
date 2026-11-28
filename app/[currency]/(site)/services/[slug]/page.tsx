@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: ServicePageParams): Promise<M
 }
 
 /**
- * /services/managed-website, /services/social-media-management and /services/paid-ads-management, in rupees or dollars. The
+ * /services/business-website, /services/social-media-management and /services/paid-ads-management, in rupees or dollars. The
  * website page is the old website-first homepage (owner, 2026-11-06); the social and ads pages (2026-11-17) share the parts
  * in components/services/blocks.tsx.
  */

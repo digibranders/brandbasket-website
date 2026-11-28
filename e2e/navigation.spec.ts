@@ -51,7 +51,7 @@ test.describe("Services menu", () => {
     await page.goto("/");
     const nav = page.getByRole("navigation", { name: "Site", exact: true });
     const toggle = nav.getByRole("button", { name: "Services", exact: true });
-    const names = ["Website Management", "Social Media Management", "Paid Ads Management"];
+    const names = ["Business Website", "Ecommerce Website", "Social Media Management", "Paid Ads Management"];
 
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
     for (const name of names) await expect(nav.getByRole("link", { name, exact: true })).toBeHidden();
@@ -78,12 +78,18 @@ test("the phone menu lists the three service pages under Services", async ({ pag
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.getByRole("button", { name: "Open menu" }).click();
-  const link = page.getByRole("link", { name: "Website Management", exact: true });
+  const link = page.getByRole("link", { name: "Business Website", exact: true });
   await expect(link).toBeHidden();
   await page.getByRole("button", { name: "Services", exact: true }).click();
   await expect(link).toBeVisible();
   await link.click();
-  await expect(page).toHaveURL(/\/services\/managed-website$/);
+  await expect(page).toHaveURL(/\/services\/business-website$/);
+});
+
+test("the old /services/managed-website address redirects to /services/business-website", async ({ request }) => {
+  const res = await request.get("/services/managed-website", { maxRedirects: 0 });
+  expect(res.status()).toBe(308);
+  expect(new URL(res.headers().location ?? "", "http://localhost").pathname).toBe("/services/business-website");
 });
 
 test("an unknown path returns 404", async ({ page }) => {

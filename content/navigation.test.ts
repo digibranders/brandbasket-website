@@ -9,7 +9,9 @@ describe("services menu", () => {
       SERVICE_PAGES[0].path, "/services/ecommerce-website", ...SERVICE_PAGES.slice(1).map((page) => page.path),
     ]);
     for (const link of SERVICES_NAV) {
-      expect(link.label).toBe(link.id === "ecommerce" ? "Ecommerce Website" : PLANS[link.id].name);
+      expect(link.label).toBe(
+        link.id === "website" ? "Business Website" : link.id === "ecommerce" ? "Ecommerce Website" : PLANS[link.id].name,
+      );
     }
   });
 });

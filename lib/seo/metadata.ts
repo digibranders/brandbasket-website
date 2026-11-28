@@ -18,6 +18,12 @@ export const WEBSITE_SHARE_IMAGE_META = { url: "/share/website", width: SHARE_IM
 /** The Social Media Management page card, served by app/share/social/route.tsx. */
 export const SOCIAL_SHARE_IMAGE_META = { url: "/share/social", width: SHARE_IMAGE_META.width, height: SHARE_IMAGE_META.height, alt: `One price, four platforms: Instagram, Facebook, LinkedIn and Google. ${siteConfig.name}.` } as const;
 
+/** The Ecommerce Website page card, served by app/share/ecommerce/route.tsx. */
+export const ECOMMERCE_SHARE_IMAGE_META = { url: "/share/ecommerce", width: SHARE_IMAGE_META.width, height: SHARE_IMAGE_META.height, alt: `Your products. Your own store: Shop, Pay, Ship. Storefront, checkout and care, built for your brand. ${siteConfig.name}.` } as const;
+
+/** The Ecommerce campaign landing page card, served by app/share/ecommerce-offer/route.tsx. */
+export const ECOMMERCE_OFFER_SHARE_IMAGE_META = { url: "/share/ecommerce-offer", width: SHARE_IMAGE_META.width, height: SHARE_IMAGE_META.height, alt: `Open your own online store. Built for your brand. Ready to take orders. ${siteConfig.name}.` } as const;
+
 /** Blog posts: OpenGraph "article" with its times, author and section. */
 export interface ArticleMeta {
   readonly publishedTime?: string;

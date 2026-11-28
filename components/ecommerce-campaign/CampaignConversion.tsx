@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { createContext, type ReactElement, type ReactNode, useContext, useState } from "react";
+import { useCurrency } from "@/components/currency/CurrencyProvider";
 import { Arrow, pillClasses } from "@/components/ui/ArrowButton";
 import { OfferLine } from "@/components/ui/OfferLine";
 import { SectionHead } from "@/components/ui/SectionHead";
@@ -51,7 +52,8 @@ export function CampaignHeroPrices({ currency }: { readonly currency: Currency }
 
 export function CampaignWhatsApp({ source, location }: { readonly source: CampaignSource | null; readonly location: string }): ReactElement {
   const { optedIn } = useCampaignChoice();
-  return <WhatsAppButton location={location} message={campaignWhatsAppMessage(source, optedIn)} />;
+  const currency = useCurrency();
+  return <WhatsAppButton location={location} message={campaignWhatsAppMessage(source, optedIn, currency)} />;
 }
 
 interface Props {

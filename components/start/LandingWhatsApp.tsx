@@ -4,6 +4,7 @@ import { WhatsappLogo } from "@phosphor-icons/react";
 import { useSearchParams } from "next/navigation";
 import type { ReactElement } from "react";
 import { usePagePath } from "@/components/currency/usePagePath";
+import { useCurrency } from "@/components/currency/CurrencyProvider";
 import { campaignSource, campaignWhatsAppMessage, ECOMMERCE_CAMPAIGN_PATH } from "@/content/ecommerce-campaign";
 import { START } from "@/content/start";
 import { trackAttrs } from "@/lib/analytics";
@@ -21,7 +22,8 @@ export function LandingWhatsAppLink({ message }: { readonly message?: string }):
 export function LandingWhatsApp(): ReactElement {
   const path = usePagePath();
   const query = useSearchParams();
+  const currency = useCurrency();
   if (path !== ECOMMERCE_CAMPAIGN_PATH) return <LandingWhatsAppLink />;
   const source = campaignSource(query.getAll("source").length === 1 ? query.get("source") : null, query.getAll("utm_source").length === 1 ? query.get("utm_source") : null);
-  return <LandingWhatsAppLink message={campaignWhatsAppMessage(source)} />;
+  return <LandingWhatsAppLink message={campaignWhatsAppMessage(source, false, currency)} />;
 }

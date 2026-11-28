@@ -111,7 +111,7 @@ export function EcommercePage({ currency }: { readonly currency: Currency }): Re
           <SectionHead id="ecommerce-start" className="mb-0" title="Ready to open your store?" />
           <div className="cta-pair">
             <ArrowButton href={checkout} location="ecommerce_footer">{ECOMMERCE_HERO.cta}</ArrowButton>
-            <ArrowLink href="/services/managed-website">Explore Business Website Management</ArrowLink>
+            <ArrowLink href="/services/business-website">Explore Business Website Management</ArrowLink>
           </div>
         </div>
       </Section>

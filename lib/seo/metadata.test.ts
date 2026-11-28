@@ -1,6 +1,6 @@
 // lib/seo/metadata.test.ts
 import { describe, expect, it, vi } from "vitest";
-import { HOME_SHARE_IMAGE_META, pageMetadata, SOCIAL_SHARE_IMAGE_META, WEBSITE_SHARE_IMAGE_META } from "./metadata";
+import { ECOMMERCE_OFFER_SHARE_IMAGE_META, ECOMMERCE_SHARE_IMAGE_META, HOME_SHARE_IMAGE_META, pageMetadata, SOCIAL_SHARE_IMAGE_META, WEBSITE_SHARE_IMAGE_META } from "./metadata";
 
 const base = { title: "t", description: "d", path: "/" };
 
@@ -38,8 +38,8 @@ describe("pageMetadata", () => {
     expect(meta.openGraph).toMatchObject({ url: "https://www.brandbasket.in/pricing" });
   });
 
-  it("names the homepage, Website and Social Media cards when a page passes them, without a price", () => {
-    for (const image of [HOME_SHARE_IMAGE_META, WEBSITE_SHARE_IMAGE_META, SOCIAL_SHARE_IMAGE_META]) {
+  it("names the homepage, Website, Social Media and Ecommerce cards when a page passes them, without a price", () => {
+    for (const image of [HOME_SHARE_IMAGE_META, WEBSITE_SHARE_IMAGE_META, SOCIAL_SHARE_IMAGE_META, ECOMMERCE_SHARE_IMAGE_META, ECOMMERCE_OFFER_SHARE_IMAGE_META]) {
       expect(pageMetadata(base, { image }).openGraph).toMatchObject({ images: [image] });
       expect(pageMetadata(base, { image }).twitter).toMatchObject({ images: [image] });
       expect(`${image.url} ${image.alt}`).not.toMatch(/[₹$]|\d+% off/);

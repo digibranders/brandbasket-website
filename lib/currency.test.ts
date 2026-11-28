@@ -28,7 +28,7 @@ describe("visiblePath", () => {
   it("drops the currency segment a prebuilt page is rendered under", () => {
     expect(visiblePath("/inr")).toBe("/");
     expect(visiblePath("/usd/pricing")).toBe("/pricing");
-    expect(visiblePath("/inr/services/managed-website")).toBe("/services/managed-website");
+    expect(visiblePath("/inr/services/business-website")).toBe("/services/business-website");
   });
   it("leaves a real address alone", () => {
     expect(visiblePath("/")).toBe("/");

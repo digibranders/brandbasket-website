@@ -1,5 +1,5 @@
 // content/services.ts
-// Copy for the three service pages (/services/managed-website, /services/social-media-management, /services/paid-ads-management).
+// Copy for the three service pages (/services/business-website, /services/social-media-management, /services/paid-ads-management).
 // The social and ads pages replaced Social Media and Ads and Local SEO + AEO with the AI-powered plans (owner, 2026-11-06).
 // New copy: it goes to the owner before it ships (2026-10-26). Every price, percentage and cap is built from lib/pricing.ts for the page's currency (rupees with GST included, dollars with no tax named),
 // and the lists of what is and is not included come from content/pricing.ts so the pricing cards and these pages agree.
@@ -85,8 +85,8 @@ function buildServicePages(currency: Currency): readonly ServicePageContent[] {
   return [
     {
       id: "website",
-      slug: "managed-website",
-      path: "/services/managed-website",
+      slug: "business-website",
+      path: "/services/business-website",
       metaTitle: "Business Website Design & Management | BrandBasket",
       metaDescription: "Get a business website of up to 10 pages. BrandBasket builds, hosts, secures and updates your website, with two small edits included each month.",
       h1: "A website for your business, looked after every month.",

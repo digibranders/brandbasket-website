@@ -15,7 +15,11 @@ describe("Ecommerce Store offer", () => {
 
 describe("Ecommerce Store campaign source", () => {
   it("describes Instagram and building QR arrivals in the customer's words", () => {
-    expect(campaignWhatsAppMessage(campaignSource(" Instagram ", "building-standee"))).toContain("I saw your ad on Instagram");
+    expect(campaignWhatsAppMessage(campaignSource(" Instagram ", "building-standee"))).toBe(
+      "Hi BrandBasket! I saw your Instagram offer for ₹20,000 and ₹10,000 off on e-commerce website packages. Could you share the details?",
+    );
+    expect(campaignWhatsAppMessage("instagram", false, "USD")).toContain("I saw your ad on Instagram");
+    expect(campaignWhatsAppMessage("instagram", false, "USD")).not.toContain("₹");
     expect(campaignWhatsAppMessage(campaignSource(undefined, "building-standee"))).toContain("I scanned the QR code on your standee in our building");
   });
 

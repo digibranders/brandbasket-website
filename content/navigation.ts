@@ -18,7 +18,7 @@ export const SERVICES_LABEL = "Services";
 
 /** The Services menu, including the dedicated Ecommerce Website page. Written out here so the menu does not ship the page copy to the browser; navigation.test.ts checks the addresses against content/services.ts. */
 export const SERVICES_NAV: readonly ServiceNavLink[] = [
-  { id: "website", label: PLANS.website.name, href: "/services/managed-website" },
+  { id: "website", label: "Business Website", href: "/services/business-website" },
   { id: "ecommerce", label: ECOMMERCE_LABEL, href: ECOMMERCE_PATH },
   { id: "social", label: PLANS.social.name, href: "/services/social-media-management" },
   { id: "ads", label: PLANS.ads.name, href: "/services/paid-ads-management" },

@@ -80,7 +80,7 @@ export function siteBuildPrice(kind: SiteKind, currency: Currency): number {
   return SITE_BUILD_PRICES[currency][kind];
 }
 
-const ECOMMERCE_CAMPAIGN_DISCOUNT = 20_000;
+export const ECOMMERCE_CAMPAIGN_DISCOUNT = 20_000;
 export const ECOMMERCE_TESTIMONIAL_DISCOUNT = 10_000;
 
 interface EcommerceCampaignPrice {

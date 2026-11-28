@@ -1,6 +1,17 @@
 .ecommerce-hero {
+  position: relative;
+  isolation: isolate;
   padding-block: clamp(112px, 10vw, 144px) clamp(42px, 6vw, 84px);
+}
+.ecommerce-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background: var(--hero);
+  -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent);
+  mask-image: linear-gradient(to bottom, #000 62%, transparent);
 }
 .ecommerce-hero-grid {
   display: grid;

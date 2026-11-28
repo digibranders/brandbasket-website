@@ -1,3 +1,5 @@
+import { type Currency, formatMoney } from "@/lib/currency";
+import { ECOMMERCE_CAMPAIGN_DISCOUNT, ECOMMERCE_TESTIMONIAL_DISCOUNT } from "@/lib/pricing";
 import type { FaqItem } from "./types";
 
 export const ECOMMERCE_CAMPAIGN_PATH = "/ecommerce-store-offer";
@@ -24,9 +26,14 @@ export function campaignSource(source: unknown, utmSource?: unknown): CampaignSo
   return lookup(source) ?? lookup(utmSource) ?? null;
 }
 
-export function campaignWhatsAppMessage(source: CampaignSource | null, optedIn = false): string {
-  const intro = source === null ? "" : `${WHATSAPP_OPENERS[source]} and `;
+export function campaignWhatsAppMessage(source: CampaignSource | null, optedIn = false, currency: Currency = "INR"): string {
   const choice = optedIn ? " I opted in to the video testimonial offer and can share my experience after launch." : "";
+  if (source === "instagram" && currency === "INR") {
+    const campaign = formatMoney(ECOMMERCE_CAMPAIGN_DISCOUNT, "INR");
+    const testimonial = formatMoney(ECOMMERCE_TESTIMONIAL_DISCOUNT, "INR");
+    return `Hi BrandBasket! I saw your Instagram offer for ${campaign} and ${testimonial} off on e-commerce website packages.${choice} Could you share the details?`;
+  }
+  const intro = source === null ? "" : `${WHATSAPP_OPENERS[source]} and `;
   return `Hi BrandBasket! ${intro}I'm interested in your managed Ecommerce Store.${choice} Can you tell me more?`;
 }
 

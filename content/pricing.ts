@@ -5,6 +5,7 @@
 // content/legal/cancellation.ts so pricing and legal agree.
 import { type Currency, formatMoney } from "@/lib/currency";
 import { extrasFor, MONITORING, monitoringPrice, PLANS, planPrice, type PlanId } from "@/lib/pricing";
+import { ECOMMERCE_HERO, ECOMMERCE_LIMITS, ECOMMERCE_PATH, ECOMMERCE_PRICE } from "./ecommerce";
 import { buildPricesLine, monthlyPricesLine } from "./home";
 import { CANCEL_ANSWER, PLAN_CHANGE_ANSWER } from "./legal/cancellation";
 import type { FaqItem } from "./types";
@@ -26,6 +27,8 @@ export interface PlanColumn {
   readonly audience: string;
   readonly does: readonly string[];
   readonly excludes: readonly string[];
+  /** The Website plan only: the same card when the visitor picks Ecommerce store. Its words are the Ecommerce page's own. */
+  readonly ecommerce?: { readonly audience: string; readonly does: readonly string[]; readonly excludes: readonly string[]; readonly path: string };
 }
 
 export interface CompareCopy {
@@ -68,6 +71,12 @@ export function planColumns(currency: Currency): readonly PlanColumn[] {
         "A monthly website health report",
       ],
       excludes: ["Domain registration or renewal", "Extra pages or a redesign, quoted first", "Content writing or ads", "E-commerce or new features"],
+      ecommerce: {
+        audience: ECOMMERCE_HERO.body,
+        does: [...ECOMMERCE_PRICE.build, ...ECOMMERCE_PRICE.run].map((item) => item.text),
+        excludes: ECOMMERCE_LIMITS.items,
+        path: ECOMMERCE_PATH,
+      },
     },
     {
       id: "social",

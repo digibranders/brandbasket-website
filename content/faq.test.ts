@@ -29,9 +29,9 @@ const everyText = (currency: (typeof CURRENCIES)[number]): string[] => {
 };
 
 describe("the FAQ", () => {
-  it("has 131 questions in rupees and drops the two GST ones in dollars", () => {
-    expect(faqCountFor("INR")).toBe(131);
-    expect(faqCountFor("USD")).toBe(129);
+  it("has 127 questions in rupees and drops the two GST ones in dollars", () => {
+    expect(faqCountFor("INR")).toBe(127);
+    expect(faqCountFor("USD")).toBe(125);
     expect(faqTopicsFor("INR")).toHaveLength(11);
   });
 
@@ -60,6 +60,12 @@ describe("the FAQ", () => {
       expect(rows[1]?.build.figure).toBe(formatMoney(siteBuildPrice("ecommerce", currency), currency));
       expect(rows[1]?.monthly.figure).toBe(formatMoney(planPrice("website", currency, "ecommerce"), currency));
     });
+  });
+
+  it("does not offer SEO as a separate service, which the pricing no longer sells", () => {
+    const all = faqTopicsFor("INR").flatMap((topic) => topic.groups.flatMap((group) => group.questions));
+    for (const id of ["6-10", "6-13", "6-15", "6-17"]) expect(all.some((item) => item.id === id), id).toBe(false);
+    expect(faqScopeFor("INR").extra.join(" ")).not.toMatch(/\bSEO\b/);
   });
 
   it("asks about UPI in rupees and about cards in dollars", () => {

@@ -283,11 +283,7 @@ const TOPICS: readonly FaqTopicDef[] = [
         heading: "Not included",
         entries: [
           { id: "6-7", q: "Will you configure Google Business Profile?", a: "Google Business Profile management is not included in the managed website subscription. However, it can be discussed as a separate service.", chip: "not-included" },
-          { id: "6-10", q: "Will you implement schema markup?", a: "Advanced structured data and custom schema implementation are not included in the standard subscription. These can be provided as additional SEO services.", chip: "not-included" },
-          { id: "6-13", q: "Will you provide keyword research?", a: "Keyword research is not included in the managed website subscription. It is available through our separate SEO services.", chip: "not-included" },
           { id: "6-14", q: "Will you write blogs for my website?", a: "Initial website content is included. However, ongoing blog writing and publishing are not included in the standard monthly subscription." },
-          { id: "6-15", q: "Will you manage SEO every month?", a: "No. The subscription covers website maintenance and foundational SEO setup, not ongoing SEO management. Monthly SEO services can be subscribed to separately.", chip: "no" },
-          { id: "6-17", q: "Will my website be optimised for AI search platforms such as ChatGPT and Gemini?", a: "Our standard website setup follows foundational technical and content best practices. However, dedicated AI search optimisation, brand visibility strategies and ongoing AEO services are not included in the subscription." },
         ],
       },
     ],
@@ -648,12 +644,12 @@ export function faqScopeFor(currency: Currency): {
       `An online store, with its own price: ${tokens.storeBuild} to build and ${tokens.storeMonthly} a month`,
       "Booking, CRM, email and chatbot tools",
       "Customer logins and an enquiry dashboard",
-      "Ongoing SEO, keyword research and blog writing",
+      "Blog writing",
       "Google Business Profile and conversion work",
       domain === null ? "Your domain, paid to your registrar" : `Your domain, about ${formatMoney(domain.low, currency)} to ${formatMoney(domain.high, currency)} a year`,
     ],
     promiseTitle: "What no website can promise",
-    promise: "A first-page Google ranking, a set amount of traffic or a set number of enquiries. Visitors arrive through SEO, ads, social media and referrals, and we can talk through those as separate services.",
+    promise: "A first-page Google ranking, a set amount of traffic or a set number of enquiries. Visitors arrive through SEO, ads, social media and referrals.",
   };
 }
 

@@ -15,14 +15,14 @@ interface PanelProps {
   readonly warm?: boolean;
 }
 
-/** One frosted panel. */
-function Panel({ panel, mark: Mark, warm = false }: PanelProps): ReactElement {
+/** One frosted panel. The ecommerce page uses it for its two price panels. */
+export function Panel({ panel, mark: Mark, warm = false }: PanelProps): ReactElement {
   return (
     <article className={`glass-panel relative flex flex-col gap-6 overflow-clip rounded-[28px] p-[clamp(24px,3vw,36px)] ${warm ? "glass-panel-warm" : ""}`}>
       <span aria-hidden="true" className="pointer-events-none absolute -bottom-9 -right-7 z-0 rotate-[8deg] text-rattan-text/[0.09] max-[900px]:hidden">
         <Mark weight="thin" size={190} />
       </span>
-      <div className="relative z-10 flex items-center justify-between gap-3">
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <h3 className="font-display text-[clamp(24px,2.4vw,32px)] font-semibold leading-[1.1] tracking-[-0.035em]">{panel.title}</h3>
         <span className={`whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-semibold leading-none text-rattan-ink ${warm ? "bg-surface" : "bg-rattan-wash"}`}>{panel.pill}</span>
       </div>

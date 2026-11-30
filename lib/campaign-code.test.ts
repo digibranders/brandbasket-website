@@ -11,8 +11,12 @@ describe("normaliseCode", () => {
     expect(normaliseCode("K7Q 2MX")).toBe("K7Q2MX");
   });
 
+  it("accepts 4 to 6 characters", () => {
+    for (const good of ["K7Q2", "k7q-2m", "K7Q2MX"]) expect(normaliseCode(good)).not.toBeNull();
+  });
+
   it("refuses look-alike characters, the wrong length and nothing", () => {
-    for (const bad of ["K7Q2M0", "K7Q2MI", "K7Q2ML", "K7Q2MU", "K7Q2M", "K7Q2MXX", ""]) expect(normaliseCode(bad)).toBeNull();
+    for (const bad of ["K7Q2M0", "K7Q2MI", "K7Q2ML", "K7Q2MU", "K7Q", "K7Q2MXX", ""]) expect(normaliseCode(bad)).toBeNull();
   });
 });
 

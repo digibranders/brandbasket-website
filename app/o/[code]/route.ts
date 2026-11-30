@@ -3,7 +3,7 @@ import { after } from "next/server";
 import { getCampaign } from "@/lib/campaign";
 import { normaliseCode } from "@/lib/campaign-code";
 import { isCountableVisit, sendCampaignEvent, visitEvent } from "@/lib/campaign-events";
-import { campaignRedirectPath, campaignWhatsAppUrl, opensWhatsApp } from "@/lib/campaign-redirect";
+import { campaignRedirectPath, campaignWhatsAppUrl, countsAtShortLink, opensWhatsApp } from "@/lib/campaign-redirect";
 import { currencyForCountry } from "@/lib/currency";
 
 interface Context {
@@ -24,5 +24,7 @@ export async function GET(request: Request, { params }: Context): Promise<Respon
     const currency = currencyForCountry(request.headers.get("x-vercel-ip-country"));
     return new Response(null, { status: 307, headers: { ...HEADERS, Location: campaignWhatsAppUrl(campaign, currency) } });
   }
+  // The offer page counts its own visit; any other page cannot, so the count is made here, once per scan or tap of the short link.
+  if (campaign !== null && countsAtShortLink(campaign) && isCountableVisit(request.headers)) after(() => sendCampaignEvent(campaign.code, visitEvent(source)));
   return new Response(null, { status: 307, headers: { ...HEADERS, Location: campaignRedirectPath(campaign, source === "q") } });
 }

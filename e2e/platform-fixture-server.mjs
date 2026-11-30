@@ -7,7 +7,7 @@ import { CODES, TERMS } from "./campaign-codes.mjs";
 const PORT = Number(process.env.PLATFORM_FIXTURE_PORT ?? 4020);
 const TOKEN = process.env.LEADS_API_TOKEN;
 /** A copy of the platform's code pattern (lib/campaign-code.ts has the website's). */
-const CODE_PATTERN = /^[2-9A-HJKMNP-TV-Z]{6}$/;
+const CODE_PATTERN = /^[2-9A-HJKMNP-TV-Z]{4,6}$/;
 const EVENTS = ["visit", "qr_visit", "price_click", "whatsapp_click", "booking_start"];
 
 /** The platform's wording for a standee (packages/shared/src/lib/marketing-whatsapp.ts), with the code filled in and `{discount}` left. */
@@ -23,6 +23,7 @@ const campaigns = {
   [CODES.ENDED]: campaign(CODES.ENDED, "ended", TERMS.live),
   [CODES.NO_TESTIMONIAL]: campaign(CODES.NO_TESTIMONIAL, "live", TERMS.noTestimonial),
   [CODES.WHATSAPP]: campaign(CODES.WHATSAPP, "live", TERMS.live, "whatsapp"),
+  [CODES.PRICING]: campaign(CODES.PRICING, "live", TERMS.live, "pricing_page"),
 };
 const defaultCampaign = campaign(CODES.DEFAULT, "live", TERMS.default);
 

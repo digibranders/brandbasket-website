@@ -108,4 +108,26 @@ describe("GET /o/[code]", () => {
       expect(location(await go("K7Q2MX"))).toContain("/ecommerce-store-offer");
     });
   });
+
+  describe("a campaign that opens another site page", () => {
+    it.each([
+      ["ecommerce_page", "/services/ecommerce-website"],
+      ["pricing_page", "/pricing"],
+      ["home_page", "/"],
+    ])("sends %s to %s with the code and the tags, and counts the visit itself", async (destination, path) => {
+      getCampaign.mockResolvedValue({ ...BASE, destination });
+      const response = await go("K7Q2MX", "?s=q", { "user-agent": "Mozilla/5.0 (iPhone)" });
+      expect(location(response)).toBe(`${path}?c=K7Q2MX&s=q&utm_source=print&utm_medium=qr&utm_campaign=K7Q2MX`);
+      expect(sendCampaignEvent).toHaveBeenCalledWith("K7Q2MX", "qr_visit");
+    });
+
+    it("does not count the offer page here (the page counts its own), nor a crawler", async () => {
+      getCampaign.mockResolvedValue(BASE);
+      await go("K7Q2MX", "", { "user-agent": "Mozilla/5.0 (iPhone)" });
+      expect(sendCampaignEvent).not.toHaveBeenCalled();
+      getCampaign.mockResolvedValue({ ...BASE, destination: "pricing_page" });
+      await go("K7Q2MX", "", { "user-agent": "Googlebot/2.1" });
+      expect(sendCampaignEvent).not.toHaveBeenCalled();
+    });
+  });
 });

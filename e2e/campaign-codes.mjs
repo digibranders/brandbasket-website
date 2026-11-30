@@ -14,6 +14,8 @@ export const CODES = {
   DEFAULT: "H8A4YB",
   /** A campaign whose link opens a WhatsApp chat, not the offer page. */
   WHATSAPP: "W6M3KD",
+  /** A campaign whose link opens the Pricing page (4 characters, like every new code). */
+  PRICING: "P4G8",
   /** Answers 503, as a platform that is down does. */
   DOWN: "S3R6JC",
 };

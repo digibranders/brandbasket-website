@@ -7,24 +7,43 @@ import { Arrow, pillClasses } from "@/components/ui/ArrowButton";
 import { OfferLine } from "@/components/ui/OfferLine";
 import { SectionHead } from "@/components/ui/SectionHead";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
-import { campaignWhatsAppMessage, ECOMMERCE_CAMPAIGN_PATH, type CampaignSource } from "@/content/ecommerce-campaign";
+import { campaignWhatsAppMessage, type CampaignWhatsAppTemplates, ECOMMERCE_CAMPAIGN_PATH, type CampaignSource } from "@/content/ecommerce-campaign";
 import { trackAttrs } from "@/lib/analytics";
 import { type Currency, formatMoney } from "@/lib/currency";
-import { ecommerceCampaignPrice, ECOMMERCE_TESTIMONIAL_DISCOUNT } from "@/lib/pricing";
+import { type CampaignTerms, ecommerceCampaignPrice, hasTestimonialOffer } from "@/lib/pricing";
 
 const BookingCalendar = dynamic(() => import("./BookingCalendar"), { loading: () => <p role="status">Opening the calendar…</p> });
 
 interface Choice {
   readonly optedIn: boolean;
   readonly select: (selected: boolean) => void;
+  /** The campaign's discounts for the visitor's currency, or null for the standard price. */
+  readonly terms: CampaignTerms | null;
+  /** The campaign code (kept even when the campaign is paused or ended), or null. */
+  readonly code: string | null;
+  readonly source: CampaignSource | null;
+  /** The first WhatsApp message for the current choice. */
+  readonly message: string;
+}
+
+interface ChoiceProps {
+  readonly terms: CampaignTerms | null;
+  readonly code: string | null;
+  readonly source: CampaignSource | null;
+  readonly templates: CampaignWhatsAppTemplates | null;
+  readonly children: ReactNode;
 }
 
 const CampaignChoiceContext = createContext<Choice | null>(null);
 
-export function CampaignChoice({ children }: { readonly children: ReactNode }): ReactElement {
-  const [optedIn, select] = useState(false);
+export function CampaignChoice({ terms, code, source, templates, children }: ChoiceProps): ReactElement {
+  const [chosen, select] = useState(false);
+  const currency = useCurrency();
+  const optedIn = chosen && hasTestimonialOffer(currency, terms);
+  const discount = ecommerceCampaignPrice(currency, false, terms).campaignDiscount;
+  const message = campaignWhatsAppMessage({ source, code, templates, discount: discount > 0 ? discount : null, currency, optedIn });
   return (
-    <CampaignChoiceContext.Provider value={{ optedIn, select }}>
+    <CampaignChoiceContext.Provider value={{ optedIn, select, terms, code, source, message }}>
       <div className="store-campaign">{children}</div>
     </CampaignChoiceContext.Provider>
   );
@@ -37,8 +56,8 @@ function useCampaignChoice(): Choice {
 }
 
 export function CampaignHeroPrices({ currency }: { readonly currency: Currency }): ReactElement {
-  const { optedIn } = useCampaignChoice();
-  const price = ecommerceCampaignPrice(currency, optedIn);
+  const { optedIn, terms } = useCampaignChoice();
+  const price = ecommerceCampaignPrice(currency, optedIn, terms);
   const build = formatMoney(price.build, currency);
   const maintenance = formatMoney(price.maintenance, currency);
   return (
@@ -50,25 +69,23 @@ export function CampaignHeroPrices({ currency }: { readonly currency: Currency }
   );
 }
 
-export function CampaignWhatsApp({ source, location, tone = "default" }: { readonly source: CampaignSource | null; readonly location: string; readonly tone?: "default" | "inverse" }): ReactElement {
-  const { optedIn } = useCampaignChoice();
-  const currency = useCurrency();
-  return <WhatsAppButton location={location} tone={tone} message={campaignWhatsAppMessage(source, optedIn, currency)} />;
+export function CampaignWhatsApp({ location, tone = "default" }: { readonly location: string; readonly tone?: "default" | "inverse" }): ReactElement {
+  const { message } = useCampaignChoice();
+  return <WhatsAppButton location={location} tone={tone} message={message} />;
 }
 
 interface Props {
   readonly currency: Currency;
-  readonly source: CampaignSource | null;
   readonly hostedUrl: string | null;
   readonly calendarEnabled: boolean;
 }
 
-export function CampaignConversion({ currency, source, hostedUrl, calendarEnabled }: Props): ReactElement {
-  const { optedIn, select } = useCampaignChoice();
+export function CampaignConversion({ currency, hostedUrl, calendarEnabled }: Props): ReactElement {
+  const { optedIn, select, terms, code, source, message } = useCampaignChoice();
   const [calendarOpen, setCalendarOpen] = useState(false);
-  const price = ecommerceCampaignPrice(currency, optedIn);
+  const price = ecommerceCampaignPrice(currency, optedIn, terms);
   const money = (value: number): string => formatMoney(value, currency);
-  const indiaQuery = new URLSearchParams({ currency: "INR", ...(source === null ? {} : { source }) });
+  const indiaQuery = new URLSearchParams({ currency: "INR", ...(source === null ? {} : { source }), ...(code === null ? {} : { c: code }) });
   const fallback = hostedUrl === null ? null : hostedBookingLink(hostedUrl, source);
 
   return (
@@ -78,17 +95,17 @@ export function CampaignConversion({ currency, source, hostedUrl, calendarEnable
           <div className="store-campaign-offer-copy">
             <SectionHead id="store-campaign-price" className="mb-0" title={<>Your <span className="pivot">store price.</span></>} />
             <p>A one-time price for the build. A separate monthly plan keeps the store hosted, maintained and supported.</p>
-            {currency === "INR" ? (
+            {hasTestimonialOffer(currency, terms) ? (
               <label className="store-campaign-toggle">
                 <input type="checkbox" checked={optedIn} onChange={(event) => select(event.target.checked)} />
                 <span>
-                  <strong>Save an extra {money(ECOMMERCE_TESTIMONIAL_DISCOUNT)} on the build</strong>
+                  <strong>Save an extra {money(terms?.testimonial ?? 0)} on the build</strong>
                   <span>I’m willing to share an honest video testimonial after I’ve used my live store.</span>
                 </span>
               </label>
-            ) : (
+            ) : currency === "USD" && price.campaignDiscount === 0 ? (
               <a className="store-campaign-link" href={`${ECOMMERCE_CAMPAIGN_PATH}?${indiaQuery}#store-campaign-pricing`}>See the India offer in rupees</a>
-            )}
+            ) : null}
           </div>
           <div className="store-campaign-price-sheet">
             <dl aria-live="polite" aria-atomic="true">
@@ -111,7 +128,7 @@ export function CampaignConversion({ currency, source, hostedUrl, calendarEnable
                   Book a store planning call <Arrow size="md" />
                 </a>
               ) : null}
-              <CampaignWhatsApp location="ecommerce_campaign_price" source={source} />
+              <CampaignWhatsApp location="ecommerce_campaign_price" />
             </div>
             {!calendarEnabled && fallback === null && <p>Message us on WhatsApp to arrange a planning call.</p>}
           </div>
@@ -119,7 +136,7 @@ export function CampaignConversion({ currency, source, hostedUrl, calendarEnable
 
         {calendarEnabled && (
           <div id="store-campaign-booking" className="store-campaign-calendar" hidden={!calendarOpen}>
-            {calendarOpen && <BookingCalendar source={source} testimonialOptIn={optedIn} fallback={fallback} />}
+            {calendarOpen && <BookingCalendar source={source} campaign={code} testimonialOptIn={optedIn} message={message} fallback={fallback} />}
           </div>
         )}
       </div>

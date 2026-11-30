@@ -2,19 +2,22 @@
 
 import { CalendarDots } from "@phosphor-icons/react";
 import { type FormEvent, type ReactElement, useEffect, useRef, useState } from "react";
-import { useCurrency } from "@/components/currency/CurrencyProvider";
 import { useFormToken } from "@/components/start/use-form-token";
 import { FORM_TOKEN_FIELD, HONEYPOT_FIELDS } from "@/lib/security/form-fields";
 import { ArrowSubmitButton } from "@/components/ui/ArrowButton";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
-import { campaignWhatsAppMessage, type CampaignSource } from "@/content/ecommerce-campaign";
+import type { CampaignSource } from "@/content/ecommerce-campaign";
 import { availability, bookingConfirmation, ECOMMERCE_BOOKING_API } from "@/lib/ecommerce-booking";
 import { calendarDate, calendarMonth, dateOf } from "@/lib/ecommerce-booking-calendar";
 import { BookingMonth } from "./BookingMonth";
 
 interface Props {
   readonly source: CampaignSource | null;
+  /** The campaign code, sent with the booking so the call is tied to its campaign. */
+  readonly campaign: string | null;
   readonly testimonialOptIn: boolean;
+  /** The WhatsApp message for the "chat with us" button. */
+  readonly message: string;
   readonly fallback: string | null;
 }
 interface Day {
@@ -26,7 +29,7 @@ type Confirmation = { readonly start: string; readonly status: "accepted" | "pen
 
 const dayLabel = new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 
-export default function BookingCalendar({ source, testimonialOptIn, fallback }: Props): ReactElement {
+export default function BookingCalendar({ source, campaign, testimonialOptIn, message, fallback }: Props): ReactElement {
   const [timeZone] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Kolkata");
   const [slots, setSlots] = useState<SlotState>({ kind: "loading" });
   const [attempt, setAttempt] = useState(0);
@@ -35,7 +38,6 @@ export default function BookingCalendar({ source, testimonialOptIn, fallback }: 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
-  const currency = useCurrency();
   const submitLock = useRef(false);
   const readyToken = useFormToken();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -92,6 +94,7 @@ export default function BookingCalendar({ source, testimonialOptIn, fallback }: 
           start,
           timeZone,
           source,
+          campaign,
           testimonialOptIn,
           [FORM_TOKEN_FIELD]: token,
           ...Object.fromEntries(HONEYPOT_FIELDS.map((field) => [field, form.get(field)])),
@@ -124,7 +127,7 @@ export default function BookingCalendar({ source, testimonialOptIn, fallback }: 
     ?? days.find(({ date }) => calendarMonth(date) === visibleMonth);
   const contact = (
     <div className="store-campaign-actions">
-      <WhatsAppButton location="ecommerce_campaign_calendar" message={campaignWhatsAppMessage(source, testimonialOptIn, currency)} />
+      <WhatsAppButton location="ecommerce_campaign_calendar" message={message} />
       {fallback && <a className="store-campaign-link" href={fallback} target="_blank" rel="noopener noreferrer">Open Cal.com</a>}
     </div>
   );

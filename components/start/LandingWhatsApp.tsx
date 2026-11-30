@@ -7,6 +7,7 @@ import { usePagePath } from "@/components/currency/usePagePath";
 import { useCurrency } from "@/components/currency/CurrencyProvider";
 import { campaignSource, campaignWhatsAppMessage, ECOMMERCE_CAMPAIGN_PATH } from "@/content/ecommerce-campaign";
 import { START } from "@/content/start";
+import { normaliseCode } from "@/lib/campaign-code";
 import { trackAttrs } from "@/lib/analytics";
 import { businessDetails } from "@/lib/site-config";
 
@@ -25,5 +26,7 @@ export function LandingWhatsApp(): ReactElement {
   const currency = useCurrency();
   if (path !== ECOMMERCE_CAMPAIGN_PATH) return <LandingWhatsAppLink />;
   const source = campaignSource(query.getAll("source").length === 1 ? query.get("source") : null, query.getAll("utm_source").length === 1 ? query.get("utm_source") : null);
-  return <LandingWhatsAppLink message={campaignWhatsAppMessage(source, false, currency)} />;
+  const c = query.getAll("c");
+  const code = c.length === 1 ? normaliseCode(c[0] ?? "") : null;
+  return <LandingWhatsAppLink message={campaignWhatsAppMessage({ source, code, templates: null, discount: null, currency })} />;
 }

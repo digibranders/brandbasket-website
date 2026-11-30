@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { campaignSource } from "@/content/ecommerce-campaign";
+import { normaliseCode } from "@/lib/campaign-code";
 import { bookingConfirmation, bookingTimeZone } from "./ecommerce-booking";
 
 const API = "https://api.cal.com/v2";
@@ -20,6 +21,7 @@ export const bookingRequest = z.looseObject({
   timeZone: bookingTimeZone,
   start: z.iso.datetime({ offset: true }),
   source: z.string().max(40).nullish(),
+  campaign: z.string().max(32).nullish(),
   testimonialOptIn: z.boolean(),
 });
 
@@ -69,12 +71,13 @@ type BookingResponse = { readonly kind: "booked"; readonly booking: z.infer<type
   | { readonly kind: "taken" | "failed" };
 
 export async function bookCampaignCall(eventTypeId: number, input: z.infer<typeof bookingRequest>): Promise<BookingResponse> {
-  const { start, name, email, timeZone, source, testimonialOptIn } = input;
+  const { start, name, email, timeZone, source, campaign, testimonialOptIn } = input;
+  const code = normaliseCode(campaign ?? "");
   const response = await callCal("/bookings", BOOKINGS_VERSION, {
     eventTypeId,
     start: new Date(start).toISOString(),
     attendee: { name, email, timeZone, language: "en" },
-    metadata: { source: campaignSource(source) ?? "direct", testimonialOptIn: String(testimonialOptIn) },
+    metadata: { source: campaignSource(source) ?? "direct", testimonialOptIn: String(testimonialOptIn), ...(code === null ? {} : { campaign: code }) },
   });
   if (!response.ok) {
     const payload: unknown = await response.json().catch(() => null);

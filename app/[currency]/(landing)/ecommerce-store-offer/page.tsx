@@ -16,7 +16,10 @@ import { SectionHead } from "@/components/ui/SectionHead";
 import { TwoTierHead } from "@/components/ui/TwoTierHead";
 import { CAMPAIGN_FAQ, CAMPAIGN_STEPS, campaignSource, ECOMMERCE_CAMPAIGN_PATH } from "@/content/ecommerce-campaign";
 import { ECOMMERCE_PRICE, ECOMMERCE_SCOPE } from "@/content/ecommerce";
+import { campaignOffer, getCampaign, getDefaultCampaign } from "@/lib/campaign";
+import { normaliseCode } from "@/lib/campaign-code";
 import { currencyParam } from "@/lib/currency";
+import { hasTestimonialOffer } from "@/lib/pricing";
 import { faqJsonLd } from "@/lib/seo/jsonld";
 import { ECOMMERCE_OFFER_SHARE_IMAGE_META, pageMetadata } from "@/lib/seo/metadata";
 import { campaignCalendarConfig } from "@/lib/server-ecommerce-calendar";
@@ -40,12 +43,15 @@ interface PageProps {
 export default async function EcommerceCampaignPage({ params, searchParams }: PageProps): Promise<ReactElement> {
   const [currency, query] = await Promise.all([currencyParam(params), searchParams]);
   const source = campaignSource(query.source, query.utm_source);
+  const urlCode = typeof query.c === "string" ? normaliseCode(query.c) : null;
+  const campaign = await (urlCode === null ? getDefaultCampaign() : getCampaign(urlCode));
+  const { terms, code, templates } = campaignOffer(campaign, urlCode, currency);
   const { eventTypeId, hostedUrl } = campaignCalendarConfig();
   const merchantResponsibilities = ECOMMERCE_SCOPE.maintenance[2];
-  const faq = currency === "INR" ? CAMPAIGN_FAQ : CAMPAIGN_FAQ.filter(({ q }) => q !== "When do I record the testimonial?");
+  const faq = hasTestimonialOffer(currency, terms) ? CAMPAIGN_FAQ : CAMPAIGN_FAQ.filter(({ q }) => q !== "When do I record the testimonial?");
 
   return (
-    <CampaignChoice>
+    <CampaignChoice terms={terms} code={code} source={source} templates={templates}>
       <section className="ecommerce-hero store-campaign-hero" aria-labelledby="store-campaign-title">
         <div className="in-wrap ecommerce-hero-stack">
           <div className="ecommerce-hero-grid ecommerce-hero-grid-shop">
@@ -55,7 +61,7 @@ export default async function EcommerceCampaignPage({ params, searchParams }: Pa
               <CampaignHeroPrices currency={currency} />
               <div className="cta-pair">
                 <ArrowButton href="#store-campaign-pricing" location="ecommerce_campaign_hero">See my price</ArrowButton>
-                <CampaignWhatsApp location="ecommerce_campaign_hero" source={source} />
+                <CampaignWhatsApp location="ecommerce_campaign_hero" />
               </div>
             </div>
             <EcommerceStorePreview />
@@ -64,7 +70,7 @@ export default async function EcommerceCampaignPage({ params, searchParams }: Pa
         </div>
       </section>
 
-      <CampaignConversion currency={currency} source={source} hostedUrl={hostedUrl} calendarEnabled={eventTypeId !== null} />
+      <CampaignConversion currency={currency} hostedUrl={hostedUrl} calendarEnabled={eventTypeId !== null} />
 
       <EcommerceModules />
 
@@ -98,7 +104,7 @@ export default async function EcommerceCampaignPage({ params, searchParams }: Pa
 
       <EcommerceClosing id="store-campaign-close" title="Let’s talk about your store.">
         <ArrowButton href="#store-campaign-pricing" location="ecommerce_campaign_footer" tone="inverse">{eventTypeId !== null || hostedUrl !== null ? "View my offer and book" : "View my offer"}</ArrowButton>
-        <CampaignWhatsApp location="ecommerce_campaign_footer" source={source} tone="inverse" />
+        <CampaignWhatsApp location="ecommerce_campaign_footer" tone="inverse" />
       </EcommerceClosing>
       <JsonLd data={faqJsonLd(faq)} />
     </CampaignChoice>

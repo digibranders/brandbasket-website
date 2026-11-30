@@ -4,7 +4,6 @@ import Link from "next/link";
 import type { CSSProperties, ReactElement } from "react";
 import { Reveal } from "@/components/motion/Reveal";
 import { Section } from "@/components/ui/Section";
-import { SectionHead } from "@/components/ui/SectionHead";
 import { compareCopy, everyPlan, type PlanColumn, planColumns } from "@/content/pricing";
 import { SERVICE_COPY, servicePageFor } from "@/content/services";
 import type { Currency } from "@/lib/currency";
@@ -84,10 +83,8 @@ export function PlanColumns({ currency }: { readonly currency: Currency }): Reac
   const compare = compareCopy(currency);
   const every = everyPlan(currency);
   return (
-    <Section id="compare" labelledBy="h-compare" tight className="scroll-mt-24 pt-16!">
-      <Reveal>
-        <SectionHead id="h-compare" title={compare.heading} lede={compare.lede} />
-      </Reveal>
+    <Section id="compare" labelledBy="h-compare" tight className="relative -mt-[clamp(88px,10vw,136px)] scroll-mt-24 pt-0!">
+      <h2 id="h-compare" className="sr-only">{compare.heading}</h2>
       <Reveal>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-5 min-[980px]:grid-cols-3 min-[980px]:grid-rows-[repeat(4,auto)] min-[980px]:gap-x-[22px] min-[980px]:gap-y-0">
           {planColumns(currency).map((plan) => <Plan key={plan.id} plan={plan} currency={currency} doesLabel={compare.doesLabel} excludesLabel={compare.excludesLabel} />)}

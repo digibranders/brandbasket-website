@@ -20,7 +20,7 @@ export default async function PricingPage({ params }: { readonly params: Promise
   const currency = await currencyParam(params);
   return (
     <>
-      <PricingHero />
+      <PricingHero currency={currency} />
       <PlanColumns currency={currency} />
       <div className="in-wrap pb-16 min-[640px]:pb-24"><MonitoringBand currency={currency} headingId="h-pricing-monitoring" /></div>
       <PricingFaq currency={currency} />

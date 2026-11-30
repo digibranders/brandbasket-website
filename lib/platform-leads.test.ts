@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ContactInput } from "@/lib/contact-schema";
-import { forwardEnquiry, forwardStart, pageOf, startMessage } from "./platform-leads";
+import { forwardCampaignBooking, forwardEnquiry, forwardStart, pageOf, startMessage } from "./platform-leads";
+import { LEGAL_TEXT_VERSION } from "./legal-version";
 import type { StartInput } from "./start-schema";
 
 const LEAD: ContactInput = { name: "Asha Rao", phone: "98200 11111", email: "asha@example.in", business: "Rao Dental Care", city: "Thane", message: "Please call me", consent: true, noticeVersion: "2026-10-19.1" };
@@ -107,5 +108,29 @@ describe("the campaign code", () => {
     await forwardEnquiry(LEAD, visit(null), ENV);
     await forwardStart({ ...START, campaign: "K7Q2M0" }, MOBILE, visit(null), ENV);
     for (const call of fetchMock.mock.calls) expect(JSON.parse(String(call[1]?.body))).not.toHaveProperty("campaign");
+  });
+});
+
+describe("forwardCampaignBooking", () => {
+  const BOOKING = { name: "Sample Merchant", email: "merchant@example.com", start: "2026-12-03T05:30:00.000Z", testimonialOptIn: true, campaign: "k7q2mx" };
+
+  it("posts a campaign_booking lead with the token, the notice version in force and the visitor's address", async () => {
+    fetchMock.mockResolvedValue(new Response("{}", { status: 200 }));
+    expect(await forwardCampaignBooking(BOOKING, visit(null), ENV)).toBe(true);
+    const [url, init] = fetchMock.mock.calls[0] ?? [];
+    expect(url).toBe("https://app.example.test/api/leads");
+    expect(new Headers(init?.headers).get("authorization")).toBe(`Bearer ${"t".repeat(32)}`);
+    expect(JSON.parse(String(init?.body))).toEqual({ kind: "campaign_booking", ...BOOKING, campaign: "K7Q2MX", clientIp: "203.0.113.9", noticeVersion: LEGAL_TEXT_VERSION });
+  });
+
+  it("leaves the campaign out when there is none, and says it was not stored when the platform fails, without throwing", async () => {
+    fetchMock.mockResolvedValueOnce(new Response("{}", { status: 200 }));
+    await forwardCampaignBooking({ ...BOOKING, campaign: undefined }, visit(null), ENV);
+    expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).not.toHaveProperty("campaign");
+    fetchMock.mockResolvedValueOnce(new Response("no", { status: 429 }));
+    expect(await forwardCampaignBooking(BOOKING, visit(null), ENV)).toBe(false);
+    fetchMock.mockRejectedValueOnce(new TypeError("fetch failed"));
+    expect(await forwardCampaignBooking(BOOKING, visit(null), ENV)).toBe(false);
+    expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain("merchant@example.com");
   });
 });

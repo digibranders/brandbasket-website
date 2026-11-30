@@ -4,7 +4,7 @@
 // never mentions a tax. The hero plan rows and basket labels live in content/basket.ts. Cancellation wording reuses
 // content/legal/cancellation.ts so pricing and legal agree.
 import { type Currency, formatMoney } from "@/lib/currency";
-import { extrasFor, MONITORING, monitoringPrice, PLANS, planPrice, planUsualPrice, type PlanId } from "@/lib/pricing";
+import { extrasFor, MONITORING, monitoringPrice, PLANS, planPrice, type PlanId } from "@/lib/pricing";
 import { buildPricesLine, monthlyPricesLine } from "./home";
 import { CANCEL_ANSWER, PLAN_CHANGE_ANSWER } from "./legal/cancellation";
 import type { FaqItem } from "./types";
@@ -20,8 +20,6 @@ export interface PlanColumn {
   readonly id: PlanId;
   readonly name: string;
   readonly price: string;
-  /** The usual price, struck through beside the price. */
-  readonly was: string;
   readonly priceNote: string;
   /** A short tag under the name, only where it adds a fact. */
   readonly tag?: string;
@@ -57,7 +55,6 @@ export function planColumns(currency: Currency): readonly PlanColumn[] {
       id: "website",
       name: PLANS.website.name,
       price: formatMoney(planPrice("website", currency), currency),
-      was: formatMoney(planUsualPrice("website", currency), currency),
       priceNote,
       audience: "For businesses that want a website without the technical work.",
       does: [
@@ -76,7 +73,6 @@ export function planColumns(currency: Currency): readonly PlanColumn[] {
       id: "social",
       name: PLANS.social.name,
       price: formatMoney(planPrice("social", currency), currency),
-      was: formatMoney(planUsualPrice("social", currency), currency),
       priceNote,
       audience: "For businesses that want to post often without spending hours on content.",
       does: [
@@ -94,7 +90,6 @@ export function planColumns(currency: Currency): readonly PlanColumn[] {
       id: "ads",
       name: PLANS.ads.name,
       price: formatMoney(planPrice("ads", currency), currency),
-      was: formatMoney(planUsualPrice("ads", currency), currency),
       priceNote,
       audience: "For businesses that want ads that bring enquiries, run for them.",
       does: [

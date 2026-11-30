@@ -12,9 +12,9 @@ describe("homepage FAQ", () => {
   it("answers the price in the page's currency, with GST only on rupee pages", () => {
     const inr = platformFaqFor("INR").find((item) => item.q === "How much does it cost?")?.a ?? "";
     const usd = platformFaqFor("USD").find((item) => item.q === "How much does it cost?")?.a ?? "";
-    expect(inr).toContain("₹2,999 a month each, GST included");
+    expect(inr).toContain("₹4,999 a month each, GST included");
     expect(inr).toContain("₹6,000 a month");
-    expect(usd).toContain("$59 a month each, billed monthly");
+    expect(usd).toContain("$79 a month each, billed monthly");
     expect(usd).toContain("$99 a month");
     expect(JSON.stringify(platformFaqFor("USD"))).not.toMatch(/gst|tax|incl\./i);
   });

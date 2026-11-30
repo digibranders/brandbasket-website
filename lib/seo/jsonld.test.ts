@@ -36,14 +36,14 @@ describe("planOffersJsonLd", () => {
   it("publishes each plan's monthly price from the pricing module", () => {
     const service = planOffersJsonLd("INR");
     const prices = service.hasOfferCatalog.itemListElement.map((offer) => offer.priceSpecification.price);
-    expect(prices).toEqual([2999, 2999, 2999]);
+    expect(prices).toEqual([4999, 4999, 4999]);
     expect(service.hasOfferCatalog.itemListElement[0].priceSpecification.priceCurrency).toBe("INR");
     expect(service.hasOfferCatalog.itemListElement[0].priceSpecification.valueAddedTaxIncluded).toBe(true);
     expect(service.provider["@id"]).toBe("https://www.brandbasket.in/#organization");
   });
   it("publishes dollar prices with no tax flag on a dollar page", () => {
     const offers = planOffersJsonLd("USD").hasOfferCatalog.itemListElement;
-    expect(offers.map((offer) => offer.priceSpecification.price)).toEqual([59, 59, 59]);
+    expect(offers.map((offer) => offer.priceSpecification.price)).toEqual([79, 79, 79]);
     for (const offer of offers) {
       expect(offer.priceSpecification.priceCurrency).toBe("USD");
       expect(offer.priceSpecification).not.toHaveProperty("valueAddedTaxIncluded");

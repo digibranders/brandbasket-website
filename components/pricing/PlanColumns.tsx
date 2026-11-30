@@ -5,7 +5,6 @@ import type { CSSProperties, ReactElement } from "react";
 import { Reveal } from "@/components/motion/Reveal";
 import { Section } from "@/components/ui/Section";
 import { SectionHead } from "@/components/ui/SectionHead";
-import { BASKET_COPY } from "@/content/basket";
 import { compareCopy, everyPlan, type PlanColumn, planColumns } from "@/content/pricing";
 import { SERVICE_COPY, servicePageFor } from "@/content/services";
 import type { Currency } from "@/lib/currency";
@@ -37,7 +36,6 @@ function Plan({ plan, currency, doesLabel, excludesLabel }: { readonly plan: Pla
         {plan.id === "website" ? <WebsitePlanPrice currency={currency} priceNote={plan.priceNote} /> : (
           <p className="num col-span-full mt-3.5 font-display text-[clamp(40px,4vw,52px)] font-medium leading-none tracking-[-0.045em]">
             <span className="whitespace-nowrap">
-              <s className="mr-2 text-[clamp(20px,2vw,24px)] tracking-[-0.02em] text-ink-2 decoration-rattan-text decoration-1"><span className="sr-only">{BASKET_COPY.was} </span>{plan.was}</s>
               {plan.price}
             </span><small className="mt-1 block font-sans text-sm font-medium tracking-normal text-ink-2">{plan.priceNote}</small>
           </p>

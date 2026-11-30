@@ -24,7 +24,7 @@ export const BASKET_COPY = {
   heroIntro: "Build your basket. Pick the plans you want.",
   perMonth: "a month",
   basketPrefix: "Your basket:",
-  /** Read before the struck list price. */
+  /** Read before a struck list price (the ecommerce campaign build price). */
   was: "Usually",
   compare: "Compare all plans",
   /** On a phone, where two buttons share one row. */

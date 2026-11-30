@@ -6,11 +6,10 @@ import { Band } from "@/components/ui/Band";
 import { Section } from "@/components/ui/Section";
 import { SectionHead } from "@/components/ui/SectionHead";
 import { TwoTierHead } from "@/components/ui/TwoTierHead";
-import { BASKET_COPY } from "@/content/basket";
 import { type ServicePageContent, serviceMoneyCopy } from "@/content/services";
 import type { ExampleReportContent } from "@/content/types";
 import { type Currency, formatMoney } from "@/lib/currency";
-import { type PlanId, PLANS, planPrice, planUsualPrice } from "@/lib/pricing";
+import { type PlanId, PLANS, planPrice } from "@/lib/pricing";
 import "./service-hero.css";
 
 // The parts the Social Media and Paid Ads pages share: the hero with its floating scene, the dark steps band, the controls
@@ -112,7 +111,6 @@ export function PlanHero({ page, currency, actions, scene, chip }: PlanHeroProps
             <p className="max-w-[44ch] text-pretty text-[clamp(17px,1.35vw,19px)] leading-[1.55] text-ink-2">{page.lede}</p>
           </div>
           <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-full bg-surface/70 px-5 py-2.5 ring-1 ring-ink/[0.06]">
-            <s className="num font-display text-lg leading-none text-ink-2 decoration-rattan-text decoration-1"><span className="sr-only">{BASKET_COPY.was} </span>{formatMoney(planUsualPrice(page.id, currency), currency)}</s>
             <b className="num font-display text-[28px] font-medium leading-none tracking-[-0.035em]">{formatMoney(planPrice(page.id, currency), currency)}</b>
             <small className="text-[13.5px] font-medium text-ink-2">{serviceMoneyCopy(currency).perMonth}</small>
             {chip}

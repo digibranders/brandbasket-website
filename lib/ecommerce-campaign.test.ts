@@ -4,12 +4,12 @@ import { ecommerceCampaignPrice } from "./pricing";
 
 describe("Ecommerce Store offer", () => {
   it("applies both INR savings only when selected and keeps maintenance separate", () => {
-    expect(ecommerceCampaignPrice("INR", false)).toMatchObject({ list: 65000, campaignDiscount: 20000, testimonialDiscount: 0, build: 45000, maintenance: 3999 });
-    expect(ecommerceCampaignPrice("INR", true)).toMatchObject({ campaignDiscount: 20000, testimonialDiscount: 10000, build: 35000, maintenance: 3999 });
+    expect(ecommerceCampaignPrice("INR", false)).toMatchObject({ list: 65000, campaignDiscount: 20000, testimonialDiscount: 0, build: 45000, maintenance: 5999 });
+    expect(ecommerceCampaignPrice("INR", true)).toMatchObject({ campaignDiscount: 20000, testimonialDiscount: 10000, build: 35000, maintenance: 5999 });
   });
 
   it("uses regular USD pricing without applying the INR campaign", () => {
-    expect(ecommerceCampaignPrice("USD", true)).toEqual({ list: 4500, campaignDiscount: 0, testimonialDiscount: 0, build: 4500, maintenance: 99 });
+    expect(ecommerceCampaignPrice("USD", true)).toEqual({ list: 4500, campaignDiscount: 0, testimonialDiscount: 0, build: 4500, maintenance: 120 });
   });
 });
 

@@ -89,7 +89,7 @@ describe("service pages", () => {
 
   it("prints rupees with GST included on the rupee pages", () => {
     const text = JSON.stringify(servicePages("INR"));
-    expect(text).toContain("₹2,999 a month covers everything below, GST included");
+    expect(text).toContain("₹4,999 a month covers everything below, GST included");
     expect(text).toContain("₹10,000");
     expect(text).toContain("₹500 an hour");
     expect(text).toContain("₹500");
@@ -103,7 +103,7 @@ describe("service pages", () => {
     expect(text).not.toMatch(NO_TAX);
     expect(text).not.toContain("₹");
     expect(text).not.toContain("DPDP");
-    for (const price of ["$59", "$120", "$10 an hour"]) expect(text).toContain(price);
+    for (const price of ["$79", "$120", "$10 an hour"]) expect(text).toContain(price);
     expect(servicePageFor("social", "USD").faq.find((item) => item.q === "Are reels included?")?.a).toContain("$10");
     expect(servicePageFor("website", "USD").spotlight?.body[0]).toContain("$1,200");
     expect(serviceMoneyCopy("USD")).toEqual({ perMonth: "a month" });

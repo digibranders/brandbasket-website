@@ -33,27 +33,27 @@ describe("home content", () => {
   });
   it("keeps the rupee offer line word for word", () => {
     expect(offerFor("INR")).toEqual({
-      ariaLabel: "₹0 to build your website, usually ₹35,000, plus ₹2,999 a month, GST included, to keep it running, usually ₹4,999",
-      build: { was: "₹35,000", price: "₹0", label: "to build your website" },
-      run: { was: "₹4,999", price: "₹2,999", unit: "/month", label: "to keep it running, incl. GST" },
+      ariaLabel: "₹0 to build your website, plus ₹4,999 a month, GST included, to keep it running",
+      build: { price: "₹0", label: "to build your website" },
+      run: { price: "₹4,999", unit: "/month", label: "to keep it running, incl. GST" },
     });
   });
   it("prints the dollar offer line without any tax wording", () => {
     expect(offerFor("USD")).toEqual({
-      ariaLabel: "$0 to build your website, usually $1,200, plus $59 a month to keep it running, usually $79",
-      build: { was: "$1,200", price: "$0", label: "to build your website" },
-      run: { was: "$79", price: "$59", unit: "/month", label: "to keep it running" },
+      ariaLabel: "$0 to build your website, plus $79 a month to keep it running",
+      build: { price: "$0", label: "to build your website" },
+      run: { price: "$79", unit: "/month", label: "to keep it running" },
     });
   });
   it("prices the website build and the monthly price by kind", () => {
     expect(websiteOfferFor("b2b", "INR").build).toEqual({ price: "₹35,000", label: "to build your website" });
     expect(websiteOfferFor("ecommerce", "INR").build).toEqual({ price: "₹65,000", label: "to build your online store" });
     expect(websiteOfferFor("b2b", "INR").run).toEqual(offerFor("INR").run);
-    expect(websiteOfferFor("ecommerce", "INR").run).toEqual({ ...offerFor("INR").run, was: "₹5,999", price: "₹3,999" });
+    expect(websiteOfferFor("ecommerce", "INR").run).toEqual({ ...offerFor("INR").run, price: "₹5,999" });
     expect(websiteOfferFor("ecommerce", "USD").build).toEqual({ price: "$4,500", label: "to build your online store" });
   });
-  it("prices the dollar ecommerce store at $4,500 to build and $99 a month, usually $120", () => {
-    expect(websiteOfferFor("ecommerce", "USD").run).toEqual({ ...offerFor("USD").run, was: "$120", price: "$99" });
+  it("prices the dollar ecommerce store at $4,500 to build and $120 a month", () => {
+    expect(websiteOfferFor("ecommerce", "USD").run).toEqual({ ...offerFor("USD").run, price: "$120" });
   });
   it("says an ecommerce store is live in 21 days and a B2B website in 7 working days", () => {
     expect(websiteFactsFor("b2b")[0]?.text).toBe("Live in 7 working days");
@@ -104,7 +104,7 @@ describe("home content", () => {
   it("builds the FAQ prices from lib/pricing", () => {
     expect(HOME_FAQ[0]?.a).toContain(`${formatMoney(planPrice("website", "INR"), "INR")} a month (${formatMoney(planPrice("website", "INR", "ecommerce"), "INR")} for an ecommerce store), GST included, which keeps`);
     expect(HOME_FAQ[2]?.a).toBe(`The one-time build price (₹35,000 for a B2B website or ₹65,000 for an ecommerce store) and your first month. The prices already include ${GST_LABEL} GST. After that you pay monthly.`);
-    expect(homeFaqFor("USD")[0]?.a).toContain("$59 a month ($99 for an ecommerce store), which keeps it hosted");
+    expect(homeFaqFor("USD")[0]?.a).toContain("$79 a month ($120 for an ecommerce store), which keeps it hosted");
     expect(homeFaqFor("USD")[2]?.a).toBe("The one-time build price ($1,200 for a B2B website or $4,500 for an ecommerce store) and your first month. After that you pay monthly.");
   });
   it("shows the sample report in dollars for USD", () => {

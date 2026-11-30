@@ -7,7 +7,6 @@ import { SiteKindSwitch } from "@/components/basket/SiteKindSwitch";
 import { MonitoringBand } from "@/components/pricing/MonitoringBand";
 import { PlanBasketButton } from "@/components/pricing/PlanBasketButton";
 import { Section } from "@/components/ui/Section";
-import { BASKET_COPY } from "@/content/basket";
 import { HOME_PRICING } from "@/content/platform-home";
 import { type PlanColumn, planColumns } from "@/content/pricing";
 import { servicePageRefFor } from "@/content/services";
@@ -42,7 +41,6 @@ function PlanCard({ plan, currency }: { readonly plan: PlanColumn; readonly curr
         </div>
         {plan.id === "website" ? <HomeWebsitePrice currency={currency} priceNote={plan.priceNote} /> : (
           <p className="num text-right font-display text-[clamp(32px,3vw,42px)] font-semibold leading-none tracking-[-0.045em] max-[560px]:text-left">
-            <s className="mr-2 text-[17px] font-medium tracking-[-0.01em] text-ink-2 decoration-rattan-text decoration-1"><span className="sr-only">{BASKET_COPY.was} </span>{plan.was}</s>
             {plan.price}
             <small className="mt-1.5 block font-sans text-[13.5px] font-medium tracking-normal text-ink-2">{plan.priceNote}</small>
           </p>

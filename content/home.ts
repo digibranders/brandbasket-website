@@ -3,7 +3,7 @@
 // Prices and rates are built from lib/pricing.ts, per currency: rupees keep their GST wording, dollars never mention tax. The basket panel and button labels live in content/basket.ts and
 // content/navigation.ts (PRIMARY_CTA); they are not repeated here.
 import { type Currency, formatMoney } from "@/lib/currency";
-import { buildUsualPrice, GST_LABEL, planPrice, planUsualPrice, type SiteKind, siteBuildPrice } from "@/lib/pricing";
+import { GST_LABEL, planPrice, type SiteKind, siteBuildPrice } from "@/lib/pricing";
 import { CANCEL_ANSWER, HOSTED_SERVICE, PAYMENT_FAILURE } from "./legal/cancellation";
 import type { FaqItem } from "./types";
 
@@ -35,7 +35,7 @@ export type HomeIconKey =
 export interface OfferLineContent {
   readonly ariaLabel: string;
   readonly build: { readonly was?: string; readonly price: string; readonly label: string };
-  readonly run: { readonly was?: string; readonly price: string; readonly unit: string; readonly label: string };
+  readonly run: { readonly price: string; readonly unit: string; readonly label: string };
 }
 
 /** The "0 + monthly" offer line. Shared by the homepage hero and the pricing hero. Rupees end with ", incl. GST"; dollars drop it. */
@@ -43,12 +43,10 @@ export function offerFor(currency: Currency): OfferLineContent {
   const zero = formatMoney(0, currency);
   const monthly = formatMoney(planPrice("website", currency), currency);
   const inr = currency === "INR";
-  const usualBuild = formatMoney(buildUsualPrice(currency), currency);
-  const usualMonthly = formatMoney(planUsualPrice("website", currency), currency);
   return {
-    ariaLabel: `${zero} to build your website, usually ${usualBuild}, plus ${monthly} a month${inr ? ", GST included," : ""} to keep it running, usually ${usualMonthly}`,
-    build: { was: usualBuild, price: zero, label: "to build your website" },
-    run: { was: usualMonthly, price: monthly, unit: "/month", label: inr ? "to keep it running, incl. GST" : "to keep it running" },
+    ariaLabel: `${zero} to build your website, plus ${monthly} a month${inr ? ", GST included," : ""} to keep it running`,
+    build: { price: zero, label: "to build your website" },
+    run: { price: monthly, unit: "/month", label: inr ? "to keep it running, incl. GST" : "to keep it running" },
   };
 }
 
@@ -57,7 +55,7 @@ export function buildPricesLine(currency: Currency): string {
   return `${formatMoney(siteBuildPrice("b2b", currency), currency)} for a B2B website or ${formatMoney(siteBuildPrice("ecommerce", currency), currency)} for an ecommerce store`;
 }
 
-/** The monthly prices in a sentence: "₹2,999 a month (₹3,999 for an ecommerce store)". */
+/** The monthly prices in a sentence: "₹4,999 a month (₹5,999 for an ecommerce store)". */
 export function monthlyPricesLine(currency: Currency): string {
   return `${formatMoney(planPrice("website", currency), currency)} a month (${formatMoney(planPrice("website", currency, "ecommerce"), currency)} for an ecommerce store)`;
 }
@@ -72,12 +70,11 @@ export const SITE_KIND_COPY: Readonly<Record<SiteKind, { readonly tab: string; r
 export function websiteOfferFor(kind: SiteKind, currency: Currency): OfferLineContent {
   const price = formatMoney(siteBuildPrice(kind, currency), currency);
   const monthly = formatMoney(planPrice("website", currency, kind), currency);
-  const usualMonthly = formatMoney(planUsualPrice("website", currency, kind), currency);
   const { label } = SITE_KIND_COPY[kind];
   return {
-    ariaLabel: `${price} ${label}, plus ${monthly} a month${currency === "INR" ? ", GST included," : ""} to keep it running, usually ${usualMonthly}`,
+    ariaLabel: `${price} ${label}, plus ${monthly} a month${currency === "INR" ? ", GST included," : ""} to keep it running`,
     build: { price, label },
-    run: { was: usualMonthly, price: monthly, unit: "/month", label: currency === "INR" ? "to keep it running, incl. GST" : "to keep it running" },
+    run: { price: monthly, unit: "/month", label: currency === "INR" ? "to keep it running, incl. GST" : "to keep it running" },
   };
 }
 

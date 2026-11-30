@@ -14,16 +14,16 @@ beforeEach(() => {
 describe("GET /llms.txt", () => {
   it("lists plan prices and says there are no offers", async () => {
     const body = await (await GET()).text();
-    expect(body).toContain("Website Management: ₹2,999 a month, GST included");
-    expect(body).toContain("Social Media Management: ₹2,999 a month, GST included");
-    expect(body).toContain("Paid Ads Management: ₹2,999 a month, GST included");
+    expect(body).toContain("Website Management: ₹4,999 a month, GST included");
+    expect(body).toContain("Social Media Management: ₹4,999 a month, GST included");
+    expect(body).toContain("Paid Ads Management: ₹4,999 a month, GST included");
     expect(body).toContain("- Offers: none. Every plan costs the same and is billed at its own price");
     expect(body).not.toContain("chosen at sign-up");
   });
 
   it("states the build fee, GST and billing", async () => {
     const body = await (await GET()).text();
-    expect(body).toContain("- Website build: a one-time price, ₹35,000 for a B2B website or ₹65,000 for an ecommerce store; an ecommerce store is ₹3,999 a month\n");
+    expect(body).toContain("- Website build: a one-time price, ₹35,000 for a B2B website or ₹65,000 for an ecommerce store; an ecommerce store is ₹5,999 a month\n");
     expect(body).toContain("- GST: 18%, included in every price\n");
     expect(body).toContain("- Billing: monthly, cancel anytime with no notice period\n");
   });

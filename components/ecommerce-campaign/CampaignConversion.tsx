@@ -50,10 +50,10 @@ export function CampaignHeroPrices({ currency }: { readonly currency: Currency }
   );
 }
 
-export function CampaignWhatsApp({ source, location }: { readonly source: CampaignSource | null; readonly location: string }): ReactElement {
+export function CampaignWhatsApp({ source, location, tone = "default" }: { readonly source: CampaignSource | null; readonly location: string; readonly tone?: "default" | "inverse" }): ReactElement {
   const { optedIn } = useCampaignChoice();
   const currency = useCurrency();
-  return <WhatsAppButton location={location} message={campaignWhatsAppMessage(source, optedIn, currency)} />;
+  return <WhatsAppButton location={location} tone={tone} message={campaignWhatsAppMessage(source, optedIn, currency)} />;
 }
 
 interface Props {

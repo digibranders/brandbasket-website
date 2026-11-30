@@ -1,16 +1,21 @@
-import { Check } from "@phosphor-icons/react/dist/ssr";
+import { ShieldCheck, Storefront } from "@phosphor-icons/react/dist/ssr";
 import type { Metadata } from "next";
 import type { ReactElement } from "react";
 import { JsonLd } from "@/components/JsonLd";
 import { CampaignChoice, CampaignConversion, CampaignHeroPrices, CampaignWhatsApp } from "@/components/ecommerce-campaign/CampaignConversion";
-import { EcommerceOrderJourney } from "@/components/services/EcommerceOrderJourney";
+import { Promises } from "@/components/home/Promises";
+import { Responsibility } from "@/components/home/Responsibility";
+import { Panel } from "@/components/home/WhatYouGet";
+import { Reveal } from "@/components/motion/Reveal";
+import { EcommerceClosing, EcommerceDashboard, EcommerceLaunch, EcommerceLedger, EcommerceLimits, EcommerceModules } from "@/components/services/EcommerceSections";
+import { EcommerceStorePreview } from "@/components/services/EcommerceStorePreview";
 import { ArrowButton } from "@/components/ui/ArrowButton";
 import { Band } from "@/components/ui/Band";
 import { Faq } from "@/components/ui/Faq";
 import { SectionHead } from "@/components/ui/SectionHead";
-import { StepsList } from "@/components/ui/StepsList";
+import { TwoTierHead } from "@/components/ui/TwoTierHead";
 import { CAMPAIGN_FAQ, CAMPAIGN_STEPS, campaignSource, ECOMMERCE_CAMPAIGN_PATH } from "@/content/ecommerce-campaign";
-import { ECOMMERCE_SCOPE } from "@/content/ecommerce";
+import { ECOMMERCE_PRICE, ECOMMERCE_SCOPE } from "@/content/ecommerce";
 import { currencyParam } from "@/lib/currency";
 import { faqJsonLd } from "@/lib/seo/jsonld";
 import { ECOMMERCE_OFFER_SHARE_IMAGE_META, pageMetadata } from "@/lib/seo/metadata";
@@ -36,70 +41,65 @@ export default async function EcommerceCampaignPage({ params, searchParams }: Pa
   const [currency, query] = await Promise.all([currencyParam(params), searchParams]);
   const source = campaignSource(query.source, query.utm_source);
   const { eventTypeId, hostedUrl } = campaignCalendarConfig();
-  const [hosting, support, merchantResponsibilities] = ECOMMERCE_SCOPE.maintenance;
+  const merchantResponsibilities = ECOMMERCE_SCOPE.maintenance[2];
   const faq = currency === "INR" ? CAMPAIGN_FAQ : CAMPAIGN_FAQ.filter(({ q }) => q !== "When do I record the testimonial?");
 
   return (
     <CampaignChoice>
       <section className="ecommerce-hero store-campaign-hero" aria-labelledby="store-campaign-title">
-        <div className="in-wrap ecommerce-hero-grid">
-          <div className="ecommerce-hero-copy">
-            <p className="ecommerce-hero-label">Managed ecommerce</p>
-            <h1 id="store-campaign-title">Open your own <em>online store.</em></h1>
-            <p>BrandBasket builds your storefront, sets up checkout and delivery, and keeps your store running after launch.</p>
-            <CampaignHeroPrices currency={currency} />
-            <div className="cta-pair">
-              <ArrowButton href="#store-campaign-pricing" location="ecommerce_campaign_hero">See my price</ArrowButton>
-              <CampaignWhatsApp location="ecommerce_campaign_hero" source={source} />
+        <div className="in-wrap ecommerce-hero-stack">
+          <div className="ecommerce-hero-grid ecommerce-hero-grid-shop">
+            <div className="ecommerce-hero-copy">
+              <h1 id="store-campaign-title">Open your own <em>online store.</em></h1>
+              <p>BrandBasket builds your storefront, sets up checkout and delivery, and keeps your store running after launch.</p>
+              <CampaignHeroPrices currency={currency} />
+              <div className="cta-pair">
+                <ArrowButton href="#store-campaign-pricing" location="ecommerce_campaign_hero">See my price</ArrowButton>
+                <CampaignWhatsApp location="ecommerce_campaign_hero" source={source} />
+              </div>
             </div>
+            <EcommerceStorePreview />
           </div>
-          <EcommerceOrderJourney />
+          <EcommerceLedger />
         </div>
       </section>
 
       <CampaignConversion currency={currency} source={source} hostedUrl={hostedUrl} calendarEnabled={eventTypeId !== null} />
 
-      <Band tone="ink">
-        <div className="in-wrap store-campaign-block store-campaign-delivery">
-          <section className="store-campaign-scope" aria-labelledby="store-campaign-scope">
-            <SectionHead id="store-campaign-scope" onDark className="mb-0" title={<>What’s <span className="pivot">included.</span></>} />
-            <div className="store-campaign-scope-grid">
-              <div>
-                <h3>Build and handover</h3>
-                <ul>
-                  {ECOMMERCE_SCOPE.build.map((item) => <li key={item}><Check size={17} aria-hidden="true" />{item}</li>)}
-                </ul>
-              </div>
-              <div>
-                <h3>Monthly care</h3>
-                <ul>
-                  {[hosting, support].map((item) => <li key={item}><Check size={17} aria-hidden="true" />{item}</li>)}
-                </ul>
-                <p>{merchantResponsibilities}.</p>
-              </div>
+      <EcommerceModules />
+
+      <EcommerceDashboard />
+
+      <Responsibility />
+
+      <Band tone="glow" className="py-[clamp(56px,7vw,96px)]">
+        <section aria-labelledby="store-campaign-scope" className="in-wrap">
+          <Reveal><TwoTierHead id="store-campaign-scope" small={ECOMMERCE_PRICE.small} large="What’s included." tier="step" className="mb-[clamp(24px,3vw,36px)]" /></Reveal>
+          <Reveal>
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-5 min-[900px]:grid-cols-2 min-[900px]:gap-6">
+              <Panel panel={{ title: "Build and handover", pill: ECOMMERCE_PRICE.buildPill, items: ECOMMERCE_PRICE.build }} mark={Storefront} />
+              <Panel panel={{ title: "Monthly care", pill: ECOMMERCE_PRICE.runPill[currency], items: ECOMMERCE_PRICE.run }} mark={ShieldCheck} warm />
             </div>
-          </section>
-          <section className="store-campaign-launch" aria-labelledby="store-campaign-launch">
-            <SectionHead id="store-campaign-launch" onDark className="mb-0" title="How your store goes live." />
-            <StepsList steps={CAMPAIGN_STEPS} onDark />
-          </section>
-        </div>
+            <p className="mt-5 max-w-[67ch] text-ink-2">{merchantResponsibilities}.</p>
+          </Reveal>
+        </section>
       </Band>
+
+      <EcommerceLaunch steps={CAMPAIGN_STEPS} />
+
+      <Promises />
+
+      <EcommerceLimits />
 
       <section className="in-wrap store-campaign-block store-campaign-faq" aria-labelledby="store-campaign-questions">
         <SectionHead id="store-campaign-questions" className="mb-0" title={<>Before you <span className="pivot">get started.</span></>} />
         <Faq items={faq} id="store-campaign-faq-items" />
       </section>
 
-      <section className="in-wrap store-campaign-block" aria-labelledby="store-campaign-close">
-        <div className="ecommerce-closing">
-          <SectionHead id="store-campaign-close" className="mb-0" title="Let’s talk about your store." />
-          <div className="cta-pair">
-            <ArrowButton href="#store-campaign-pricing" location="ecommerce_campaign_footer">{eventTypeId !== null || hostedUrl !== null ? "View my offer and book" : "View my offer"}</ArrowButton>
-            <CampaignWhatsApp location="ecommerce_campaign_footer" source={source} />
-          </div>
-        </div>
-      </section>
+      <EcommerceClosing id="store-campaign-close" title="Let’s talk about your store.">
+        <ArrowButton href="#store-campaign-pricing" location="ecommerce_campaign_footer" tone="inverse">{eventTypeId !== null || hostedUrl !== null ? "View my offer and book" : "View my offer"}</ArrowButton>
+        <CampaignWhatsApp location="ecommerce_campaign_footer" source={source} tone="inverse" />
+      </EcommerceClosing>
       <JsonLd data={faqJsonLd(faq)} />
     </CampaignChoice>
   );

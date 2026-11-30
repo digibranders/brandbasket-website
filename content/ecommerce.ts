@@ -255,7 +255,7 @@ export const ECOMMERCE_SCOPE = {
   note: "Before work starts, we agree your product and variant counts, payment provider, shipping options and any third-party fees. Ask us what store edits are covered if you expect regular updates.",
 } as const;
 
-export const ECOMMERCE_FAQ: readonly FaqItem[] = [
+const ECOMMERCE_FAQ_ITEMS: readonly FaqItem[] = [
   { q: "Can I manage products myself?", a: "Yes. The store dashboard is where you update product details, prices and stock, and view incoming orders. We walk through it with you at handover." },
   { q: "How many products can you upload?", a: "We agree the initial product and variant count once we review your catalog. Larger uploads and migrations are quoted before work starts." },
   { q: "Can I accept UPI or cash on delivery?", a: "We confirm the payment methods and delivery rules for your store during kickoff. Online methods depend on your payment provider and merchant account." },
@@ -264,3 +264,12 @@ export const ECOMMERCE_FAQ: readonly FaqItem[] = [
   { q: "What happens if I move my store later?", a: `Your domain and the material you supply stay yours. ${HOSTED_SERVICE} If you already know you will need a particular data export, ask us about it before you start.` },
   { q: "Can you migrate my existing store?", a: "We can scope a migration after reviewing your catalog, store platform, data and existing URLs." },
 ];
+
+/** UPI is an Indian method, so a dollar page asks about cards instead; the answer is the same for both. */
+const PAYMENT_METHODS_QUESTION: Readonly<Record<Currency, string>> = { INR: "Can I accept UPI or cash on delivery?", USD: "Can I accept cards or cash on delivery?" };
+const INR_PAYMENT_METHODS_QUESTION = "Can I accept UPI or cash on delivery?";
+
+/** The store's questions, in one place for the Ecommerce page and the FAQ page. */
+export function ecommerceFaqFor(currency: Currency): readonly FaqItem[] {
+  return ECOMMERCE_FAQ_ITEMS.map((item) => (item.q === INR_PAYMENT_METHODS_QUESTION ? { ...item, q: PAYMENT_METHODS_QUESTION[currency] } : item));
+}

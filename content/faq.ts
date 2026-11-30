@@ -4,12 +4,13 @@
 // goes to the owner first. Rupee pages print GST; dollar pages never do (e2e/currency.spec.ts).
 import { CANCEL_ANSWER, CANCELLATION_RULE, HOSTED_SERVICE, PAYMENT_FAILURE, RENEWAL_REMINDER } from "@/content/legal/cancellation";
 import { type Currency, formatMoney } from "@/lib/currency";
-import { domainCostRange, extrasFor, GST_LABEL, planPrice, siteBuildPrice, sourceTransferFee } from "@/lib/pricing";
+import { domainCostRange, extrasFor, GST_LABEL, monitoringPrice, planPrice, siteBuildPrice, sourceTransferFee } from "@/lib/pricing";
+import { ECOMMERCE_PRICE, ECOMMERCE_STEPS, ecommerceFaqFor } from "./ecommerce";
 import { buildPricesLine, monthlyPricesLine } from "./home";
 import { businessDetails } from "@/lib/site-config";
 import type { FaqItem } from "./types";
 
-export type FaqIconKey = "CurrencyInr" | "Palette" | "Timer" | "Globe" | "Wrench" | "ChartLineUp" | "ShieldCheck" | "PuzzlePiece" | "Headset" | "TrendUp";
+export type FaqIconKey = "CurrencyInr" | "Palette" | "Timer" | "Globe" | "Wrench" | "ChartLineUp" | "ShieldCheck" | "PuzzlePiece" | "Headset" | "TrendUp" | "Storefront";
 
 /** The short verdict shown beside a question, so a long list can be skimmed. */
 export type FaqChip = "yes" | "no" | "extra" | "not-included" | "not-guaranteed";
@@ -70,6 +71,7 @@ export interface FaqTopic {
   readonly count: number;
 }
 
+/** The business website's topics. The store's topic is added to them by `faqTopicsFor`. */
 const TOPICS: readonly FaqTopicDef[] = [
   {
     slug: "pricing",
@@ -79,11 +81,11 @@ const TOPICS: readonly FaqTopicDef[] = [
       {
         heading: "What you pay",
         entries: [
-          { id: "10-10", q: "Why should I pay {plan} a month instead of building a website once and maintaining it myself?", a: "Building a website is only one part of keeping a professional online presence. You also need reliable hosting, SSL management, backups, security updates, technical monitoring and ongoing support. With Brandbasket you do not have to manage the technical side yourself. For {plan} a month you get hosting, maintenance and technical support for your professionally built website, so you can run your business while we look after the website." },
+          { id: "10-10", q: "Why should I pay a monthly fee instead of building a website once and maintaining it myself?", a: "Building a website is only one part of keeping a professional online presence. You also need reliable hosting, SSL management, backups, security updates, technical monitoring and ongoing support. With Brandbasket you do not have to manage the technical side yourself. For {monthlyPrices} you get hosting, maintenance and technical support for your professionally built website, so you can run your business while we look after the website." },
           { id: "1-1", q: "Is the website genuinely free, or are there any hidden charges?", a: "No hidden charges. Website design and development for up to 10 pages is a one-time price: {buildPrices}. Then you pay the monthly subscription ({monthlyPrices}), which covers website hosting, maintenance and ongoing technical management. There are no hidden charges for the services included in your subscription.", chip: "yes" },
           { id: "1-2", q: "Why is there a one-time build price?", a: "The build price pays for the design and development of your website, up to 10 pages. The monthly subscription then covers hosting, maintenance and technical management, so your website stays secure and up to date." },
-          { id: "1-3", q: "Is {plan} a fixed monthly charge, or can it increase?", a: "Your monthly subscription is fixed at {plan}{gstIncl}. Extra charges apply only if you ask for work outside the plan, such as more pages, longer edits or special functionality. We tell you the price and get your approval before we start." },
-          { id: "1-4", q: "Does {plan} include GST?", a: "Yes. {plan} already includes {gst} GST, so you do not pay GST on top.", chip: "yes", inrOnly: true },
+          { id: "1-3", q: "Is the monthly charge fixed, or can it increase?", a: "Your monthly subscription is fixed: {monthlyPrices}{gstIncl}. Extra charges apply only if you ask for work outside the plan, such as more pages, longer edits or special functionality. We tell you the price and get your approval before we start." },
+          { id: "1-4", q: "Does the price include GST?", a: "Yes. The one-time build price and the monthly price already include {gst} GST, so you do not pay GST on top.", chip: "yes", inrOnly: true },
           { id: "1-12", q: "Will the monthly subscription price remain the same for existing customers?", a: "We aim to maintain consistent pricing for our existing subscribers. Any changes to subscription pricing or service terms will be communicated in advance and handled in accordance with the applicable terms and conditions." },
         ],
       },
@@ -100,7 +102,7 @@ const TOPICS: readonly FaqTopicDef[] = [
       {
         heading: "Not in the price",
         entries: [
-          { id: "1-9", q: "Are there any additional charges for hosting, SSL or security?", a: "No. Website hosting, SSL and the standard maintenance in your plan are covered by the {plan} monthly fee.", chip: "no" },
+          { id: "1-9", q: "Are there any additional charges for hosting, SSL or security?", a: "No. Website hosting, SSL and the standard maintenance in your plan are covered by the monthly fee.", chip: "no" },
           { id: "1-10", q: "Do I have to pay separately for domain registration?", a: "Yes. Domain registration and renewal are your responsibility. You retain ownership of your domain, and our team can assist you with connecting it to your website.", chip: "yes" },
         ],
       },
@@ -149,10 +151,10 @@ const TOPICS: readonly FaqTopicDef[] = [
     icon: "Timer",
     groups: [
       {
-        heading: "The seven working days",
+        heading: "The delivery timeline",
         entries: [
-          { id: "3-1", q: "Is the website guaranteed to go live within seven working days?", a: "Our standard delivery target is seven working days. We make every effort to meet this timeline, provided we receive the required business information, content, images and approvals on time. If an unexpected delay occurs, we will keep you informed." },
-          { id: "3-2", q: "When does the seven-working-day timeline begin?", a: "The timeline begins once the onboarding meeting is completed and we have received the necessary business information, requirements and materials required to begin development." },
+          { id: "3-1", q: "Is the website guaranteed to go live within seven working days?", a: "Our standard delivery target is seven working days for a business website and 21 days for an ecommerce store. We make every effort to meet this timeline, provided we receive the required business information, content, images and approvals on time. If an unexpected delay occurs, we will keep you informed." },
+          { id: "3-2", q: "When does the delivery timeline begin?", a: "The timeline begins once the onboarding meeting is completed and we have received the necessary business information, requirements and materials required to begin development. For an ecommerce store, that includes your catalog, brand assets and setup requirements." },
           { id: "3-3", q: "What happens if I take time to provide the required content?", a: "The delivery timeline depends on receiving the necessary information and approvals from your side. Any delay in sharing the required materials may affect the launch date. Your subscription remains active during this period, so we encourage you to provide the information promptly to make the most of your subscription." },
           { id: "3-9", q: "What happens if the website is not delivered within the promised timeline?", a: "If an unexpected delay occurs, we will communicate the reason and prioritise completion. Where possible, we aim to complete the remaining work within an additional two working days." },
         ],
@@ -342,15 +344,15 @@ const TOPICS: readonly FaqTopicDef[] = [
       {
         heading: "Sell online",
         entries: [
-          { id: "8-1", q: "Can I integrate a payment gateway?", a: "Online payment gateway integration is not included in the standard managed website package. If you require payment functionality, we can evaluate the technical requirements and provide a separate quotation where supported.", chip: "not-included" },
-          { id: "8-9", q: "Can I sell products directly through my website?", a: "Yes. E-commerce functionality can be developed as an additional service. The scope and charges will depend on the number of products, payment requirements, order management and other features.", chip: "extra" },
-          { id: "8-10", q: "Can I add an online ordering system?", a: "Online ordering is not included in the standard package. If you need this functionality, we can assess the requirements and suggest a suitable solution separately.", chip: "not-included" },
+          { id: "8-1", q: "Can I integrate a payment gateway?", a: "Yes, with an ecommerce store. Payment and shipping setup is part of the store build ({storeBuild} to build, then {storeMonthly} a month{gstIncl}), and we agree the payment provider with you at kickoff. A business website does not take online payments.", chip: "extra" },
+          { id: "8-9", q: "Can I sell products directly through my website?", a: "Yes, with an ecommerce store: {storeBuild} to build, then {storeMonthly} a month{gstIncl}. It has a storefront, a product catalog, cart and checkout, shipping setup and a dashboard for orders and stock. A business website does not sell products.", chip: "extra" },
+          { id: "8-10", q: "Can I add an online ordering system?", a: "An ecommerce store takes orders online: customers add products to a cart, check out and pay, and you see each order in your dashboard. Online ordering is not part of the business website plan. For other kinds of ordering, we assess the requirements and suggest a suitable solution separately.", chip: "extra" },
         ],
       },
       {
         heading: "Not included",
         entries: [
-          { id: "8-12", q: "Can I add a customer login or registration system?", a: "This functionality is not included in the standard package. It can be evaluated as a separate development requirement.", chip: "not-included" },
+          { id: "8-12", q: "Can I add a customer login or registration system?", a: "An ecommerce store includes customer sign-up, login and a customer account. A business website does not; it can be evaluated as a separate development requirement.", chip: "extra" },
           { id: "8-13", q: "Can I have a dashboard to manage enquiries?", a: "A dedicated enquiry-management dashboard is not included in the standard subscription. However, we can explore CRM or third-party solutions if you require centralised enquiry management.", chip: "not-included" },
         ],
       },
@@ -387,7 +389,7 @@ const TOPICS: readonly FaqTopicDef[] = [
           { id: "9-11", q: "How can I contact your support team?", a: "Write to {email} or message us on WhatsApp from the Contact page." },
           { id: "9-12", q: "What are your customer support timings?", a: "Our regular support team is available {hours}, excluding holidays. Sunday and holiday support is not part of the standard service." },
           { id: "9-14", q: "How quickly will you respond to a technical issue?", a: "We aim to acknowledge and assess technical issues as quickly as possible during support hours. Resolution time depends on the nature and complexity of the issue." },
-          { id: "9-15", q: "Will I have a dedicated account manager?", a: "A dedicated account manager is not included in the standard subscription. However, our support and development teams will assist you with website-related queries and requests.", chip: "not-included" },
+          { id: "9-15", q: "Will I have a dedicated account manager?", a: "A dedicated account manager is not included in the standard subscription. However, our support and development teams will assist you with website-related queries and requests. If you want our team to watch, optimise and support your plans for you, Dedicated Expert Monitoring is available as an add-on at {monitoring} a month.", chip: "not-included" },
         ],
       },
     ],
@@ -417,12 +419,69 @@ const TOPICS: readonly FaqTopicDef[] = [
   },
 ];
 
+/**
+ * The ecommerce store's questions, in rupees or dollars. The seven that the Ecommerce page also asks come from content/ecommerce.ts, so
+ * the two pages cannot give different answers; the five above them are new copy for the owner (2026-11-30), built from that page.
+ */
+function storeTopicFor(currency: Currency): FaqTopicDef {
+  const shared = ecommerceFaqFor(currency);
+  const [manage, upload, methods, shipping, start, moveLater, migrate] = shared;
+  if (manage === undefined || upload === undefined || methods === undefined || shipping === undefined || start === undefined || moveLater === undefined || migrate === undefined) {
+    throw new RangeError("content/ecommerce.ts must keep its seven store questions");
+  }
+  const entry = (id: string, item: { readonly q: string; readonly a: string }): FaqEntry => ({ id, q: item.q, a: item.a });
+  return {
+    slug: "store",
+    name: "Ecommerce store",
+    icon: "Storefront",
+    groups: [
+      {
+        heading: "What you get",
+        entries: [
+          {
+            id: "11-1",
+            q: "What is included in an ecommerce store?",
+            a: {
+              lead: "An ecommerce store is built for you and then looked after every month. The build covers:",
+              items: ["A branded storefront that works on phones and computers", "Your product catalog, uploaded to a scope we agree", "Cart and checkout with the payment gateway we agree", "Shipping setup for the places you deliver to", "A dashboard for orders, products and stock", "A test order, your domain connected and a handover"],
+            },
+          },
+          { id: "11-2", q: "What is the difference between a business website and an ecommerce store?", a: "A business website presents your business and brings in enquiries: up to 10 pages, with enquiry forms, WhatsApp and click-to-call. An ecommerce store sells your products online, with a catalog, cart, checkout, shipping setup and a dashboard for orders and stock. Building one is a one-time price: {buildPrices}. The monthly plan then keeps it running: {monthlyPrices}{gstIncl}." },
+        ],
+      },
+      {
+        heading: "Price and payment",
+        entries: [
+          { id: "11-3", q: "How much does an ecommerce store cost?", a: "Building it is a one-time price: {storeBuild}. Then the monthly plan, {storeMonthly} a month{gstIncl}, keeps it hosted, backed up, secure and supported. Before work starts, we agree your product and variant counts, payment provider, shipping options and any third-party fees." },
+          { id: "11-4", q: "What does the monthly price of an ecommerce store cover?", a: { lead: "The monthly plan, {storeMonthly} a month{gstIncl}, covers the technical side of your store. Your team manages the products, dispatch and returns. The plan covers:", items: ECOMMERCE_PRICE.run.map((item) => item.text) } },
+        ],
+      },
+      {
+        heading: "Build and launch",
+        entries: [
+          { id: "11-5", q: "How long does it take to build an ecommerce store?", a: { lead: "Our target is 21 days, once your catalog, brand assets and setup requirements are ready. There are three steps:", items: ECOMMERCE_STEPS.map((step) => `${step.when}: ${step.what.charAt(0).toLowerCase()}${step.what.slice(1).replace(/\.$/, "")}`) } },
+          entry("11-6", upload),
+          entry("11-7", start),
+          entry("11-8", migrate),
+        ],
+      },
+      {
+        heading: "Running your store",
+        entries: [entry("11-9", manage), entry("11-10", methods), entry("11-11", shipping), entry("11-12", moveLater)],
+      },
+    ],
+  };
+}
+
 function tokensFor(currency: Currency): Readonly<Record<string, string>> {
   const inr = currency === "INR";
   const fee = sourceTransferFee(currency);
   const domain = domainCostRange(currency);
   return {
     plan: `${formatMoney(planPrice("website", currency), currency)}`,
+    storeBuild: formatMoney(siteBuildPrice("ecommerce", currency), currency),
+    storeMonthly: formatMoney(planPrice("website", currency, "ecommerce"), currency),
+    monitoring: formatMoney(monitoringPrice(currency), currency),
     hour: formatMoney(extrasFor(currency).hour, currency),
     buildPrices: buildPricesLine(currency),
     monthlyPrices: monthlyPricesLine(currency),
@@ -455,7 +514,9 @@ function fillAnswer(answer: FaqAnswer, tokens: Readonly<Record<string, string>>)
 /** Every topic with its questions worded for one currency. */
 export function faqTopicsFor(currency: Currency): readonly FaqTopic[] {
   const tokens = tokensFor(currency);
-  return TOPICS.map((topic) => {
+  // The store comes second: a visitor choosing between the two kinds of site meets it straight after the prices.
+  const topics = [TOPICS[0], storeTopicFor(currency), ...TOPICS.slice(1)].filter((topic): topic is FaqTopicDef => topic !== undefined);
+  return topics.map((topic) => {
     const groups = topic.groups
       .map((group) => ({
         heading: group.heading,
@@ -487,6 +548,7 @@ export const FAQ_QUICK: readonly { readonly id: string; readonly label: string }
   { id: "1-1", label: "Is it really free?" },
   { id: "9-1", label: "Can I cancel any time?" },
   { id: "4-10", label: "Who owns the website?" },
+  { id: "11-1", label: "Do you build online stores?" },
 ];
 
 export const FAQ_PAGE = {
@@ -510,21 +572,37 @@ export interface FaqFact {
   readonly note: string;
 }
 
-/** The plan card in the hero: two prices, four facts and the extra-work rate. */
-export function faqPlanFor(currency: Currency): {
+export interface FaqPriceRow {
+  readonly label: string;
   readonly build: { readonly figure: string; readonly note: string };
   readonly monthly: { readonly figure: string; readonly note: string };
+}
+
+/** The plans card in the hero: a row of prices for each kind of website, four facts and the extra-work rate. */
+export function faqPlanFor(currency: Currency): {
+  readonly rows: readonly FaqPriceRow[];
   readonly facts: readonly FaqFact[];
   readonly extra: { readonly lead: string; readonly rate: string; readonly tail: string };
 } {
   const inr = currency === "INR";
+  const monthlyNote = inr ? "a month, GST included" : "a month";
   return {
-    build: { figure: formatMoney(siteBuildPrice("b2b", currency), currency), note: `to design and build a B2B website, up to 10 pages (${formatMoney(siteBuildPrice("ecommerce", currency), currency)} for an ecommerce store)` },
-    monthly: { figure: formatMoney(planPrice("website", currency), currency), note: `${inr ? "a month to keep it running, GST included" : "a month to keep it running"} (${formatMoney(planPrice("website", currency, "ecommerce"), currency)} for an ecommerce store)` },
+    rows: [
+      {
+        label: "Business website",
+        build: { figure: formatMoney(siteBuildPrice("b2b", currency), currency), note: "to build, up to 10 pages" },
+        monthly: { figure: formatMoney(planPrice("website", currency), currency), note: monthlyNote },
+      },
+      {
+        label: "Ecommerce store",
+        build: { figure: formatMoney(siteBuildPrice("ecommerce", currency), currency), note: "to build" },
+        monthly: { figure: formatMoney(planPrice("website", currency, "ecommerce"), currency), note: monthlyNote },
+      },
+    ],
     facts: [
-      { icon: "Timer", title: "Live in 7 working days", note: "Once we have your content" },
+      { icon: "Timer", title: "Live in 7 working days", note: "A store takes 21 days" },
       { icon: "ShieldCheck", title: "Care is included", note: "Hosting, SSL, backups and monitoring" },
-      { icon: "Wrench", title: "2 edits a month", note: "Up to 15 minutes each" },
+      { icon: "Wrench", title: "2 edits a month", note: "Up to 15 minutes each, for a business website" },
       { icon: "Check", title: "Cancel any time", note: "No lock-in" },
     ],
     extra: { lead: "Extra work is", rate: `${formatMoney(extrasFor(currency).hour, currency)} an hour`, tail: ", and only after you approve it." },
@@ -545,8 +623,8 @@ export function faqScopeFor(currency: Currency): {
   const tokens = tokensFor(currency);
   const domain = domainCostRange(currency);
   return {
-    includedTitle: "Included in your plan",
-    includedNote: `The build is a one-time price. ${tokens.plan} a month (${formatMoney(planPrice("website", currency, "ecommerce"), currency)} for an ecommerce store) keeps it running.`,
+    includedTitle: "Included in the business website plan",
+    includedNote: `The build is a one-time price. ${tokens.plan} a month keeps it running.`,
     included: [
       "Design and build of up to 10 pages",
       "Custom design with two rounds of revisions",
@@ -567,7 +645,7 @@ export function faqScopeFor(currency: Currency): {
       `Pages beyond 10, at ${tokens.hour} an hour`,
       "Landing pages for ad campaigns",
       "A multilingual website",
-      "Online payments, a shop or ordering",
+      `An online store, with its own price: ${tokens.storeBuild} to build and ${tokens.storeMonthly} a month`,
       "Booking, CRM, email and chatbot tools",
       "Customer logins and an enquiry dashboard",
       "Ongoing SEO, keyword research and blog writing",

@@ -15,7 +15,7 @@ import { StepsList } from "@/components/ui/StepsList";
 import { TwoTierHead } from "@/components/ui/TwoTierHead";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { CLOSING_COPY } from "@/content/closing";
-import { ECOMMERCE_CLOSING, ECOMMERCE_FAQ, ECOMMERCE_HERO, ECOMMERCE_INCLUDES, ECOMMERCE_LABEL, ECOMMERCE_LAUNCH, ECOMMERCE_LIMITS, ECOMMERCE_MODULE_GROUPS, ECOMMERCE_PATH, ECOMMERCE_PRICE, ECOMMERCE_SCOPE, ECOMMERCE_STEPS, MODULE_HASH_PREFIX } from "@/content/ecommerce";
+import { ECOMMERCE_CLOSING, ECOMMERCE_HERO, ECOMMERCE_INCLUDES, ECOMMERCE_LABEL, ECOMMERCE_LAUNCH, ECOMMERCE_LIMITS, ECOMMERCE_MODULE_GROUPS, ECOMMERCE_PATH, ECOMMERCE_PRICE, ECOMMERCE_SCOPE, ECOMMERCE_STEPS, ecommerceFaqFor, MODULE_HASH_PREFIX } from "@/content/ecommerce";
 import { websiteOfferFor } from "@/content/home";
 import { type Currency, formatMoney } from "@/lib/currency";
 import { planPrice, siteBuildPrice } from "@/lib/pricing";
@@ -33,6 +33,7 @@ import { EcommerceStorePreview } from "./EcommerceStorePreview";
 export function EcommercePage({ currency }: { readonly currency: Currency }): ReactElement {
   const build = formatMoney(siteBuildPrice("ecommerce", currency), currency);
   const maintenance = formatMoney(planPrice("website", currency, "ecommerce"), currency);
+  const faqItems = ecommerceFaqFor(currency);
   const checkout = signupHref({ website: true, social: false, ads: false }, false, "ecommerce");
 
   return (
@@ -131,7 +132,7 @@ export function EcommercePage({ currency }: { readonly currency: Currency }): Re
 
       <Section className="ecommerce-split" labelledBy="ecommerce-faq" tight>
         <SectionHead id="ecommerce-faq" className="mb-0" title={<>Questions <span className="pivot">about your store?</span></>} />
-        <Faq items={ECOMMERCE_FAQ} id="ecommerce-faq-items" />
+        <Faq items={faqItems} id="ecommerce-faq-items" />
       </Section>
 
       <div className="in-wrap pb-10">
@@ -146,7 +147,7 @@ export function EcommercePage({ currency }: { readonly currency: Currency }): Re
         </section>
       </div>
       <JsonLd data={ecommerceServiceJsonLd(currency)} />
-      <JsonLd data={faqJsonLd(ECOMMERCE_FAQ)} />
+      <JsonLd data={faqJsonLd(faqItems)} />
       <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: ECOMMERCE_LABEL, path: ECOMMERCE_PATH }])} />
     </div>
   );

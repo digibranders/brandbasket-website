@@ -8,3 +8,8 @@ export function normaliseCode(input: string): string | null {
   const code = input.toUpperCase().replace(/[\s-]/g, "");
   return CODE_PATTERN.test(code) ? code : null;
 }
+
+/** The campaign code in a page address (`?c=`), normalised, or undefined. Client safe: this is how a form learns which campaign the visitor came from, with no cookie. */
+export function campaignFromSearch(search: string): string | undefined {
+  return normaliseCode(new URLSearchParams(search).get("c") ?? "") ?? undefined;
+}

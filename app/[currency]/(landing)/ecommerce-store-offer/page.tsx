@@ -1,5 +1,7 @@
 import { ShieldCheck, Storefront } from "@phosphor-icons/react/dist/ssr";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { after } from "next/server";
 import type { ReactElement } from "react";
 import { JsonLd } from "@/components/JsonLd";
 import { CampaignChoice, CampaignConversion, CampaignHeroPrices, CampaignWhatsApp } from "@/components/ecommerce-campaign/CampaignConversion";
@@ -18,6 +20,7 @@ import { CAMPAIGN_FAQ, CAMPAIGN_STEPS, campaignSource, ECOMMERCE_CAMPAIGN_PATH }
 import { ECOMMERCE_PRICE, ECOMMERCE_SCOPE } from "@/content/ecommerce";
 import { campaignOffer, getCampaign, getDefaultCampaign } from "@/lib/campaign";
 import { normaliseCode } from "@/lib/campaign-code";
+import { isCountableVisit, sendCampaignEvent, visitEvent } from "@/lib/campaign-events";
 import { currencyParam } from "@/lib/currency";
 import { hasTestimonialOffer } from "@/lib/pricing";
 import { faqJsonLd } from "@/lib/seo/jsonld";
@@ -45,6 +48,9 @@ export default async function EcommerceCampaignPage({ params, searchParams }: Pa
   const source = campaignSource(query.source, query.utm_source);
   const urlCode = typeof query.c === "string" ? normaliseCode(query.c) : null;
   const campaign = await (urlCode === null ? getDefaultCampaign() : getCampaign(urlCode));
+  // Counted after the reply, from the server: no cookie and no script. The headers are read now because they are gone once `after` runs.
+  const requestHeaders = await headers();
+  if (campaign !== null && isCountableVisit(requestHeaders)) after(() => sendCampaignEvent(campaign.code, visitEvent(query.s)));
   const { terms, code, templates } = campaignOffer(campaign, urlCode, currency);
   const { eventTypeId, hostedUrl } = campaignCalendarConfig();
   const merchantResponsibilities = ECOMMERCE_SCOPE.maintenance[2];

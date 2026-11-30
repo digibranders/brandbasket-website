@@ -29,6 +29,8 @@ export const contactSchema = z.object({
   // Ticked on the form: the server refuses a lead that did not agree to the privacy policy.
   consent: z.literal(true, { error: CONTACT_ERRORS.consent }),
   noticeVersion: z.string().min(1).max(40),
+  // The campaign code from the page address (plan 67), as the platform takes it: at most 12 characters, read there with normaliseCode.
+  campaign: z.string().max(12).optional(),
 });
 
 export type ContactInput = z.infer<typeof contactSchema>;

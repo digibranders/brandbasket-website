@@ -1,3 +1,4 @@
+import { normaliseCode } from "@/lib/campaign-code";
 import type { ContactInput } from "@/lib/contact-schema";
 import type { PlanId } from "@/lib/pricing";
 import { clientKey } from "@/lib/security/rateLimit";
@@ -35,13 +36,19 @@ interface PlatformContact {
   readonly message: string;
 }
 
+/** The platform's optional `campaign`, sent only when the visitor arrived with a valid code (anything else is dropped here, so a typo never reaches it). */
+function campaignField(campaign: string | undefined): { readonly campaign?: string } {
+  const code = campaign === undefined ? null : normaliseCode(campaign);
+  return code === null ? {} : { campaign: code };
+}
+
 /** Posts one lead to the platform. True when it was stored. Never throws; a failure is logged without any personal field. */
-async function postContact(contact: PlatformContact, noticeVersion: string, request: Request, env: PlatformLeadsEnv, label: string): Promise<boolean> {
+async function postContact(contact: PlatformContact, noticeVersion: string, request: Request, env: PlatformLeadsEnv, label: string, campaign: string | undefined): Promise<boolean> {
   try {
     const response = await fetch(`${env.url}/api/leads`, {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${env.token}` },
-      body: JSON.stringify({ kind: "contact", contact: { ...contact, page: pageOf(request) }, clientIp: clientKey(request), noticeVersion }),
+      body: JSON.stringify({ kind: "contact", contact: { ...contact, page: pageOf(request) }, clientIp: clientKey(request), noticeVersion, ...campaignField(campaign) }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (!response.ok) console.error(`${label}: platform copy failed`, `status ${response.status}`);
@@ -58,7 +65,7 @@ async function postContact(contact: PlatformContact, noticeVersion: string, requ
  */
 export async function forwardEnquiry(lead: ContactInput, request: Request, env: PlatformLeadsEnv): Promise<void> {
   // The form no longer takes a basket; the platform's intake still wants the list.
-  await postContact({ name: lead.name, business: lead.business, email: lead.email, phone: lead.phone ?? "", city: lead.city ?? "", plans: [], message: lead.message }, lead.noticeVersion, request, env, "contact");
+  await postContact({ name: lead.name, business: lead.business, email: lead.email, phone: lead.phone ?? "", city: lead.city ?? "", plans: [], message: lead.message }, lead.noticeVersion, request, env, "contact", lead.campaign);
 }
 
 /** The ad page's business name until the sign-up asks for it: the platform's intake wants one. */
@@ -85,5 +92,5 @@ export async function forwardStart(lead: StartInput, mobile: Mobile, request: Re
     plans: ["website"],
     message: startMessage(lead.ads),
   };
-  return postContact(contact, lead.noticeVersion, request, env, "start");
+  return postContact(contact, lead.noticeVersion, request, env, "start", lead.campaign);
 }

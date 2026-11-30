@@ -86,3 +86,26 @@ describe("forwardStart", () => {
     expect(await forwardStart(START, MOBILE, visit(null), ENV)).toBe(false);
   });
 });
+
+describe("the campaign code", () => {
+  const sent = (): Record<string, unknown> => JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)) as Record<string, unknown>;
+
+  it("rides along on an enquiry, normalised", async () => {
+    fetchMock.mockResolvedValue(new Response("{}", { status: 200 }));
+    await forwardEnquiry({ ...LEAD, campaign: "k7q-2mx" }, visit(null), ENV);
+    expect(sent().campaign).toBe("K7Q2MX");
+  });
+
+  it("rides along on the Get started lead", async () => {
+    fetchMock.mockResolvedValue(new Response("{}", { status: 200 }));
+    await forwardStart({ ...START, campaign: "K7Q2MX" }, MOBILE, visit(null), ENV);
+    expect(sent().campaign).toBe("K7Q2MX");
+  });
+
+  it("is left out when there is none or it is not one of ours", async () => {
+    fetchMock.mockResolvedValue(new Response("{}", { status: 200 }));
+    await forwardEnquiry(LEAD, visit(null), ENV);
+    await forwardStart({ ...START, campaign: "K7Q2M0" }, MOBILE, visit(null), ENV);
+    for (const call of fetchMock.mock.calls) expect(JSON.parse(String(call[1]?.body))).not.toHaveProperty("campaign");
+  });
+});

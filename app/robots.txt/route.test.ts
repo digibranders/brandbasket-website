@@ -9,7 +9,7 @@ describe("robotsTxt", () => {
 
   it("declares content signals on the default group and keeps the sitemap line", () => {
     const body = robotsTxt(true);
-    expect(body).toContain(`User-Agent: *\nContent-Signal: ${CONTENT_SIGNAL}\nAllow: /\nDisallow: /api/\nDisallow: /blog/preview/`);
+    expect(body).toContain(`User-Agent: *\nContent-Signal: ${CONTENT_SIGNAL}\nAllow: /\nDisallow: /api/\nDisallow: /blog/preview/\nDisallow: /o/`);
     expect(body).toContain("Sitemap: https://www.brandbasket.in/sitemap.xml");
   });
 

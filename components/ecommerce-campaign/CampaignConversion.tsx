@@ -44,7 +44,7 @@ export function CampaignChoice({ terms, code, source, templates, children }: Cho
   const message = campaignWhatsAppMessage({ source, code, templates, discount: discount > 0 ? discount : null, currency, optedIn });
   return (
     <CampaignChoiceContext.Provider value={{ optedIn, select, terms, code, source, message }}>
-      <div className="store-campaign">{children}</div>
+      <div className="store-campaign" data-campaign-code={code ?? undefined}>{children}</div>
     </CampaignChoiceContext.Provider>
   );
 }

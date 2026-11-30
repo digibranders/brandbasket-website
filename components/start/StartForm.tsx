@@ -13,6 +13,7 @@ import { countryFromLocale, INDIA, type PhoneCountry, UNITED_STATES } from "@/co
 import { START_ERRORS, START_FORM, START_PAY_NOTE } from "@/content/start";
 import { startSubmitEvent, trackAttrs } from "@/lib/analytics";
 import { readAttribution, type AttributionInput } from "@/lib/attribution";
+import { campaignFromSearch } from "@/lib/campaign-code";
 import { LEGAL_TEXT_VERSION } from "@/lib/legal-version";
 import { FORM_TOKEN_FIELD, HONEYPOT_FIELDS } from "@/lib/security/form-fields";
 import { businessDetails, siteConfig } from "@/lib/site-config";
@@ -139,6 +140,7 @@ export function StartForm(): ReactElement {
       consent: agreed,
       noticeVersion: LEGAL_TEXT_VERSION,
       ads: adsParams(),
+      campaign: campaignFromSearch(window.location.search),
       attribution: pageAttribution() ?? undefined,
       [FORM_TOKEN_FIELD]: token,
       ...Object.fromEntries(HONEYPOT_FIELDS.map((name) => [name, value(name)])),

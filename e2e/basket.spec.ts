@@ -81,7 +81,7 @@ test.describe("on the pricing page", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
   const planButton = (page: Page, id: PlanId, added: boolean): Locator => page.locator("#compare").getByRole("button", { name: slotLabel(id, added), exact: true });
-  const dockTrigger = (page: Page): Locator => page.locator("[data-basket-dock] [data-basket-trigger]");
+  const dockTrigger = (page: Page): Locator => page.locator("[data-basket-dock] [data-basket-trigger][aria-label]");
   const expectDock = (page: Page, pick: BasketPick): Promise<void> =>
     expect(dockTrigger(page)).toHaveAttribute("aria-label", dockLabel(PLAN_IDS.filter((id) => pick[id]).length, pickTotal(pick), "INR"));
   const EMPTY: BasketPick = { website: false, social: false, ads: false };

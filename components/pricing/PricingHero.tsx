@@ -3,7 +3,6 @@ import { AddonRows } from "@/components/basket/AddonRows";
 import { BasketCta } from "@/components/basket/BasketCta";
 import { BasketStage } from "@/components/basket/BasketStage";
 import { BasketTotal } from "@/components/basket/BasketTotal";
-import { OfferNote } from "@/components/basket/OfferNote";
 import { WebsiteOffer } from "@/components/home/WebsiteOffer";
 import { BASKET_COPY } from "@/content/basket";
 import { HERO } from "@/content/home";
@@ -31,7 +30,6 @@ export function PricingHero({ currency }: { readonly currency: Currency }): Reac
         </div>
         <div className="grid min-w-0 gap-6 [grid-area:act]">
           <AddonRows />
-          <OfferNote rounded />
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
             <BasketTotal />
             <BasketCta location="pricing_hero" label={BASKET_COPY.startPlan} />

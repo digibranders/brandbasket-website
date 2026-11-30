@@ -2,12 +2,12 @@
 import { type ReactElement, useSyncExternalStore } from "react";
 import { BasketCta } from "@/components/basket/BasketCta";
 import { BasketStage } from "@/components/basket/BasketStage";
+import { MonitoringRow } from "@/components/basket/MonitoringRow";
 import { useBasket } from "@/components/basket/useBasket";
 import { useMonitoring } from "@/components/basket/useMonitoring";
 import { useCurrency } from "@/components/currency/CurrencyProvider";
 import { BASKET_COPY, moneyCopy } from "@/content/basket";
 import { HOME_PRICING, HOME_SERVICES } from "@/content/platform-home";
-import { monitoringNote } from "@/content/pricing";
 import { formatMoney } from "@/lib/currency";
 import { MONITORING, monthlyTotal } from "@/lib/pricing";
 import { useSiteKind } from "@/components/basket/useSiteKind";
@@ -44,9 +44,7 @@ export function BasketPanel(): ReactElement | null {
           <small className="ml-2 font-sans text-[14px] font-medium tracking-normal text-ink-2">{moneyCopy(currency).inclGst}</small>
         </p>
       </div>
-      <div className="grid gap-1 text-[13.5px] leading-[1.45]">
-        <p className="font-medium text-rattan-ink">{monitoringNote(withMonitoring, currency)}</p>
-      </div>
+      <MonitoringRow />
       <div><BasketCta location="home_pricing" label={HOME_PRICING.start} anchor="dock" /></div>
     </div>
   );

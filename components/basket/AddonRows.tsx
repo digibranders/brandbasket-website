@@ -8,6 +8,7 @@ import { isPlanPaused, PLAN_IDS, planPrice } from "@/lib/pricing";
 import { ComingSoonChip } from "../ui/ComingSoonChip";
 import { Switch } from "../ui/Switch";
 import { PLAN_COLOUR } from "./basket-view";
+import { MonitoringRow } from "./MonitoringRow";
 import { useBasket } from "./useBasket";
 import { useSiteKind } from "./useSiteKind";
 
@@ -41,6 +42,7 @@ export function AddonRows(): ReactElement {
           </div>
         );
       })}
+      <MonitoringRow />
     </div>
   );
 }

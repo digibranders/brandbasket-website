@@ -15,13 +15,14 @@ const whatsapp = (code) => ({
   opener: `Hi BrandBasket! I scanned the QR code on your standee in our building and I'm interested in your managed Ecommerce Store. Can you tell me more? Ref ${code}`,
   withDiscount: `Hi BrandBasket! I scanned the QR code on your standee in our building and I'm interested in your managed Ecommerce Store with the {discount} off. Can you tell me more? Ref ${code}`,
 });
-const campaign = (code, state, terms) => ({ code, type: "standee", offer: "store", state, endsOn: state === "ended" ? "2026-11-01" : "2027-01-31", whatsapp: whatsapp(code), terms });
+const campaign = (code, state, terms, destination = "offer_page") => ({ code, type: "standee", offer: "store", destination, state, endsOn: state === "ended" ? "2026-11-01" : "2027-01-31", whatsapp: whatsapp(code), terms });
 
 const campaigns = {
   [CODES.LIVE]: campaign(CODES.LIVE, "live", TERMS.live),
   [CODES.PAUSED]: campaign(CODES.PAUSED, "paused", TERMS.live),
   [CODES.ENDED]: campaign(CODES.ENDED, "ended", TERMS.live),
   [CODES.NO_TESTIMONIAL]: campaign(CODES.NO_TESTIMONIAL, "live", TERMS.noTestimonial),
+  [CODES.WHATSAPP]: campaign(CODES.WHATSAPP, "live", TERMS.live, "whatsapp"),
 };
 const defaultCampaign = campaign(CODES.DEFAULT, "live", TERMS.default);
 

@@ -20,6 +20,8 @@ export const campaignSchema = z.object({
   code: z.string().min(1),
   type: z.string().min(1),
   offer: z.string().min(1),
+  /** Where /o/CODE sends the visitor. A platform that does not send it yet, or a value this site does not know, means the offer page. */
+  destination: z.string().default("offer_page"),
   state: z.enum(["live", "paused", "ended"]),
   endsOn: z.string().nullable(),
   whatsapp: z.object({ opener: z.string().min(1), withDiscount: z.string().min(1) }),

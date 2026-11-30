@@ -2,16 +2,23 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Campaign } from "@/lib/campaign";
 
 const getCampaign = vi.hoisted(() => vi.fn<(code: string) => Promise<Campaign | null>>());
-vi.mock("@/lib/campaign", () => ({ getCampaign }));
+vi.mock("@/lib/campaign", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/campaign")>()), getCampaign }));
+// `after` only runs inside a request: here it runs at once, so the count can be read.
+vi.mock("next/server", async (importOriginal) => ({ ...(await importOriginal<typeof import("next/server")>()), after: (task: () => unknown) => void task() }));
+const sendCampaignEvent = vi.hoisted(() => vi.fn<(code: string, event: string) => Promise<void>>(async () => undefined));
+vi.mock("@/lib/campaign-events", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/campaign-events")>()), sendCampaignEvent }));
 
 import { GET } from "./route";
 
-const BASE: Campaign = { code: "K7Q2MX", type: "standee", offer: "store", state: "live", endsOn: null, whatsapp: { opener: "Hi", withDiscount: "Hi {discount}" }, terms: { INR: null, USD: null } };
+const BASE: Campaign = { code: "K7Q2MX", type: "standee", offer: "store", destination: "offer_page", state: "live", endsOn: null, whatsapp: { opener: "Hi", withDiscount: "Hi {discount}" }, terms: { INR: null, USD: null } };
 
-const go = (code: string, search = ""): Promise<Response> => GET(new Request(`https://www.brandbasket.in/o/${code}${search}`), { params: Promise.resolve({ code }) });
+const go = (code: string, search = "", headers: Record<string, string> = {}): Promise<Response> => GET(new Request(`https://www.brandbasket.in/o/${code}${search}`, { headers }), { params: Promise.resolve({ code }) });
 const location = (response: Response): string => response.headers.get("location") ?? "";
 
-beforeEach(() => getCampaign.mockReset());
+beforeEach(() => {
+  getCampaign.mockReset();
+  sendCampaignEvent.mockClear();
+});
 afterEach(() => vi.restoreAllMocks());
 
 describe("GET /o/[code]", () => {
@@ -60,5 +67,45 @@ describe("GET /o/[code]", () => {
   it("never asks the platform about a code that fails the pattern", async () => {
     expect(location(await go("K7Q2M0"))).toBe("/ecommerce-store-offer");
     expect(getCampaign).not.toHaveBeenCalled();
+  });
+
+  describe("a campaign that opens WhatsApp", () => {
+    const CHAT: Campaign = { ...BASE, destination: "whatsapp", whatsapp: { opener: "Hi! I saw your standee. Ref K7Q2MX", withDiscount: "Hi! I saw your standee with the {discount} off. Ref K7Q2MX" }, terms: { INR: { campaign: 20000, testimonial: 10000 }, USD: null } };
+    const message = (response: Response): string => new URL(location(response)).searchParams.get("text") ?? "";
+
+    it("goes straight to the chat with the message typed and the code at the end, and counts the scan", async () => {
+      getCampaign.mockResolvedValue(CHAT);
+      const response = await go("K7Q2MX", "?s=q", { "x-vercel-ip-country": "IN", "user-agent": "Mozilla/5.0 (iPhone)" });
+      expect(response.status).toBe(307);
+      expect(location(response)).toMatch(/^https:\/\/wa\.me\/918668610953\?text=/);
+      expect(message(response)).toBe("Hi! I saw your standee with the ₹20,000 off. Ref K7Q2MX");
+      expect(response.headers.get("cache-control")).toBe("no-store");
+      expect(sendCampaignEvent).toHaveBeenCalledWith("K7Q2MX", "qr_visit");
+    });
+
+    it("uses the plain message for a visitor whose currency has no offer, and for a campaign that is not live", async () => {
+      getCampaign.mockResolvedValue(CHAT);
+      expect(message(await go("K7Q2MX", "", { "x-vercel-ip-country": "US" }))).toBe("Hi! I saw your standee. Ref K7Q2MX");
+      getCampaign.mockResolvedValue({ ...CHAT, state: "ended" });
+      expect(message(await go("K7Q2MX", "", { "x-vercel-ip-country": "IN" }))).toBe("Hi! I saw your standee. Ref K7Q2MX");
+    });
+
+    it("does not count a crawler or a prefetch, but still redirects them", async () => {
+      getCampaign.mockResolvedValue(CHAT);
+      expect(location(await go("K7Q2MX", "", { "user-agent": "Googlebot/2.1" }))).toContain("wa.me");
+      expect(location(await go("K7Q2MX", "", { "sec-purpose": "prefetch" }))).toContain("wa.me");
+      expect(sendCampaignEvent).not.toHaveBeenCalled();
+    });
+
+    it("counts a plain visit when the link was not the QR one", async () => {
+      getCampaign.mockResolvedValue(CHAT);
+      await go("K7Q2MX", "", { "user-agent": "Mozilla/5.0 (iPhone)" });
+      expect(sendCampaignEvent).toHaveBeenCalledWith("K7Q2MX", "visit");
+    });
+
+    it("an unknown destination from the platform is the offer page", async () => {
+      getCampaign.mockResolvedValue({ ...BASE, destination: "somewhere_new" });
+      expect(location(await go("K7Q2MX"))).toContain("/ecommerce-store-offer");
+    });
   });
 });

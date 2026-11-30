@@ -74,6 +74,15 @@ test.describe("/o/CODE", () => {
     }
   });
 
+  test("a WhatsApp campaign goes straight to the chat with the code in the message, and the scan is counted", async ({ request, page }) => {
+    const response = await request.get(`/o/${CODES.WHATSAPP}?s=q`, { maxRedirects: 0, headers: { "x-vercel-ip-country": "IN" } });
+    expect(response.status()).toBe(307);
+    const chat = new URL(response.headers().location ?? "");
+    expect(chat.origin + chat.pathname).toBe("https://wa.me/918668610953");
+    expect(chat.searchParams.get("text")).toMatch(new RegExp(`with the ₹20,000 off\\. Can you tell me more\\? Ref ${CODES.WHATSAPP}$`));
+    await expect.poll(events(page)).toEqual([{ code: CODES.WHATSAPP, event: "qr_visit" }]);
+  });
+
   test("lands on the offer page with the code in the address", async ({ page }) => {
     await page.goto(`/o/${CODES.LIVE}?s=q`);
     await expect(page).toHaveURL(new RegExp(`${OFFER}\\?c=${CODES.LIVE}&s=q&utm_source=print`));

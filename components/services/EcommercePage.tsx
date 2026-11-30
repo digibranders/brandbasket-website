@@ -79,7 +79,9 @@ export function EcommercePage({ currency }: { readonly currency: Currency }): Re
       <EcommerceLimits />
 
       <Section className="ecommerce-split" labelledBy="ecommerce-faq" tight>
-        <SectionHead id="ecommerce-faq" className="mb-0" title={<>Questions <span className="pivot">about your store?</span></>} />
+        <div className="min-[960px]:sticky min-[960px]:top-28 min-[960px]:self-start">
+          <SectionHead id="ecommerce-faq" className="mb-0" title={<>Questions <span className="pivot">about your store?</span></>} />
+        </div>
         <Faq items={faqItems} id="ecommerce-faq-items" />
       </Section>
 

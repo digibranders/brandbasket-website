@@ -104,7 +104,9 @@ export default async function EcommerceCampaignPage({ params, searchParams }: Pa
       <EcommerceLimits />
 
       <section className="in-wrap store-campaign-block store-campaign-faq" aria-labelledby="store-campaign-questions">
-        <SectionHead id="store-campaign-questions" className="mb-0" title={<>Before you <span className="pivot">get started.</span></>} />
+        <div className="min-[960px]:sticky min-[960px]:top-28 min-[960px]:self-start">
+          <SectionHead id="store-campaign-questions" className="mb-0" title={<>Before you <span className="pivot">get started.</span></>} />
+        </div>
         <Faq items={faq} id="store-campaign-faq-items" />
       </section>
 

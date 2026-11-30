@@ -29,19 +29,8 @@
 .store-campaign-toggle input { width: 19px; height: 19px; accent-color: var(--rattan-ink); margin-top: 2px; }
 .store-campaign-toggle > span { display: grid; gap: 2px; }
 .store-campaign-toggle > span > span { color: var(--ink-2); line-height: 1.4; font-size: .9rem; }
-.store-campaign-price-sheet dl { display: grid; gap: 4px; }
-.store-campaign-price-sheet dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-.store-campaign-price-sheet dd { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.store-campaign-price-sheet small { color: var(--ink-2); font-size: .8rem; }
-.store-campaign-price-sheet .store-campaign-tax { display: block; margin-top: 2px; }
-.store-campaign-price-sheet .store-campaign-build-total {
-  border-block: 1px dashed var(--line);
-  margin-block: 3px;
-  padding-block: 8px;
-  font-weight: 700;
-}
-.store-campaign-build-total dd { font-family: var(--font-display); color: var(--rattan-ink); font-size: clamp(1.6rem, 4.5vw, 2.45rem); line-height: 1; letter-spacing: -.045em; }
-.store-campaign-price-sheet .store-campaign-maintenance { align-items: start; }
+.store-campaign-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.store-campaign-badges li { padding: 7px 13px; border-radius: 999px; background: var(--rattan-wash); color: var(--rattan-ink); font-size: .88rem; font-weight: 650; font-variant-numeric: tabular-nums; }
 
 .store-campaign-faq { grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); align-items: start; }
 .store-campaign-link { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; justify-self: start; cursor: pointer; }

@@ -108,16 +108,13 @@ export function CampaignConversion({ currency, hostedUrl, calendarEnabled }: Pro
             ) : null}
           </div>
           <div className="store-campaign-price-sheet">
-            <dl aria-live="polite" aria-atomic="true">
-              <div><dt>Store build price</dt><dd>{money(price.list)}</dd></div>
-              {price.campaignDiscount > 0 && <div><dt>Campaign Discount</dt><dd>−{money(price.campaignDiscount)}</dd></div>}
-              {price.testimonialDiscount > 0 && <div><dt>Testimonial Discount</dt><dd>−{money(price.testimonialDiscount)}</dd></div>}
-              <div className="store-campaign-build-total"><dt>One-time build</dt><dd>{money(price.build)}</dd></div>
-              <div className="store-campaign-maintenance">
-                <dt>Monthly maintenance{currency === "INR" ? <small className="store-campaign-tax">GST included</small> : null}</dt>
-                <dd>{money(price.maintenance)} <small>/ month</small></dd>
-              </div>
-            </dl>
+            {price.campaignDiscount > 0 && (
+              <ul className="store-campaign-badges" aria-label="Discounts on the build">
+                <li>{money(price.campaignDiscount)} Campaign Discount</li>
+                {price.testimonialDiscount > 0 && <li>{money(price.testimonialDiscount)} Testimonial Discount</li>}
+              </ul>
+            )}
+            <div aria-live="polite" aria-atomic="true"><CampaignHeroPrices currency={currency} /></div>
             <div className="cta-pair">
               {calendarEnabled ? (
                 <a href="#store-campaign-booking" aria-controls="store-campaign-booking" aria-expanded={calendarOpen} onClick={() => setCalendarOpen(true)} className={pillClasses("md", "action")} {...trackAttrs("cta_click", "ecommerce_campaign_booking")}>

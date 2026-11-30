@@ -12,6 +12,7 @@ import { basketPlans, type BasketPick, isPlanPaused, MONITORING, monthlyTotal, P
 import { OutlineButton } from "../ui/OutlineButton";
 import { PLAN_INK } from "./basket-view";
 import { BasketCta } from "./BasketCta";
+import { MonitoringRow } from "./MonitoringRow";
 import { useBasket } from "./useBasket";
 import { useMonitoring } from "./useMonitoring";
 import { useSiteKind } from "./useSiteKind";
@@ -79,6 +80,7 @@ function StampCard({ pick, currency }: { readonly pick: BasketPick; readonly cur
       <div className="grid grid-cols-3 gap-3 max-[560px]:gap-1.5">
         {PLAN_IDS.map((id) => <Slot key={id} id={id} pick={pick} currency={currency} />)}
       </div>
+      <MonitoringRow />
       <div className="cta-pair pt-1">
         <BasketCta location="plans" label={BASKET_CARD.checkoutCta} short={BASKET_CARD.checkoutCtaShort} anchor="dock" />
         <OutlineButton href="/pricing#compare" location="plans_compare" short={BASKET_COPY.compareShort}>{BASKET_COPY.compare}</OutlineButton>

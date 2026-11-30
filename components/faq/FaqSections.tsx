@@ -7,27 +7,32 @@ import { FAQ_PAGE, faqLeaveFor, faqPlanFor, faqScopeFor } from "@/content/faq";
 import type { Currency } from "@/lib/currency";
 
 const FACT_ICON: Readonly<Record<"Timer" | "ShieldCheck" | "Wrench" | "Check" | "Globe" | "Storefront", Icon>> = { Timer, ShieldCheck, Wrench, Check, Globe, Storefront };
-const BIG = "block font-display text-[clamp(40px,3.8vw,54px)] font-normal leading-none tracking-[-0.04em] tabular-nums";
+const BIG = "block font-display text-[clamp(32px,3vw,44px)] font-normal leading-none tracking-[-0.04em] tabular-nums";
 
-/** The plan in one card beside the headline: the two prices, four facts and the extra-work rate. */
+/** The plans in one card beside the headline: each kind of website with its two prices, then four facts and the extra-work rate. */
 export function FaqPlanCard({ currency }: { readonly currency: Currency }): ReactElement {
   const plan = faqPlanFor(currency);
   return (
-    <div aria-label="The plan at a glance" role="group" className="overflow-hidden rounded-[32px] bg-surface shadow-[var(--shadow)]">
-      <div className="relative grid grid-cols-2 px-[22px] pb-6 pt-7 min-[640px]:px-9 min-[640px]:pb-8 min-[640px]:pt-9">
-        <div className="pr-4 min-[640px]:pr-8">
-          <span className={BIG}>{plan.build.figure}</span>
-          <p className="mt-2.5 text-[14.5px] leading-[1.4] text-ink-2">{plan.build.note}</p>
+    <div aria-label="The plans at a glance" role="group" className="overflow-hidden rounded-[32px] bg-surface shadow-[var(--shadow)]">
+      {plan.rows.map((row) => (
+        <div key={row.label} className="border-b border-line px-[22px] py-6 min-[640px]:px-9 min-[640px]:py-7">
+          <b className="block text-[15px] font-semibold leading-[1.3]">{row.label}</b>
+          <div className="relative mt-3.5 grid grid-cols-2">
+            <div className="pr-4 min-[640px]:pr-8">
+              <span className={BIG}>{row.build.figure}</span>
+              <p className="mt-2 text-[14.5px] leading-[1.4] text-ink-2">{row.build.note}</p>
+            </div>
+            <span aria-hidden="true" className="absolute left-1/2 top-[22px] grid size-[26px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-rattan-wash text-rattan-ink">
+              <Plus weight="bold" className="size-3" />
+            </span>
+            <div className="border-l border-line pl-5 min-[640px]:pl-8">
+              <span className={BIG}>{row.monthly.figure}</span>
+              <p className="mt-2 text-[14.5px] leading-[1.4] text-ink-2">{row.monthly.note}</p>
+            </div>
+          </div>
         </div>
-        <span aria-hidden="true" className="absolute left-1/2 top-1/2 grid size-[30px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-rattan-wash text-rattan-ink">
-          <Plus weight="bold" className="size-3.5" />
-        </span>
-        <div className="border-l border-line pl-5 min-[640px]:pl-8">
-          <span className={BIG}>{plan.monthly.figure}</span>
-          <p className="mt-2.5 text-[14.5px] leading-[1.4] text-ink-2">{plan.monthly.note}</p>
-        </div>
-      </div>
-      <ul className="grid gap-5 border-t border-line px-[22px] pb-7 pt-6 min-[480px]:grid-cols-2 min-[480px]:gap-x-8 min-[480px]:gap-y-6 min-[640px]:px-9 min-[640px]:pb-8 min-[640px]:pt-7">
+      ))}
+      <ul className="grid gap-5 px-[22px] pb-7 pt-6 min-[480px]:grid-cols-2 min-[480px]:gap-x-8 min-[480px]:gap-y-6 min-[640px]:px-9 min-[640px]:pb-8 min-[640px]:pt-7">
         {plan.facts.map((fact) => {
           const FactIcon = FACT_ICON[fact.icon];
           return (

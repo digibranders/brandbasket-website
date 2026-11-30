@@ -12,7 +12,7 @@ import { ROUTES } from "@/lib/seo/routes";
 
 export const metadata: Metadata = pageMetadata(ROUTES.faq);
 
-/** The FAQ page: every question about the managed website plan, searchable and grouped by topic, then what is included and what happens if you leave. */
+/** The FAQ page: every question about the business website plan and the ecommerce store, searchable and grouped by topic, then what is included and what happens if you leave. */
 export default async function FaqPage({ params }: { readonly params: Promise<{ readonly currency: string }> }): Promise<ReactElement> {
   const currency = await currencyParam(params);
   const topics = faqTopicsFor(currency).map((topic) => ({

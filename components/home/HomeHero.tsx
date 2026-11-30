@@ -1,9 +1,9 @@
 import type { ReactElement } from "react";
 import { BasketStage } from "@/components/basket/BasketStage";
 import { WebsiteOffer } from "@/components/home/WebsiteOffer";
-import { ArrowLink } from "@/components/ui/ArrowLink";
-import { ECOMMERCE_PATH } from "@/content/ecommerce";
 import { ServiceStartButton } from "@/components/services/ServiceStartButton";
+import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
+import { CLOSING_COPY } from "@/content/closing";
 import { HERO } from "@/content/home";
 import { PRIMARY_CTA } from "@/content/navigation";
 import type { Currency } from "@/lib/currency";
@@ -26,7 +26,7 @@ export function HomeHero({ currency }: { readonly currency: Currency }): ReactEl
           <WebsiteOffer currency={currency} />
           <div className="cta-pair">
             <ServiceStartButton id="website" location="hero" label={PRIMARY_CTA.label} websiteKind="b2b" />
-            <ArrowLink href={ECOMMERCE_PATH}>Explore Ecommerce Website</ArrowLink>
+            <WhatsAppButton location="hero" short={CLOSING_COPY.whatsappShort} />
           </div>
         </div>
         <div className="relative mt-2 grid min-w-0 justify-items-center gap-1">

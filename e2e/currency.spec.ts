@@ -27,7 +27,7 @@ test.describe("a visitor in the United States", () => {
     await page.goto("/pricing");
     await expect(page).toHaveURL(/\/pricing$/);
     const main = page.locator("main");
-    for (const price of ["$59", "$99"]) await expect(main.getByText(price).first()).toBeVisible();
+    for (const price of ["$79", "$99"]) await expect(main.getByText(price).first()).toBeVisible();
     await expect(page).toHaveTitle(/^Pricing: Website, Social Media and Ads Plans/);
     await expect(page).not.toHaveTitle(/[₹$]/);
   });
@@ -46,10 +46,10 @@ test.describe("a visitor in the United States", () => {
   test("a ?currency=inr link moves to rupees and remembers it", async ({ page, context }) => {
     await page.goto("/pricing?currency=inr");
     await expect(page).toHaveURL(/\/pricing$/);
-    await expect(page.locator("main").getByText("₹2,999").first()).toBeVisible();
+    await expect(page.locator("main").getByText("₹4,999").first()).toBeVisible();
     expect((await context.cookies()).find((c) => c.name === CURRENCY_COOKIE)?.value).toBe("INR");
     await page.goto("/");
-    await expect(page.locator("body")).toContainText("₹2,999");
+    await expect(page.locator("body")).toContainText("₹4,999");
   });
 
   test("the /usd copy is not an address of its own", async ({ request }) => {
@@ -62,7 +62,7 @@ test.describe("a visitor in the United States", () => {
     const context = await browser.newContext({ userAgent: "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", extraHTTPHeaders: { [COUNTRY]: "US" } });
     const page = await context.newPage();
     await page.goto("/pricing");
-    await expect(page.locator("main").getByText("₹2,999").first()).toBeVisible();
+    await expect(page.locator("main").getByText("₹4,999").first()).toBeVisible();
     await context.close();
   });
 });
@@ -70,7 +70,7 @@ test.describe("a visitor in the United States", () => {
 test.describe("a visitor in India, or one we cannot place", () => {
   test("sees rupees with GST included", async ({ page }) => {
     await page.goto("/pricing");
-    await expect(page.locator("main").getByText("₹2,999").first()).toBeVisible();
+    await expect(page.locator("main").getByText("₹4,999").first()).toBeVisible();
     await expect(page.locator("body")).toContainText(/incl\. GST/);
   });
 
@@ -78,7 +78,7 @@ test.describe("a visitor in India, or one we cannot place", () => {
     await context.setExtraHTTPHeaders({ [COUNTRY]: "IN" });
     await page.goto("/pricing?currency=usd");
     await expect(page).toHaveURL(/\/pricing$/);
-    await expect(page.locator("main").getByText("$59").first()).toBeVisible();
+    await expect(page.locator("main").getByText("$79").first()).toBeVisible();
     await expect(page.locator("main")).not.toContainText("₹");
   });
 });
@@ -87,6 +87,6 @@ test("the terms stay in rupees with GST, whatever the page currency", async ({ b
   const context = await browser.newContext({ extraHTTPHeaders: { [COUNTRY]: "US" } });
   const page = await context.newPage();
   await page.goto("/terms");
-  await expect(page.locator("main")).toContainText("₹2,999");
+  await expect(page.locator("main")).toContainText("₹4,999");
   await context.close();
 });

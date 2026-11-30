@@ -84,7 +84,7 @@ for (const pick of PICKS.filter((candidate) => PAUSED_PLAN_IDS.every((id) => !ca
 
 test("the expected totals match the owner's figures", () => {
   // Guards the formula itself: if these move, prices changed and the owner signs off on the new figures.
-  expect(PICKS.map(pickTotal)).toEqual(["₹2,999", "₹5,998", "₹5,998", "₹8,997"]);
+  expect(PICKS.map(pickTotal)).toEqual(["₹4,999", "₹9,998", "₹9,998", "₹14,997"]);
 });
 
 test("a paused plan shows Coming soon in place of its switch, so it cannot be added", async ({ page }) => {

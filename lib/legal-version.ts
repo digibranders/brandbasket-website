@@ -36,5 +36,7 @@
  *               balance, with the first plan payment, when the website is ready to go live; the advance is not
  *               refundable. Sign-up without a payment link pays the whole fee with the first payment. Not yet
  *               published: the wording waits for the owner's approval.
+ * 2026-11-30.1  Terms and refund policy: the plan prices are the base prices (rupees 4,999, ecommerce 5,999; dollars 79
+ *               and 120), no longer shown against a struck-through price. Not yet published.
  */
-export const LEGAL_TEXT_VERSION = "2026-11-27.2";
+export const LEGAL_TEXT_VERSION = "2026-11-30.1";

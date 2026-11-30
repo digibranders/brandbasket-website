@@ -1,6 +1,6 @@
 "use client";
 import type { Icon } from "@phosphor-icons/react";
-import { ChartLineUp, CurrencyInr, Globe, Headset, MagnifyingGlass, Palette, Plus, PuzzlePiece, ShieldCheck, Timer, TrendUp, Wrench, X } from "@phosphor-icons/react/dist/ssr";
+import { ChartLineUp, CurrencyInr, Globe, Headset, MagnifyingGlass, Palette, Plus, PuzzlePiece, ShieldCheck, Storefront, Timer, TrendUp, Wrench, X } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { type ReactElement, type ReactNode, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import "@/components/faq/faq.css";
@@ -38,7 +38,7 @@ interface FaqExplorerProps {
   readonly aside: ReactNode;
 }
 
-const ICONS: Readonly<Record<FaqIconKey, Icon>> = { CurrencyInr, Palette, Timer, Globe, Wrench, ChartLineUp, ShieldCheck, PuzzlePiece, Headset, TrendUp };
+const ICONS: Readonly<Record<FaqIconKey, Icon>> = { CurrencyInr, Palette, Timer, Globe, Wrench, ChartLineUp, ShieldCheck, PuzzlePiece, Headset, TrendUp, Storefront };
 
 const CHIP_STYLE: Readonly<Record<FaqChip, string>> = {
   yes: "bg-[color-mix(in_srgb,var(--sage)_14%,var(--surface))] text-[color-mix(in_srgb,var(--sage)_82%,var(--ink))]",

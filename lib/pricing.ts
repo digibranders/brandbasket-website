@@ -41,11 +41,12 @@ export function isPlanPaused(id: PlanId): boolean {
 
 /**
  * Plan prices are whole units of the currency (rupees with GST inside, dollars with none). A basket costs the plans added up,
- * with nothing taken off. Every figure here is a whole number.
+ * with nothing taken off. Every figure here is a whole number. These are the base prices, shown plain with no struck-through
+ * price beside them (owner, 2026-11-30: rupees 4,999, dollars 79).
  */
 const PLAN_PRICES: Readonly<Record<Currency, Readonly<Record<PlanId, number>>>> = {
-  INR: { website: 2999, social: 2999, ads: 2999 },
-  USD: { website: 59, social: 59, ads: 59 },
+  INR: { website: 4999, social: 4999, ads: 4999 },
+  USD: { website: 79, social: 79, ads: 79 },
 };
 
 /**
@@ -55,16 +56,6 @@ const PLAN_PRICES: Readonly<Record<Currency, Readonly<Record<PlanId, number>>>> 
 export function planPrice(id: PlanId, currency: Currency, kind: SiteKind = "b2b"): number {
   return id === "website" && kind === "ecommerce" ? ECOMMERCE_MONTHLY_PRICES[currency] : PLAN_PRICES[currency][id];
 }
-
-/**
- * The "usually" prices printed struck through beside each plan price and beside the free build (owner, 2026-10-31): the
- * monthly price before the launch offer, and what building a website costs elsewhere. Display only; nothing is billed from them.
- */
-const USUAL_PLAN_PRICES: Readonly<Record<Currency, Readonly<Record<PlanId, number>>>> = {
-  INR: { website: 4999, social: 4999, ads: 4999 },
-  USD: { website: 79, social: 79, ads: 79 },
-};
-const USUAL_BUILD_PRICES: Readonly<Record<Currency, number>> = { INR: 35000, USD: 1200 };
 
 /** The two kinds of website a build can be (owner, 2026-11-27): a B2B website, or an ecommerce store. */
 export type SiteKind = "b2b" | "ecommerce";
@@ -99,19 +90,8 @@ export function ecommerceCampaignPrice(currency: Currency, optedIn: boolean): Ec
   return { list, campaignDiscount, testimonialDiscount, build: list - campaignDiscount - testimonialDiscount, maintenance: planPrice("website", currency, "ecommerce") };
 }
 
-/** The ecommerce store's monthly price, with its struck-through "usually" price beside it (owner, 2026-11-27). */
-const ECOMMERCE_MONTHLY_PRICES: Readonly<Record<Currency, number>> = { INR: 3999, USD: 99 };
-const ECOMMERCE_USUAL_MONTHLY_PRICES: Readonly<Record<Currency, number>> = { INR: 5999, USD: 120 };
-
-/** The struck-through "usually" monthly price of one plan (the website plan's depends on the kind of site, like planPrice). */
-export function planUsualPrice(id: PlanId, currency: Currency, kind: SiteKind = "b2b"): number {
-  return id === "website" && kind === "ecommerce" ? ECOMMERCE_USUAL_MONTHLY_PRICES[currency] : USUAL_PLAN_PRICES[currency][id];
-}
-
-/** The struck-through "usually" price of building a website, beside the free build. */
-export function buildUsualPrice(currency: Currency): number {
-  return USUAL_BUILD_PRICES[currency];
-}
+/** The ecommerce store's monthly price, shown plain (owner, 2026-11-30: rupees 5,999, dollars 120). */
+const ECOMMERCE_MONTHLY_PRICES: Readonly<Record<Currency, number>> = { INR: 5999, USD: 120 };
 
 /** GST already inside every rupee price. Only the legal text, the rupee pages and the platform's invoices name the rate; dollar pages never do. */
 export const GST_RATE = 0.18;

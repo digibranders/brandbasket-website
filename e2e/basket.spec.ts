@@ -1,8 +1,10 @@
 // e2e/basket.spec.ts
-import { expect, test } from "@playwright/test";
-import { BASKET_COPY, PRICING_PLANS } from "@/content/basket";
+import { expect, type Locator, type Page, test } from "@playwright/test";
+import { dockLabel } from "@/components/basket/basket-view";
+import { BASKET_COPY } from "@/content/basket";
+import { slotLabel } from "@/content/basket-card";
 import { formatMoney } from "@/lib/currency";
-import { type BasketPick, isPlanPaused, monthlyTotal, PAUSED_PLAN_IDS, PLAN_IDS, PLANS } from "@/lib/pricing";
+import { type BasketPick, isPlanPaused, monthlyTotal, PAUSED_PLAN_IDS, PLAN_IDS, type PlanId } from "@/lib/pricing";
 import { seedBasket } from "./seed-basket";
 
 test("the basket renders cast shadows as well as its main scene", async ({ page }) => {
@@ -44,7 +46,7 @@ test("the basket renders cast shadows as well as its main scene", async ({ page 
       return location;
     };
   });
-  await page.goto("/pricing");
+  await page.goto("/services/business-website");
   const stage = page.getByRole("img", { name: /A woven.*basket/ }).first();
   await stage.scrollIntoViewIfNeeded();
   await expect(stage.locator("canvas")).toBeVisible({ timeout: 20_000 });
@@ -71,63 +73,62 @@ const pickTotal = (pick: BasketPick): string => formatMoney(monthlyTotal(pick, "
 /** Plans a visitor can put in the basket: a paused plan shows "Coming soon" instead (PAUSED_PLAN_IDS). */
 const SOLD_PLAN_IDS = PLAN_IDS.filter((id) => !isPlanPaused(id));
 
-for (const pick of PICKS.filter((candidate) => PAUSED_PLAN_IDS.every((id) => !candidate[id]))) {
-  const total = pickTotal(pick);
-  test(`pricing total with ${PLAN_IDS.filter((id) => pick[id]).join(" + ")} is ${total}`, async ({ page }) => {
+/**
+ * The pricing page has no total of its own: the plan columns (#compare) hold the Add to basket buttons and the basket dock carries the
+ * count and the total (its label, dockLabel). The dock shows below 1000px, so these specs run at phone width.
+ */
+test.describe("on the pricing page", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  const planButton = (page: Page, id: PlanId, added: boolean): Locator => page.locator("#compare").getByRole("button", { name: slotLabel(id, added), exact: true });
+  const dockTrigger = (page: Page): Locator => page.locator("[data-basket-dock] [data-basket-trigger][aria-label]");
+  const expectDock = (page: Page, pick: BasketPick): Promise<void> =>
+    expect(dockTrigger(page)).toHaveAttribute("aria-label", dockLabel(PLAN_IDS.filter((id) => pick[id]).length, pickTotal(pick), "INR"));
+  const EMPTY: BasketPick = { website: false, social: false, ads: false };
+
+  for (const pick of PICKS.filter((candidate) => PAUSED_PLAN_IDS.every((id) => !candidate[id]))) {
+    const total = pickTotal(pick);
+    test(`pricing total with ${PLAN_IDS.filter((id) => pick[id]).join(" + ")} is ${total}`, async ({ page }) => {
+      await page.goto("/pricing");
+      // The basket starts empty: add every plan in the pick from its column.
+      for (const id of PLAN_IDS) if (pick[id]) await planButton(page, id, false).click();
+      await expectDock(page, pick);
+    });
+  }
+
+  test("a paused plan shows Coming soon in place of its Add to basket button, so it cannot be added", async ({ page }) => {
     await page.goto("/pricing");
-    const hero = page.locator("section[aria-labelledby='h-pricing']");
-    // The basket starts empty: switch on every plan in the pick.
-    for (const id of PLAN_IDS) if (pick[id]) await hero.getByRole("switch", { name: PRICING_PLANS[id].switchLabel }).click();
-    await expect(hero.locator("[data-basket-total]").getByText(total, { exact: true })).toBeVisible();
+    const plans = page.locator("#compare");
+    for (const id of PAUSED_PLAN_IDS) await expect(plans.getByRole("button", { name: slotLabel(id, false), exact: true })).toHaveCount(0);
+    const soon = plans.getByRole("button", { name: BASKET_COPY.comingSoon, exact: true });
+    await expect(soon).toHaveCount(PAUSED_PLAN_IDS.length);
+    for (const button of await soon.all()) await expect(button).toBeDisabled();
   });
-}
+
+  test("a new visitor's basket starts empty, and the last plan can be taken out again", async ({ page }) => {
+    await page.goto("/pricing");
+    for (const id of SOLD_PLAN_IDS) await expect(planButton(page, id, false)).toHaveAttribute("aria-pressed", "false");
+    await expectDock(page, EMPTY);
+    await planButton(page, "website", false).click();
+    await expectDock(page, PICKS[0]);
+    await planButton(page, "website", true).click();
+    await expect(planButton(page, "website", false)).toHaveAttribute("aria-pressed", "false");
+    await expectDock(page, EMPTY);
+  });
+
+  test("the basket carries from home to pricing", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("#plans").getByRole("button", { name: slotLabel("social", false), exact: true }).click();
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await page.locator("header nav").getByRole("link", { name: "Pricing", exact: true }).click();
+    await expect(page).toHaveURL(/\/pricing/);
+    await expect(planButton(page, "social", true)).toHaveAttribute("aria-pressed", "true");
+  });
+});
 
 test("the expected totals match the owner's figures", () => {
   // Guards the formula itself: if these move, prices changed and the owner signs off on the new figures.
   expect(PICKS.map(pickTotal)).toEqual(["₹4,999", "₹9,998", "₹9,998", "₹14,997"]);
-});
-
-test("a paused plan shows Coming soon in place of its switch, so it cannot be added", async ({ page }) => {
-  await page.goto("/pricing");
-  const hero = page.locator("section[aria-labelledby='h-pricing']");
-  for (const id of PAUSED_PLAN_IDS) await expect(hero.getByRole("switch", { name: PRICING_PLANS[id].switchLabel })).toHaveCount(0);
-  await expect(hero.getByText(BASKET_COPY.comingSoon, { exact: true })).toHaveCount(PAUSED_PLAN_IDS.length);
-});
-
-test("a new visitor's basket starts empty, and the last plan can be taken out again", async ({ page }) => {
-  await page.goto("/pricing");
-  const hero = page.locator("section[aria-labelledby='h-pricing']");
-  const website = hero.getByRole("switch", { name: PRICING_PLANS.website.switchLabel });
-  const empty = formatMoney(0, "INR");
-  for (const id of SOLD_PLAN_IDS) await expect(hero.getByRole("switch", { name: PRICING_PLANS[id].switchLabel })).toHaveAttribute("aria-checked", "false");
-  await expect(hero.locator("[data-basket-total]").getByText(empty, { exact: true })).toBeVisible();
-  await website.click();
-  await expect(hero.locator("[data-basket-total]").getByText(pickTotal(PICKS[0]), { exact: true })).toBeVisible();
-  await website.click();
-  await expect(website).toHaveAttribute("aria-checked", "false");
-  await expect(hero.locator("[data-basket-total]").getByText(empty, { exact: true })).toBeVisible();
-});
-
-test("the basket carries from home to pricing", async ({ page }) => {
-  await page.goto("/pricing");
-  await page.locator("#basket-card").getByRole("button", { name: "Add Social Media Management", exact: true }).click();
-  // Phones show the shorter "Compare plans"; both say the same thing.
-  await page.getByRole("link", { name: /^Compare (all )?plans$/ }).click();
-  await expect(page).toHaveURL(/\/pricing/);
-  await expect(page.getByRole("switch", { name: PRICING_PLANS.social.switchLabel }).first()).toHaveAttribute("aria-checked", "true");
-});
-
-test("the Basket Card adds plans and ticks what is in the basket", async ({ page }) => {
-  await page.goto("/pricing");
-  const card = page.locator("#basket-card");
-  await card.getByRole("button", { name: "Add Website Management", exact: true }).click();
-  await card.getByRole("button", { name: "Add Social Media Management", exact: true }).click();
-  // Two plans are just the two plans added up: no discount, no ad money.
-  await expect(card.getByText("Dedicated Expert Monitoring is an optional extra at ₹6,000 a month.", { exact: true })).toBeVisible();
-  await expect(card.getByRole("button", { name: "Remove Social Media Management" })).toHaveAttribute("aria-pressed", "true");
-  await expect(card.getByRole("list", { name: "In your basket" }).getByRole("listitem")).toHaveText(["Website Management", "Social Media Management"]);
-  // Paid Ads is paused: its slot says Coming soon and cannot be pressed.
-  await expect(card.getByRole("button", { name: `${PLANS.ads.name}, ${BASKET_COPY.comingSoon.toLowerCase()}` })).toBeDisabled();
 });
 
 test("the live basket renders and rotates without WebGL errors", async ({ page }) => {
@@ -140,7 +141,7 @@ test("the live basket renders and rotates without WebGL errors", async ({ page }
       errors.push(message.text());
     }
   });
-  await page.goto("/pricing");
+  await page.goto("/services/business-website");
   const stage = page.getByRole("img", { name: /A woven.*basket/ }).first();
   await stage.scrollIntoViewIfNeeded();
   await expect(stage.locator("canvas")).toBeVisible({ timeout: 20_000 });
@@ -156,7 +157,7 @@ test("the live basket renders and rotates without WebGL errors", async ({ page }
 
 test("reduced motion keeps the basket poster visible", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/pricing");
+  await page.goto("/services/business-website");
   const stage = page.getByRole("img", { name: /A woven.*basket/ }).first();
   await stage.scrollIntoViewIfNeeded();
   const poster = stage.locator("img");
@@ -167,7 +168,7 @@ test("reduced motion keeps the basket poster visible", async ({ page }) => {
 
 test("the website preview loads the original studio photograph", async ({ page }) => {
   const photograph = page.waitForResponse((response) => response.url().endsWith("/basket/studio-house.avif"), { timeout: 10_000 });
-  await page.goto("/pricing");
+  await page.goto("/services/business-website");
   await page.getByRole("img", { name: /A woven.*basket/ }).first().scrollIntoViewIfNeeded();
   const response = await photograph;
   expect(response.ok()).toBe(true);
@@ -178,7 +179,7 @@ test("the studio preview still renders when its photograph is unavailable", asyn
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.route("**/basket/studio-house.avif", (route) => route.abort());
-  await page.goto("/pricing");
+  await page.goto("/services/business-website");
   const stage = page.getByRole("img", { name: /A woven.*basket/ }).first();
   await stage.scrollIntoViewIfNeeded();
   await expect(stage.locator("canvas")).toBeVisible({ timeout: 20_000 });
@@ -189,7 +190,7 @@ test("the studio preview still renders when its photograph is unavailable", asyn
 test("basket dragging releases after focus loss, cancellation, and a missed mouseup", async ({ page }) => {
   // Headless Chromium renders WebGL on the CPU. On a two-core CI runner each frame of this spec takes seconds and the spec drives dozens of them, so it gets a budget of its own.
   test.setTimeout(300_000);
-  await page.goto("/pricing");
+  await page.goto("/services/business-website");
   const stage = page.getByRole("img", { name: /A woven.*basket/ }).first();
   await stage.scrollIntoViewIfNeeded();
   await expect(stage.locator("canvas")).toBeVisible({ timeout: 20_000 });
@@ -250,7 +251,7 @@ test("a released basket keeps its momentum without keeping pointer capture", asy
       setMatrix.call(this, location, transpose, data);
     };
   });
-  await page.goto("/pricing");
+  await page.goto("/services/business-website");
   const stage = page.getByRole("img", { name: /A woven.*basket/ }).first();
   await stage.scrollIntoViewIfNeeded();
   await page.clock.runFor(1000);
@@ -288,7 +289,7 @@ test("a released basket keeps its momentum without keeping pointer capture", asy
 
 test("Dedicated Expert Monitoring is added from its card, priced in the basket and sent to checkout", async ({ page }) => {
   await page.goto("/pricing");
-  await page.locator("#basket-card").getByRole("button", { name: "Add Website Management", exact: true }).click();
+  await page.locator("#compare").getByRole("button", { name: slotLabel("website", false), exact: true }).click();
   await page.locator("main").getByRole("button", { name: "Add Dedicated Expert Monitoring" }).first().click();
   await expect(page.locator("main").getByRole("button", { name: "Remove Dedicated Expert Monitoring" }).first()).toHaveAttribute("aria-pressed", "true");
   await page.locator("main").getByRole("button", { name: "Start my plan" }).first().click();

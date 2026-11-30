@@ -71,8 +71,11 @@ export function siteBuildPrice(kind: SiteKind, currency: Currency): number {
   return SITE_BUILD_PRICES[currency][kind];
 }
 
-export const ECOMMERCE_CAMPAIGN_DISCOUNT = 20_000;
-export const ECOMMERCE_TESTIMONIAL_DISCOUNT = 10_000;
+/** A campaign's discounts on the ecommerce build in one currency, in whole units (the platform's `terms`). */
+export interface CampaignTerms {
+  readonly campaign: number;
+  readonly testimonial: number;
+}
 
 interface EcommerceCampaignPrice {
   readonly list: number;
@@ -82,11 +85,25 @@ interface EcommerceCampaignPrice {
   readonly maintenance: number;
 }
 
-/** The India campaign discounts the one-time ecommerce build. The standard monthly plan is separate. */
-export function ecommerceCampaignPrice(currency: Currency, optedIn: boolean): EcommerceCampaignPrice {
+/** Terms that give a visitor an offer: a campaign discount that leaves a price to pay, even with the testimonial discount taken. */
+function usableTerms(list: number, terms: CampaignTerms | null): CampaignTerms | null {
+  return terms !== null && terms.campaign > 0 && terms.testimonial >= 0 && terms.campaign + terms.testimonial < list ? terms : null;
+}
+
+/** Whether the testimonial tick box and its FAQ answer are shown: there is an offer and its testimonial amount is above 0. */
+export function hasTestimonialOffer(currency: Currency, terms: CampaignTerms | null): boolean {
+  return (usableTerms(siteBuildPrice("ecommerce", currency), terms)?.testimonial ?? 0) > 0;
+}
+
+/**
+ * A campaign discounts the one-time ecommerce build, in the visitor's currency; the standard monthly plan is separate.
+ * No terms (no campaign, a paused or ended one, or no offer in this currency) is the standard price.
+ */
+export function ecommerceCampaignPrice(currency: Currency, optedIn: boolean, terms: CampaignTerms | null): EcommerceCampaignPrice {
   const list = siteBuildPrice("ecommerce", currency);
-  const campaignDiscount = currency === "INR" ? ECOMMERCE_CAMPAIGN_DISCOUNT : 0;
-  const testimonialDiscount = currency === "INR" && optedIn ? ECOMMERCE_TESTIMONIAL_DISCOUNT : 0;
+  const offer = usableTerms(list, terms);
+  const campaignDiscount = offer?.campaign ?? 0;
+  const testimonialDiscount = optedIn ? (offer?.testimonial ?? 0) : 0;
   return { list, campaignDiscount, testimonialDiscount, build: list - campaignDiscount - testimonialDiscount, maintenance: planPrice("website", currency, "ecommerce") };
 }
 

@@ -1,5 +1,4 @@
 import { type Currency, formatMoney } from "@/lib/currency";
-import { ECOMMERCE_CAMPAIGN_DISCOUNT, ECOMMERCE_TESTIMONIAL_DISCOUNT } from "@/lib/pricing";
 import type { FaqItem } from "./types";
 
 export const ECOMMERCE_CAMPAIGN_PATH = "/ecommerce-store-offer";
@@ -26,15 +25,38 @@ export function campaignSource(source: unknown, utmSource?: unknown): CampaignSo
   return lookup(source) ?? lookup(utmSource) ?? null;
 }
 
-export function campaignWhatsAppMessage(source: CampaignSource | null, optedIn = false, currency: Currency = "INR"): string {
+/** The platform's two WhatsApp messages for a campaign (`{discount}` still to fill), each ending ` Ref CODE`. */
+export interface CampaignWhatsAppTemplates {
+  readonly opener: string;
+  readonly withDiscount: string;
+}
+
+export interface CampaignMessageInput {
+  /** The old `?source=` arrival, used only when the platform sent no templates. */
+  readonly source: CampaignSource | null;
+  readonly code: string | null;
+  readonly templates: CampaignWhatsAppTemplates | null;
+  /** The campaign discount in the visitor's currency, in whole units, or null when they have no offer. */
+  readonly discount: number | null;
+  readonly currency: Currency;
+  readonly optedIn?: boolean;
+}
+
+/**
+ * The first WhatsApp message. The platform's wording when the campaign was read; otherwise built-in wording that names no amount
+ * (a discount is never invented). It ends with ` Ref CODE` whenever a code is known, so the chat can be found by it.
+ */
+export function campaignWhatsAppMessage({ source, code, templates, discount, currency, optedIn = false }: CampaignMessageInput): string {
+  const ref = code === null ? "" : ` Ref ${code}`;
   const choice = optedIn ? " I opted in to the video testimonial offer and can share my experience after launch." : "";
-  if (source !== "building-standee" && currency === "INR") {
-    const campaign = formatMoney(ECOMMERCE_CAMPAIGN_DISCOUNT, "INR");
-    const testimonial = formatMoney(ECOMMERCE_TESTIMONIAL_DISCOUNT, "INR");
-    return `Hi BrandBasket! I saw your Instagram offer for ${campaign} and ${testimonial} off on e-commerce website packages.${choice} Could you share the details?`;
+  if (templates !== null) {
+    // A replacer function: a dollar amount such as "$500" would otherwise be read as a replacement pattern.
+    let text = discount === null ? templates.opener : templates.withDiscount.replace("{discount}", () => formatMoney(discount, currency));
+    if (ref !== "" && text.endsWith(ref)) text = text.slice(0, -ref.length);
+    return `${text}${choice}${ref}`;
   }
   const intro = source === null ? "" : `${WHATSAPP_OPENERS[source]} and `;
-  return `Hi BrandBasket! ${intro}I'm interested in your managed Ecommerce Store.${choice} Can you tell me more?`;
+  return `Hi BrandBasket! ${intro}I'm interested in your managed Ecommerce Store.${choice} Can you tell me more?${ref}`;
 }
 
 export const CAMPAIGN_FAQ: readonly FaqItem[] = [

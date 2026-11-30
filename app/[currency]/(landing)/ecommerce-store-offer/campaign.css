@@ -29,38 +29,9 @@
 .store-campaign-toggle input { width: 19px; height: 19px; accent-color: var(--rattan-ink); margin-top: 2px; }
 .store-campaign-toggle > span { display: grid; gap: 2px; }
 .store-campaign-toggle > span > span { color: var(--ink-2); line-height: 1.4; font-size: .9rem; }
-.store-campaign-price-sheet dl { display: grid; gap: 4px; }
-.store-campaign-price-sheet dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-.store-campaign-price-sheet dd { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.store-campaign-price-sheet small { color: var(--ink-2); font-size: .8rem; }
-.store-campaign-price-sheet .store-campaign-tax { display: block; margin-top: 2px; }
-.store-campaign-price-sheet .store-campaign-build-total {
-  border-block: 1px dashed var(--line);
-  margin-block: 3px;
-  padding-block: 8px;
-  font-weight: 700;
-}
-.store-campaign-build-total dd { font-family: var(--font-display); color: var(--rattan-ink); font-size: clamp(1.6rem, 4.5vw, 2.45rem); line-height: 1; letter-spacing: -.045em; }
-.store-campaign-price-sheet .store-campaign-maintenance { align-items: start; }
+.store-campaign-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.store-campaign-badges li { padding: 7px 13px; border-radius: 999px; background: var(--rattan-wash); color: var(--rattan-ink); font-size: .88rem; font-weight: 650; font-variant-numeric: tabular-nums; }
 
-.store-campaign-delivery { grid-template-columns: minmax(0, 1.18fr) minmax(0, .82fr); gap: clamp(20px, 4vw, 52px); }
-.store-campaign-scope, .store-campaign-launch { display: grid; align-content: start; gap: 15px; }
-.store-campaign-scope-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(15px, 2vw, 24px); }
-.store-campaign-scope-grid h3 { font: 600 clamp(1.16rem, 1.7vw, 1.4rem)/1.15 var(--font-display); }
-.store-campaign-scope-grid > div { display: grid; align-content: start; gap: 6px; border-top: 1px solid var(--line); padding-top: 9px; }
-.store-campaign-scope-grid li { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 6px; padding-block: 3px; font-size: .92rem; }
-.store-campaign-scope-grid li svg { margin-top: 3px; color: var(--rattan-ink); }
-.store-campaign-scope-grid p { color: var(--ink-2); font-size: .88rem; }
-.store-campaign-launch { padding-inline-start: clamp(14px, 2vw, 32px); border-inline-start: 1px solid var(--line); }
-.band-ink .store-campaign-delivery { padding-block: clamp(48px, 7vw, 96px); }
-.band-ink .store-campaign-scope-grid > div { border-top-color: color-mix(in srgb, var(--action-ink) 16%, transparent); }
-.band-ink .store-campaign-scope-grid h3 { color: var(--action-ink); }
-.band-ink .store-campaign-scope-grid li { color: color-mix(in srgb, var(--action-ink) 88%, transparent); }
-.band-ink .store-campaign-scope-grid li svg { color: var(--sage-on-ink); }
-.band-ink .store-campaign-scope-grid p { color: color-mix(in srgb, var(--action-ink) 70%, transparent); }
-.band-ink .store-campaign-launch { border-inline-start-color: color-mix(in srgb, var(--action-ink) 16%, transparent); }
-.store-campaign-launch li { padding-block: 10px; }
-.store-campaign-launch li > span:last-child { font-size: 1rem; line-height: 1.4; }
 .store-campaign-faq { grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); align-items: start; }
 .store-campaign-link { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; justify-self: start; cursor: pointer; }
 .store-campaign-calendar {
@@ -151,10 +122,7 @@
   .store-campaign-time-panel { padding: 12px 0 0; border-inline-start: 0; border-top: 1px solid var(--line); }
   .store-campaign-time-panel h4 { padding-block: 0; }
   .store-campaign-offer-copy { border-radius: 27px 27px 0 0; border-inline-end: 0; border-block-end: 1px dashed var(--line); }
-  .store-campaign-delivery { grid-template-columns: minmax(0, 1fr); }
-  .store-campaign-launch { padding-inline-start: 0; border-inline-start: 0; }
 }
 @media (max-width: 520px) {
   .store-campaign-price-sheet .store-campaign-actions > *, .store-campaign-attendee button { max-width: 100%; }
-  .store-campaign-scope-grid { grid-template-columns: minmax(0, 1fr); }
 }

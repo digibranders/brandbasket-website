@@ -21,7 +21,8 @@ declare global {
   }
 }
 
-for (const route of ["/pricing"]) {
+// The pricing page no longer draws a basket (owner, 2026-11-30); the website page keeps the same stage at every width.
+for (const route of ["/services/business-website"]) {
   // A new visitor's basket is empty (owner, 2026-11-17), so only a returning visitor's saved plans have tiles to drop.
   {
     test(`${route} lifts the basket into view before dropping tiles with saved plans`, async ({ page }) => {
@@ -125,7 +126,7 @@ for (const route of ["/pricing"]) {
 }
 
 test("a reclaimed WebGL context shows a decoded fallback and rebuilds the basket", async ({ page }) => {
-  await page.goto("/pricing");
+  await page.goto("/services/business-website");
   const stage = page.getByRole("img", { name: /A woven.*basket/ }).first();
   await stage.scrollIntoViewIfNeeded();
   await expect(stage.locator("canvas")).toHaveCSS("opacity", "1", { timeout: 20_000 });
@@ -165,7 +166,7 @@ test("a slow static fallback stays hidden until its image is decoded", async ({ 
     await ready;
     await route.continue();
   });
-  await page.goto("/pricing", { waitUntil: "domcontentloaded" });
+  await page.goto("/services/business-website", { waitUntil: "domcontentloaded" });
   const stage = page.getByRole("img", { name: /A woven.*basket/ }).first();
   await expect(stage.locator("img")).toHaveCSS("opacity", "0");
   release?.();
@@ -177,7 +178,7 @@ test("a slow static fallback stays hidden until its image is decoded", async ({ 
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   test("the filled basket remains visible", async ({ page }) => {
-    await page.goto("/pricing");
+    await page.goto("/services/business-website");
     const stage = page.getByRole("img", { name: /A woven.*basket/ }).first();
     const poster = stage.locator("img:visible");
     await expect(poster).toHaveCount(1);

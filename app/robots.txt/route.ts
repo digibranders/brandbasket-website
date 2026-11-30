@@ -13,7 +13,7 @@ export const TRAINING_CRAWLERS = ["GPTBot", "ClaudeBot", "CCBot", "Google-Extend
 /** Crawlers and agents that read a page to answer a question or to run a search. Named so the policy is explicit. */
 export const ANSWER_CRAWLERS = ["OAI-SearchBot", "ChatGPT-User", "Claude-SearchBot", "Claude-User", "PerplexityBot", "Perplexity-User"] as const;
 
-const PRIVATE_PATHS = ["/api/", "/blog/preview/"] as const;
+const PRIVATE_PATHS = ["/api/", "/blog/preview/", "/o/"] as const;
 
 export function robotsTxt(production: boolean): string {
   if (!production) return "User-Agent: *\nDisallow: /\n";

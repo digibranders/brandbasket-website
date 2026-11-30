@@ -7,6 +7,8 @@ const PORT = Number(process.env.PORT ?? 3140);
 const BASE_URL = `http://localhost:${PORT}`;
 const CMS_PORT = Number(process.env.CMS_FIXTURE_PORT ?? 4010);
 const CMS_SITE_TOKEN = "e2e-site-token-e2e-site-token-e2e-0000";
+const PLATFORM_PORT = Number(process.env.PLATFORM_FIXTURE_PORT ?? 4020);
+const LEADS_API_TOKEN = "e2e-leads-token-e2e-leads-token-e2e-0";
 
 // With a GTM container configured, every spec but e2e/consent.spec.ts runs as a visitor who already said no, so the
 // consent banner does not cover what the spec clicks.
@@ -32,7 +34,9 @@ export default defineConfig({
   webServer: [
     // Stands in for the CMS, so the blog is tested without one (e2e/cms-fixture-server.mjs).
     { command: "node e2e/cms-fixture-server.mjs", url: `http://localhost:${CMS_PORT}/api/site/sitemap`, reuseExistingServer: !process.env.CI, timeout: 30_000, env: { CMS_SITE_TOKEN, CMS_FIXTURE_PORT: String(CMS_PORT) } },
-    { command: `npx next start -p ${PORT}`, url: BASE_URL, reuseExistingServer: !process.env.CI, timeout: 120_000, env: { CMS_URL: `http://localhost:${CMS_PORT}`, CMS_SITE_TOKEN, REVALIDATE_SECRET: "e2e-revalidate-e2e-revalidate-e2e-00" } },
+    // Stands in for the platform's campaign and lead routes, and records what the site sends (e2e/platform-fixture-server.mjs).
+    { command: "node e2e/platform-fixture-server.mjs", url: `http://localhost:${PLATFORM_PORT}/__test/records`, reuseExistingServer: !process.env.CI, timeout: 30_000, env: { LEADS_API_TOKEN, PLATFORM_FIXTURE_PORT: String(PLATFORM_PORT) } },
+    { command: `npx next start -p ${PORT}`, url: BASE_URL, reuseExistingServer: !process.env.CI, timeout: 120_000, env: { CMS_URL: `http://localhost:${CMS_PORT}`, CMS_SITE_TOKEN, REVALIDATE_SECRET: "e2e-revalidate-e2e-revalidate-e2e-00", PLATFORM_LEADS_URL: `http://localhost:${PLATFORM_PORT}`, LEADS_API_TOKEN } },
   ],
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], launchOptions: HUMAN_CHROME } },

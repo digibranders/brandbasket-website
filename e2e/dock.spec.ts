@@ -43,15 +43,12 @@ test("on the website page it hides over the hero and the dark care section, and 
   await expect.poll(() => dockHidden(page)).toBe(false);
 });
 
-test("on the pricing page it hides over the hero and the dark basket band, and shows over the plans", async ({ page }) => {
+test("on the pricing page it hides over the hero heading and shows over the plans and the closing band", async ({ page }) => {
   await page.goto("/pricing");
   await expect.poll(() => dockHidden(page)).toBe(true);
 
   await scrollTo(page, "#compare", "center");
   await expect.poll(() => dockHidden(page)).toBe(false);
-
-  await scrollTo(page, "#h-basket-band", "center");
-  await expect.poll(() => dockHidden(page)).toBe(true);
 
   await scrollTo(page, "#closing", "center");
   await expect.poll(() => dockHidden(page)).toBe(false);

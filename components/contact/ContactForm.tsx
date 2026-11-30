@@ -10,6 +10,7 @@ import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { pushConversion } from "@/components/consent/tags";
 import { submitEvent } from "@/lib/analytics";
 import { CONTACT_ERRORS, CONTACT_FORM_COPY, CONTACT_LABELS, CONTACT_PLACEHOLDERS } from "@/content/contact";
+import { campaignFromSearch } from "@/lib/campaign-code";
 import { basket, DEFAULT_BASKET } from "@/lib/basket-store";
 import { CONTACT_MAX, contactSchema, parsePlanParam } from "@/lib/contact-schema";
 import { LEGAL_TEXT_VERSION } from "@/lib/legal-version";
@@ -147,6 +148,7 @@ export function ContactForm(): ReactElement {
       ...Object.fromEntries(FIELDS.map((name) => [name, value(name)])),
       consent: agreed,
       noticeVersion: LEGAL_TEXT_VERSION,
+      campaign: campaignFromSearch(window.location.search),
       [FORM_TOKEN_FIELD]: token,
       ...Object.fromEntries(HONEYPOT_FIELDS.map((name) => [name, value(name)])),
     };

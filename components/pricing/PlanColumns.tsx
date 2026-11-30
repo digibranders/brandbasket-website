@@ -4,11 +4,11 @@ import Link from "next/link";
 import type { CSSProperties, ReactElement } from "react";
 import { Reveal } from "@/components/motion/Reveal";
 import { Section } from "@/components/ui/Section";
-import { SectionHead } from "@/components/ui/SectionHead";
 import { compareCopy, everyPlan, type PlanColumn, planColumns } from "@/content/pricing";
 import { SERVICE_COPY, servicePageFor } from "@/content/services";
 import type { Currency } from "@/lib/currency";
 import type { PlanId } from "@/lib/pricing";
+import { KindText } from "./KindText";
 import { PlanBasketButton } from "./PlanBasketButton";
 import { WebsitePlanPrice } from "./WebsitePlanPrice";
 
@@ -21,6 +21,32 @@ const LABEL = "mb-3 text-[13px] font-semibold leading-none text-ink-2";
 function Plan({ plan, currency, doesLabel, excludesLabel }: { readonly plan: PlanColumn; readonly currency: Currency; readonly doesLabel: string; readonly excludesLabel: string }): ReactElement {
   const PlanIcon = PLAN_ICON[plan.id];
   const headingId = `plan-${plan.id}`;
+  const explore = (path: string): ReactElement => (
+    <Link href={path} className="group col-span-full mt-3 inline-flex w-fit items-center gap-1.5 text-[15px] font-semibold underline decoration-[var(--c)] decoration-2 underline-offset-4">
+      {SERVICE_COPY.exploreMore}<span className="sr-only"> about {plan.name}</span>
+      <ArrowRight aria-hidden="true" weight="bold" className="size-4 text-[var(--c)] transition-transform duration-300 ease-[var(--ease)] group-hover:translate-x-[3px]" />
+    </Link>
+  );
+  const doesList = (lines: readonly string[]): ReactElement => (
+    <ul className="grid gap-2.5">
+      {lines.map((line) => (
+        <li key={line} className="grid grid-cols-[20px_1fr] items-start gap-2.5 text-[15px] leading-[1.4]">
+          <Check aria-hidden="true" className="mt-px size-[18px] text-sage" />
+          {line}
+        </li>
+      ))}
+    </ul>
+  );
+  const excludesList = (lines: readonly string[]): ReactElement => (
+    <ul className="grid gap-2.5">
+      {lines.map((line) => (
+        <li key={line} className="grid grid-cols-[20px_1fr] items-start gap-2.5 text-[15px] leading-[1.4] text-ink-2">
+          <Minus aria-hidden="true" className="mt-px size-[18px] opacity-70" />
+          {line}
+        </li>
+      ))}
+    </ul>
+  );
   return (
     <article
       aria-labelledby={headingId}
@@ -40,33 +66,16 @@ function Plan({ plan, currency, doesLabel, excludesLabel }: { readonly plan: Pla
             </span><small className="mt-1 block font-sans text-sm font-medium tracking-normal text-ink-2">{plan.priceNote}</small>
           </p>
         )}
-        <p className="col-span-full mt-2 max-w-[34ch] text-[15px] leading-normal text-ink-2">{plan.audience}</p>
-        <Link href={servicePageFor(plan.id, currency).path} className="group col-span-full mt-3 inline-flex w-fit items-center gap-1.5 text-[15px] font-semibold underline decoration-[var(--c)] decoration-2 underline-offset-4">
-          {SERVICE_COPY.exploreMore}<span className="sr-only"> about {plan.name}</span>
-          <ArrowRight aria-hidden="true" weight="bold" className="size-4 text-[var(--c)] transition-transform duration-300 ease-[var(--ease)] group-hover:translate-x-[3px]" />
-        </Link>
+        <p className="col-span-full mt-2 max-w-[34ch] text-[15px] leading-normal text-ink-2">{plan.ecommerce ? <KindText b2b={plan.audience} ecommerce={plan.ecommerce.audience} /> : plan.audience}</p>
+        {plan.ecommerce ? <KindText b2b={explore(servicePageFor(plan.id, currency).path)} ecommerce={explore(plan.ecommerce.path)} /> : explore(servicePageFor(plan.id, currency).path)}
       </header>
       <div className="border-t border-line px-[26px] py-5">
         <h4 className={LABEL}>{doesLabel}</h4>
-        <ul className="grid gap-2.5">
-          {plan.does.map((line) => (
-            <li key={line} className="grid grid-cols-[20px_1fr] items-start gap-2.5 text-[15px] leading-[1.4]">
-              <Check aria-hidden="true" className="mt-px size-[18px] text-sage" />
-              {line}
-            </li>
-          ))}
-        </ul>
+        {plan.ecommerce ? <KindText b2b={doesList(plan.does)} ecommerce={doesList(plan.ecommerce.does)} /> : doesList(plan.does)}
       </div>
       <div className="border-t border-line bg-sunken px-[26px] py-5">
         <h4 className={LABEL}>{excludesLabel}</h4>
-        <ul className="grid gap-2.5">
-          {plan.excludes.map((line) => (
-            <li key={line} className="grid grid-cols-[20px_1fr] items-start gap-2.5 text-[15px] leading-[1.4] text-ink-2">
-              <Minus aria-hidden="true" className="mt-px size-[18px] opacity-70" />
-              {line}
-            </li>
-          ))}
-        </ul>
+        {plan.ecommerce ? <KindText b2b={excludesList(plan.excludes)} ecommerce={excludesList(plan.ecommerce.excludes)} /> : excludesList(plan.excludes)}
       </div>
       <div className="border-t border-line px-[26px] py-5">
         <PlanBasketButton id={plan.id} />
@@ -84,10 +93,8 @@ export function PlanColumns({ currency }: { readonly currency: Currency }): Reac
   const compare = compareCopy(currency);
   const every = everyPlan(currency);
   return (
-    <Section id="compare" labelledBy="h-compare" tight className="scroll-mt-24 pt-16!">
-      <Reveal>
-        <SectionHead id="h-compare" title={compare.heading} lede={compare.lede} />
-      </Reveal>
+    <Section id="compare" labelledBy="h-compare" tight className="relative -mt-[clamp(88px,10vw,136px)] scroll-mt-24 pt-0!">
+      <h2 id="h-compare" className="sr-only">{compare.heading}</h2>
       <Reveal>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-5 min-[980px]:grid-cols-3 min-[980px]:grid-rows-[repeat(4,auto)] min-[980px]:gap-x-[22px] min-[980px]:gap-y-0">
           {planColumns(currency).map((plan) => <Plan key={plan.id} plan={plan} currency={currency} doesLabel={compare.doesLabel} excludesLabel={compare.excludesLabel} />)}

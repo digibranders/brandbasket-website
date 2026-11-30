@@ -1,11 +1,10 @@
 // e2e/contact.spec.ts
 import { expect, type Page, test } from "@playwright/test";
 import { BASKET_COPY } from "@/content/basket";
-import { BASKET_CARD } from "@/content/basket-card";
 import { CONTACT_ERRORS, CONTACT_PAGE, CONTACT_FORM_COPY, CONTACT_LABELS, CONTACT_PLACEHOLDERS } from "@/content/contact";
 import { PRIMARY_CTA } from "@/content/navigation";
 import { seedBasket } from "./seed-basket";
-import { FINAL_CTA, MODES, PLATFORM_HERO } from "@/content/platform-home";
+import { FINAL_CTA, HOME_PRICING, MODES, PLATFORM_HERO } from "@/content/platform-home";
 
 /** Mocks the token and contact endpoints; resolves with the JSON body the form posted. */
 async function mockContactApi(page: Page): Promise<() => unknown> {
@@ -138,10 +137,12 @@ for (const { path, labels } of MAIN_BUTTONS) {
   });
 }
 
-test("the Basket Card's checkout button opens the basket, and the basket leads to the app's sign-in", async ({ page }) => {
+test("the homepage plans basket's checkout button opens the basket, and the basket leads to the app's sign-in", async ({ page }) => {
+  // That basket card shows from 1000px up; a phone uses the dock instead.
+  await page.setViewportSize({ width: 1280, height: 900 });
   await seedBasket(page, ["website"]);
-  await page.goto("/pricing");
-  await page.locator("#basket-card").getByRole("button", { name: new RegExp(`^(${BASKET_CARD.checkoutCta}|${BASKET_CARD.checkoutCtaShort})$`) }).click();
+  await page.goto("/");
+  await page.locator("#plans .bp-card").getByRole("button", { name: HOME_PRICING.start, exact: true }).click();
   const basket = page.getByRole("dialog", { name: BASKET_COPY.dockLabel });
   await expect(basket).toBeVisible();
   await expect(basket.getByRole("link", { name: BASKET_COPY.proceed })).toHaveAttribute("href", /^https:\/\/app\.brandbasket\.in\/login\?plan=/);

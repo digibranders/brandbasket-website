@@ -1,3 +1,7 @@
+import { after } from "next/server";
+import type { z } from "zod";
+import { platformLeadsEnv } from "@/lib/env";
+import { forwardCampaignBooking, type PlatformLeadsEnv } from "@/lib/platform-leads";
 import { screenSubmission } from "@/lib/security/honeypot";
 import { bookingTimeZone } from "@/lib/ecommerce-booking";
 import { clientKey, rateLimit } from "@/lib/security/rateLimit";
@@ -45,9 +49,31 @@ export async function POST(request: Request): Promise<Response> {
     if (!screenSubmission(input.data).human) return problem("invalid", 400);
     const result = await bookCampaignCall(eventTypeId, input.data);
     if (result.kind !== "booked") return problem(result.kind, result.kind === "taken" ? 409 : 502);
+    sendLead(input.data, result.booking.start, request);
     return Response.json(result.booking, { status: 201, headers: NO_STORE });
   } catch {
     return problem("unavailable", 502);
+  }
+}
+
+/** The platform address and token, or null when they are not set (local work without the platform). A wrong setting is logged and treated as not set. */
+function platform(): PlatformLeadsEnv | null {
+  try {
+    return platformLeadsEnv();
+  } catch (error) {
+    console.error("booking: platform settings", error instanceof Error ? error.message : "unknown");
+    return null;
+  }
+}
+
+/** The booking stands whatever happens to its lead: it is sent after the reply, and a failure is only logged, never shown to the visitor. */
+function sendLead({ name, email, testimonialOptIn, campaign }: z.infer<typeof bookingRequest>, start: string, request: Request): void {
+  const env = platform();
+  if (env === null) return;
+  try {
+    after(() => forwardCampaignBooking({ name, email, start, testimonialOptIn, campaign }, request, env));
+  } catch (error) {
+    console.error("booking: platform copy not scheduled", error instanceof Error ? error.name : "unknown");
   }
 }
 

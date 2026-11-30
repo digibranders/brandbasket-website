@@ -1,8 +1,6 @@
 "use client";
 
 import type { ReactElement } from "react";
-import { ArrowLink } from "@/components/ui/ArrowLink";
-import { ECOMMERCE_PATH } from "@/content/ecommerce";
 import { SiteKindSwitch } from "@/components/basket/SiteKindSwitch";
 import { useSiteKind } from "@/components/basket/useSiteKind";
 import { SITE_KIND_COPY } from "@/content/home";
@@ -17,7 +15,6 @@ export function WebsitePlanPrice({ currency, priceNote }: { readonly currency: C
   return (
     <div className="col-span-full mt-3.5 grid justify-items-start gap-3">
       <SiteKindSwitch />
-      <ArrowLink href={ECOMMERCE_PATH}>Explore Ecommerce Website</ArrowLink>
       <p className="num font-display text-[clamp(40px,4vw,52px)] font-medium leading-none tracking-[-0.045em]">
         <span className="whitespace-nowrap">
           {formatMoney(planPrice("website", currency, kind), currency)}

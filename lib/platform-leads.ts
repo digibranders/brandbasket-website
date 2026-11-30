@@ -1,4 +1,6 @@
+import { normaliseCode } from "@/lib/campaign-code";
 import type { ContactInput } from "@/lib/contact-schema";
+import { LEGAL_TEXT_VERSION } from "@/lib/legal-version";
 import type { PlanId } from "@/lib/pricing";
 import { clientKey } from "@/lib/security/rateLimit";
 import { ADS_KEYS, type Mobile, type StartInput } from "@/lib/start-schema";
@@ -35,13 +37,19 @@ interface PlatformContact {
   readonly message: string;
 }
 
-/** Posts one lead to the platform. True when it was stored. Never throws; a failure is logged without any personal field. */
-async function postContact(contact: PlatformContact, noticeVersion: string, request: Request, env: PlatformLeadsEnv, label: string): Promise<boolean> {
+/** The platform's optional `campaign`, sent only when the visitor arrived with a valid code (anything else is dropped here, so a typo never reaches it). */
+function campaignField(campaign: string | undefined): { readonly campaign?: string } {
+  const code = campaign === undefined ? null : normaliseCode(campaign);
+  return code === null ? {} : { campaign: code };
+}
+
+/** Posts one request body to the platform's lead intake. True when it was stored. Never throws; a failure is logged without any personal field. */
+async function postLead(body: Record<string, unknown>, env: PlatformLeadsEnv, label: string): Promise<boolean> {
   try {
     const response = await fetch(`${env.url}/api/leads`, {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${env.token}` },
-      body: JSON.stringify({ kind: "contact", contact: { ...contact, page: pageOf(request) }, clientIp: clientKey(request), noticeVersion }),
+      body: JSON.stringify(body),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (!response.ok) console.error(`${label}: platform copy failed`, `status ${response.status}`);
@@ -52,13 +60,18 @@ async function postContact(contact: PlatformContact, noticeVersion: string, requ
   }
 }
 
+/** Posts one contact enquiry to the platform. True when it was stored. */
+function postContact(contact: PlatformContact, noticeVersion: string, request: Request, env: PlatformLeadsEnv, label: string, campaign: string | undefined): Promise<boolean> {
+  return postLead({ kind: "contact", contact: { ...contact, page: pageOf(request) }, clientIp: clientKey(request), noticeVersion, ...campaignField(campaign) }, env, label);
+}
+
 /**
  * Copies an enquiry the team has already been emailed into the platform, so it shows in the staff console. Never throws:
  * the message is safe in the inbox whatever happens here, so a failure is logged without any personal field.
  */
 export async function forwardEnquiry(lead: ContactInput, request: Request, env: PlatformLeadsEnv): Promise<void> {
   // The form no longer takes a basket; the platform's intake still wants the list.
-  await postContact({ name: lead.name, business: lead.business, email: lead.email, phone: lead.phone ?? "", city: lead.city ?? "", plans: [], message: lead.message }, lead.noticeVersion, request, env, "contact");
+  await postContact({ name: lead.name, business: lead.business, email: lead.email, phone: lead.phone ?? "", city: lead.city ?? "", plans: [], message: lead.message }, lead.noticeVersion, request, env, "contact", lead.campaign);
 }
 
 /** The ad page's business name until the sign-up asks for it: the platform's intake wants one. */
@@ -85,5 +98,25 @@ export async function forwardStart(lead: StartInput, mobile: Mobile, request: Re
     plans: ["website"],
     message: startMessage(lead.ads),
   };
-  return postContact(contact, lead.noticeVersion, request, env, "start");
+  return postContact(contact, lead.noticeVersion, request, env, "start", lead.campaign);
+}
+
+/** The call a visitor booked on the campaign page, as the platform's `campaign_booking` lead takes it (the page asks for nothing more). */
+export interface CampaignBookingLead {
+  readonly name: string;
+  readonly email: string;
+  /** An ISO date-time with an offset: when the booked call starts. */
+  readonly start: string;
+  readonly testimonialOptIn: boolean;
+  /** The code the page carried, as typed; absent when it carried none. */
+  readonly campaign?: string | null | undefined;
+}
+
+/**
+ * Sends a booked call to the staff console as a lead (plan 67). The booking already stands, so this never throws and the
+ * visitor is never told if it fails: it is logged without any personal field.
+ */
+export function forwardCampaignBooking(booking: CampaignBookingLead, request: Request, env: PlatformLeadsEnv): Promise<boolean> {
+  const { name, email, start, testimonialOptIn } = booking;
+  return postLead({ kind: "campaign_booking", name, email, start, testimonialOptIn, clientIp: clientKey(request), noticeVersion: LEGAL_TEXT_VERSION, ...campaignField(booking.campaign ?? undefined) }, env, "booking");
 }

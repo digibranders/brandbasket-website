@@ -4,6 +4,7 @@ import { track } from "@vercel/analytics";
 import { useEffect } from "react";
 import { pushConversion } from "@/components/consent/tags";
 import { clickEvent } from "@/lib/analytics";
+import { campaignClickBody } from "@/lib/campaign-click";
 
 /**
  * One document listener reports clicks on links and buttons marked with trackAttrs(), so server-rendered buttons stay server
@@ -17,6 +18,9 @@ export function ConversionTracking(): null {
       if (!conversion) return;
       track(conversion.name, conversion.properties);
       pushConversion(conversion);
+      // Only a page that carries a campaign code (CampaignChoice's wrapper) counts the click for it.
+      const counted = campaignClickBody(marked?.closest<HTMLElement>("[data-campaign-code]")?.dataset.campaignCode, conversion);
+      if (counted) void fetch("/api/campaign-event", { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify(counted) }).catch(() => undefined);
     };
     document.addEventListener("click", onClick, { capture: true });
     return () => document.removeEventListener("click", onClick, { capture: true });

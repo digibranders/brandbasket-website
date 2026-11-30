@@ -36,7 +36,8 @@ test("the WhatsApp icon opens WhatsApp with a message ready", async ({ page }) =
 test("phone WhatsApp icon clears the basket dock", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/pricing");
-  await page.locator("#compare").scrollIntoViewIfNeeded();
+  // A plan card below the first one: the first card now overlaps the hero, which hides the dock.
+  await page.locator("#plan-social").scrollIntoViewIfNeeded();
   const bar = page.locator("[data-basket-dock]:not([inert])");
   await expect(bar).toBeVisible();
   const icon = page.locator("[data-whatsapp-chat] a");

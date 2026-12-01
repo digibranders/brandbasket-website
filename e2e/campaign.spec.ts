@@ -74,6 +74,31 @@ test.describe("/o/CODE", () => {
     }
   });
 
+  test("a WhatsApp campaign goes straight to the chat with the code in the message, and the scan is counted", async ({ request, page }) => {
+    const response = await request.get(`/o/${CODES.WHATSAPP}?s=q`, { maxRedirects: 0, headers: { "x-vercel-ip-country": "IN" } });
+    expect(response.status()).toBe(307);
+    const chat = new URL(response.headers().location ?? "");
+    expect(chat.origin + chat.pathname).toBe("https://wa.me/918668610953");
+    expect(chat.searchParams.get("text")).toMatch(new RegExp(`with the ₹20,000 off\\. Can you tell me more\\? Ref ${CODES.WHATSAPP}$`));
+    await expect.poll(events(page)).toEqual([{ code: CODES.WHATSAPP, event: "qr_visit" }]);
+  });
+
+  test("a campaign for another page opens it with the code, counts the scan, and puts the code in the chat message", async ({ request, page }) => {
+    const response = await request.get(`/o/${CODES.PRICING}?s=q`, { maxRedirects: 0 });
+    expect(response.status()).toBe(307);
+    expect(response.headers().location).toBe(`/pricing?c=${CODES.PRICING}&s=q&utm_source=print&utm_medium=qr&utm_campaign=${CODES.PRICING}`);
+    await expect.poll(events(page)).toEqual([{ code: CODES.PRICING, event: "qr_visit" }]);
+
+    await page.goto(`/pricing?c=${CODES.PRICING}`);
+    // Stop the chat from really opening: the click listener that adds the code runs first, in the capture phase.
+    await page.evaluate(() => document.addEventListener("click", (event) => event.preventDefault()));
+    const chat = page.locator('a[href^="https://wa.me/"]').first();
+    await chat.click({ force: true });
+    const text = new URL((await chat.getAttribute("href")) ?? "").searchParams.get("text") ?? "";
+    expect(text.endsWith(`Ref ${CODES.PRICING}`)).toBe(true);
+    await expect.poll(events(page)).toEqual([{ code: CODES.PRICING, event: "qr_visit" }, { code: CODES.PRICING, event: "whatsapp_click" }]);
+  });
+
   test("lands on the offer page with the code in the address", async ({ page }) => {
     await page.goto(`/o/${CODES.LIVE}?s=q`);
     await expect(page).toHaveURL(new RegExp(`${OFFER}\\?c=${CODES.LIVE}&s=q&utm_source=print`));

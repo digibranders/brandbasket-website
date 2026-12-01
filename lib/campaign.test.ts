@@ -8,6 +8,7 @@ const BODY: Campaign = {
   code: "K7Q2MX",
   type: "standee",
   offer: "store",
+  destination: "offer_page",
   state: "live",
   endsOn: "2027-01-31",
   whatsapp: { opener: "Hi! Ref K7Q2MX", withDiscount: "Hi, {discount} off. Ref K7Q2MX" },

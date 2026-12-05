@@ -32,7 +32,7 @@ export default async function HomePage({ params }: { readonly params: Promise<{ 
   return (
     <>
       <PlatformHero />
-      <ServicesShowcase />
+      <ServicesShowcase currency={currency} />
       <HowSection />
       <ModesSection />
       <HomePricing currency={currency} />

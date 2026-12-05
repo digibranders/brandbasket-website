@@ -64,7 +64,7 @@ export const GUIDE_PAGES: readonly GuidePageContent[] = [
     slug: "clinics-and-dentists",
     path: "/for/clinics-and-dentists",
     metaTitle: "Websites for clinics and dentists in India | Brandbasket",
-    metaDescription: "A website for your clinic or dental practice, built free: treatments, doctors, timings, map and a way to call or message. We run it every month.",
+    metaDescription: "A website for your clinic or dental practice, built for you: treatments, doctors, timings, map and a way to call or message. We run it every month.",
     h1: "A website for your clinic or dental practice.",
     answer:
       "Patients search for a clinic by treatment and by area, then look at the website before they call. Brandbasket builds your clinic website free, with your treatments, doctors, timings, map and a way to call or message you. You pay a monthly plan that keeps it hosted, secure and up to date.",
@@ -104,14 +104,14 @@ export const GUIDE_PAGES: readonly GuidePageContent[] = [
     next: [
       { label: "Local SEO for clinics and dentists in India", href: "/blog/local-seo-for-clinics-and-dentists-india", summary: "Why clinics and dentists need local SEO, and how to get found on Google Maps." },
       { label: "How to set up and verify your Google Business Profile in India", href: "/blog/set-up-verify-google-business-profile-india", summary: "Set up and verify your Google Business Profile so your listing shows in local search." },
-      { label: "Website Management plan", href: "/services/business-website", summary: "Our website plan: built free, then hosted, secured and kept up to date every month." },
+      { label: "Website Management plan", href: "/services/business-website", summary: "Our website plan: built for you, then hosted, secured and kept up to date every month." },
     ],
   },
   {
     slug: "restaurants",
     path: "/for/restaurants",
     metaTitle: "Websites for restaurants and cafes in India | Brandbasket",
-    metaDescription: "A restaurant website built free: menu, timings, location and a direct call or WhatsApp button. We host and update it for you every month.",
+    metaDescription: "A restaurant website built for you: menu, timings, location and a direct call or WhatsApp button. We host and update it for you every month.",
     h1: "A website for your restaurant or cafe.",
     answer:
       "A restaurant website gives guests your menu, timings, location and a direct way to call or message you, on an address you own. Brandbasket builds it free and runs it for a monthly plan. It works alongside Zomato and Swiggy, it does not replace them.",
@@ -158,7 +158,7 @@ export const GUIDE_PAGES: readonly GuidePageContent[] = [
     slug: "salons-gyms-and-coaching",
     path: "/for/salons-gyms-and-coaching",
     metaTitle: "Websites for salons, gyms and coaching classes | Brandbasket",
-    metaDescription: "A website for your salon, gym or coaching institute, built free: services, batches, trainers, timings and an enquiry form. We run it every month.",
+    metaDescription: "A website for your salon, gym or coaching institute, built for you: services, batches, trainers, timings and an enquiry form. We run it every month.",
     h1: "A website for your salon, gym or coaching institute.",
     answer:
       "Customers of a salon, gym or coaching class choose by what you offer, when you are open and whether the place looks trustworthy. Brandbasket builds your website free with services, batches, timings and an enquiry form, then runs it for a monthly plan.",
@@ -286,7 +286,7 @@ export const GLOSSARY = {
   next: [
     { label: "Local SEO and AEO: what is the difference, and which first?", href: "/blog/local-seo-vs-aeo-which-first", summary: "Local SEO and AEO solve different problems. Here is which one to start with." },
     { label: "How to set up and verify your Google Business Profile in India", href: "/blog/set-up-verify-google-business-profile-india", summary: "Set up and verify your Google Business Profile so your listing shows in local search." },
-    { label: "Website Management plan", href: "/services/business-website", summary: "Our website plan: built free, then hosted, secured and kept up to date every month." },
+    { label: "Website Management plan", href: "/services/business-website", summary: "Our website plan: built for you, then hosted, secured and kept up to date every month." },
   ],
 } as const;
 

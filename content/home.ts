@@ -81,12 +81,12 @@ export function websiteOfferFor(kind: SiteKind, currency: Currency): OfferLineCo
   };
 }
 
-/** The default share image (app/opengraph-image.tsx): a headline over four split-flap tiles that spell FREE, then an italic line. Owner approved the words, 2026-10-27. */
+/** The Business Website page's share image (app/share/website/route.tsx): a headline over four split-flap tiles that spell LIVE, then an italic line. FREE became LIVE when the build got a price (owner, 2026-12-05). */
 export const SHARE_IMAGE = {
-  lead: "Get your business website for",
-  word: "FREE",
-  line: "Built for you.",
-  lineAccent: "Live in 7 working days.",
+  lead: "Get your business website",
+  word: "LIVE",
+  line: "In 7 working days.",
+  lineAccent: "Built for you.",
 } as const;
 
 /** Locked copy: change only with the owner's yes. */
@@ -188,12 +188,6 @@ export const PROMISES = {
     rep: { name: "Priya", role: "Brandbasket support", text: "On it. I will keep you posted until it is fixed." },
   },
   cards: PROMISE_CARDS,
-} as const;
-
-/** Heading for the homepage basket section (owner asked for a plans heading, 2026-10-22). */
-export const PLANS_SECTION = {
-  small: "Take all three and monitoring is included.",
-  large: "Pick your plans.",
 } as const;
 
 export interface WorkImage {

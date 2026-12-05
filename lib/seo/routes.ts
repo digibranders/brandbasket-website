@@ -32,7 +32,7 @@ const GUIDES_UPDATED = "2026-10-28";
 export const HOME_ROUTE: RouteMeta = {
   path: "/",
   title: `Website, Social Media and Ads, Managed with AI | ${tradeName}`,
-  description: "A professional website for your local business, built free and live in 7 working days. We host, secure and update it for you every month.",
+  description: "A professional website for your local business, built for you and live in 7 working days. We host, secure and update it for you every month.",
   updated: UPDATED,
   priority: 1,
 };
@@ -41,7 +41,7 @@ export const HOME_ROUTE: RouteMeta = {
 export const PRICING_ROUTE: RouteMeta = {
   path: "/pricing",
   title: `Pricing: Website, Social Media and Ads Plans | ${tradeName}`,
-  description: `Your website is built free. Choose ${PLANS.website.name}, ${PLANS.social.name} or ${PLANS.ads.name}, on their own or together, and pay month to month.`,
+  description: `Your website is built for you. Choose ${PLANS.website.name}, ${PLANS.social.name} or ${PLANS.ads.name}, on their own or together, and pay month to month.`,
   updated: UPDATED,
   priority: 0.9,
 };
@@ -54,7 +54,7 @@ export const ROUTES = {
   contact: {
     path: "/contact",
     title: `Contact ${tradeName}: Talk to Our Team`,
-    description: `Talk to ${tradeName} about a free website for your local business, a monthly plan or the site you already have. WhatsApp, call, email or send a message.`,
+    description: `Talk to ${tradeName} about a website built for your local business, a monthly plan or the site you already have. WhatsApp, call, email or send a message.`,
     updated: UPDATED,
     priority: 0.7,
   },
@@ -67,8 +67,8 @@ export const ROUTES = {
   },
   start: {
     path: "/website-landing-page",
-    title: `Start your free business website | ${tradeName}`,
-    description: "Get a professional website for your local business, built free and live in 7 working days. We host, secure and look after it every month.",
+    title: `Start your business website | ${tradeName}`,
+    description: "Get a professional website for your local business, built for you and live in 7 working days. We host, secure and look after it every month.",
     updated: "2026-10-31",
     priority: 0,
     // The page ad clicks land on: it repeats the homepage's offer, so it stays out of search and the sitemap. Its links are still followed.
@@ -84,7 +84,7 @@ export const ROUTES = {
   about: {
     path: "/about",
     title: `About ${tradeName}: Digital Services for Local Business`,
-    description: `${tradeName} is a brand of ${legalName}, ${postalAddress.locality}. We build local business websites for free, then run them for you every month.`,
+    description: `${tradeName} is a brand of ${legalName}, ${postalAddress.locality}. We build websites for local businesses, then run them for you every month.`,
     updated: UPDATED,
     priority: 0.6,
   },
@@ -98,7 +98,7 @@ export const ROUTES = {
   terms: {
     path: "/terms",
     title: `${termsOfService.title} | ${tradeName}`,
-    description: `The terms for the free ${tradeName} website build and monthly plans: fees, GST, ownership, cancellation, liability and governing law.`,
+    description: `The terms for the ${tradeName} website build and monthly plans: fees, GST, ownership, cancellation, liability and governing law.`,
     updated: LEGAL_UPDATED,
     priority: 0.3,
   },

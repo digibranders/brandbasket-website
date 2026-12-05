@@ -1,10 +1,13 @@
-import { BookmarkSimple, CalendarCheck, ChatCircle, Heart, PaperPlaneTilt } from "@phosphor-icons/react/dist/ssr";
+import { BookmarkSimple, CalendarCheck, ChatCircle, Heart, PaperPlaneTilt, ShoppingBagOpen } from "@phosphor-icons/react/dist/ssr";
 import Image from "next/image";
-import type { ReactElement } from "react";
-import type { HomeServiceId } from "@/content/platform-home";
+import type { ComponentType, ReactElement } from "react";
+import { ECOMMERCE_SAMPLE_STORE } from "@/content/ecommerce";
+import type { ShowcaseId } from "@/content/platform-home";
+import { type Currency, formatMoney } from "@/lib/currency";
 
-// Sample pictures for the services showcase. Every word in them is example UI text for one restaurant client, and the
-// ones that show numbers carry an "Example" chip, as the homepage's old report did.
+// Sample pictures for the services showcase. Every word in them is example UI text: one restaurant client for the website,
+// social and ads pictures, and the ecommerce page's sample store for the store picture. The ones that show results carry
+// an "Example" chip, as the homepage's old report did.
 
 const THALI = "/home/thali-photo.jpg";
 const CARD = "rounded-[18px] bg-surface shadow-[0_30px_60px_-36px_rgba(40,28,14,0.45),0_0_0_1px_rgba(21,22,26,0.06)]";
@@ -20,6 +23,41 @@ function WebsitePreview(): ReactElement {
       <div className="relative h-[clamp(240px,30vw,360px)] overflow-hidden">
         <Image src="/work/curry-cook-website-desktop.jpg" alt="" width={900} height={1345} sizes="(min-width: 1000px) 560px, 86vw" className="sp-autoscroll absolute inset-x-0 top-0 h-auto w-full" />
       </div>
+    </div>
+  );
+}
+
+/** The ecommerce page's sample store (same pictures, names and prices), with a new order arriving. */
+function EcommercePreview({ currency }: { readonly currency: Currency }): ReactElement {
+  const store = ECOMMERCE_SAMPLE_STORE;
+  const [, ordered] = store.products;
+  return (
+    <div className={`${CARD} grid w-[86%] overflow-hidden`}>
+      <div className="flex h-8 items-center gap-1.5 border-b border-line px-3.5">
+        <i className="size-2 rounded-full bg-line" /><i className="size-2 rounded-full bg-line" /><i className="size-2 rounded-full bg-line" />
+        <span className="ml-3 rounded-full bg-bg px-3 py-0.5 font-mono text-[11.5px] text-ink-2">yourstore{store.suffix[currency]}</span>
+      </div>
+      <div className="flex items-center gap-4 px-4 py-2.5 text-[12px]">
+        <b className="font-display text-[14px] tracking-[-0.02em]">{store.fallbackName}</b>
+        {store.nav.map((item) => <span key={item} className="text-ink-2">{item}</span>)}
+        <span className="ml-auto font-semibold">{store.cart} (1)</span>
+      </div>
+      <div className="relative">
+        <Image src={store.banner} alt="" width={1264} height={848} sizes="(min-width: 1000px) 560px, 86vw" className="aspect-[16/6] w-full object-cover object-[50%_62%]" />
+        <div className={`${CARD} absolute bottom-3 left-3 flex items-center gap-3 px-4 py-3`}>
+          <span className="grid size-9 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--rattan)_14%,var(--surface))] text-rattan-ink"><ShoppingBagOpen weight="duotone" className="size-5" /></span>
+          <span className="grid text-[13px] leading-tight"><b>New order</b><span className="text-ink-2">{ordered.name}, {formatMoney(ordered.price[currency], currency)}</span></span>
+        </div>
+      </div>
+      <ul className="grid grid-cols-4 gap-2.5 p-3.5">
+        {store.products.map((product) => (
+          <li key={product.name} className="grid gap-1">
+            <Image src={product.image} alt="" width={500} height={500} sizes="120px" className="aspect-square w-full rounded-[10px] bg-bg object-cover" />
+            <span className="truncate text-[11.5px] font-semibold leading-tight">{product.name}</span>
+            <span className="num text-[11.5px] text-ink-2">{formatMoney(product.price[currency], currency)}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -74,8 +112,9 @@ function AdsPreview(): ReactElement {
   );
 }
 
-export const SERVICE_PREVIEWS: Readonly<Record<HomeServiceId, () => ReactElement>> = {
+export const SERVICE_PREVIEWS: Readonly<Record<ShowcaseId, ComponentType<{ readonly currency: Currency }>>> = {
   website: WebsitePreview,
+  ecommerce: EcommercePreview,
   social: SocialPreview,
   ads: AdsPreview,
 };

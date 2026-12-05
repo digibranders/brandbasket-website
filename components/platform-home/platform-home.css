@@ -59,7 +59,7 @@
   .who-d { grid-area: d; } .who-e { grid-area: e; } .who-f { grid-area: f; }
 }
 
-/* ---------- services: three poster panels that stack into one ---------- */
+/* ---------- services: poster panels that stack into one ---------- */
 .svc-stack { display: grid; gap: 16px; padding-bottom: 8px; }
 .svc-panel {
   --woven: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.055) 0 1.5px, transparent 1.5px 7px), repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.055) 0 1.5px, transparent 1.5px 7px);
@@ -84,8 +84,9 @@
 @media (max-width: 480px) { .svc-cta { gap: 8px; padding: 0 18px; font-size: 14px; } }
 .svc-cta:hover { transform: translateY(-2px); box-shadow: 0 16px 30px -16px rgba(0, 0, 0, 0.5); }
 .svc-cta:active { transform: scale(0.98); }
-/* The picture of the work is for laptops: on a phone or tablet the panel is just the name, the words and the button. */
-.svc-stage { display: none; position: relative; place-items: center; min-width: 0; }
+/* The picture of the work is for laptops: on a phone or tablet the panel is just the name, the words and the button. Its
+   white cards set their own ink, or text without a colour would take the panel's white. */
+.svc-stage { display: none; position: relative; place-items: center; min-width: 0; color: var(--ink); }
 
 /* Wide screens: the copy on the left, the picture on the right, and each panel pins a little lower than the one before
    it, so the edge of every earlier panel stays showing as they pile up. */
@@ -95,9 +96,9 @@
   .svc-stage { display: grid; min-height: 0; height: 100%; }
   /* When the stack reaches its end the panels let go together and rise with the steps between them still showing. Each panel
      keeps its offset as a bottom margin (a sticky panel stops at the end of the stack by its margin box), and the next panel
-     pulls up by the same amount so the space between panels in the page stays the same. Three panels, 22px a step. */
-  .svc-panel { margin-bottom: calc((2 - var(--i)) * 22px); }
-  .svc-panel:not(:first-child) { margin-top: calc((var(--i) - 3) * 22px); }
+     pulls up by the same amount so the space between panels in the page stays the same. --n panels (set on the stack), 22px a step. */
+  .svc-panel { margin-bottom: calc((var(--n) - 1 - var(--i)) * 22px); }
+  .svc-panel:not(:first-child) { margin-top: calc((var(--i) - var(--n)) * 22px); }
 }
 
 /* ---------- three steps: a staircase ---------- */

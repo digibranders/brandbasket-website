@@ -6,6 +6,7 @@
 // label and no address.
 import { type Currency, formatMoney } from "@/lib/currency";
 import { MONITORING, monitoringPrice, PLANS, type PlanId, planPrice } from "@/lib/pricing";
+import { ECOMMERCE_HERO, ECOMMERCE_LABEL, ECOMMERCE_PATH } from "./ecommerce";
 import { homeFaqFor } from "./home";
 import { pricingFaq } from "./pricing";
 import { SERVICE_PAGES } from "./services";
@@ -24,7 +25,7 @@ function servicePath(id: PlanId): string {
 export const PLATFORM_HERO = {
   headline: "Your Entire Digital Presence.",
   headlineAccent: "Managed with AI.",
-  body: "Website, social media and paid ads in one platform. Run it yourself, or let our experts run it for you.",
+  body: "Your website or online store, social media and paid ads in one platform. Run it yourself, or let our experts run it for you.",
   primary: { label: "Get Started" },
   secondary: { label: "Book a Demo", href: CONTACT_HREF },
 } as const;
@@ -42,16 +43,17 @@ export interface HomeService {
   readonly href: string;
 }
 
-export const SERVICES_HEADING = { lead: "Three Services.", accent: "One Platform." } as const;
+/** "Four Services." since the ecommerce panel joined the showcase (owner, 2026-12-05). */
+export const SERVICES_HEADING = { lead: "Four Services.", accent: "One Platform." } as const;
 
 export const HOME_SERVICES: readonly HomeService[] = [
   {
     id: "website",
-    name: "Website Management",
+    name: "Business Website Management",
     short: "Website",
     body: "Build, update and manage your website with AI, without the complexity.",
     capabilities: ["Website creation", "Content updates", "Analytics"],
-    cta: "Explore Website Management",
+    cta: "Explore Business Website",
     href: servicePath("website"),
   },
   {
@@ -74,18 +76,41 @@ export const HOME_SERVICES: readonly HomeService[] = [
   },
 ];
 
+/** A panel in the services showcase. An ecommerce store is a kind of Website Management plan, not a plan of its own, so it has a panel here but no place in HOME_SERVICES, the basket or the plan cards. */
+export type ShowcaseId = HomeServiceId | "ecommerce";
+
+export interface ShowcaseService extends Omit<HomeService, "id" | "short"> {
+  readonly id: ShowcaseId;
+}
+
+/** The ecommerce panel (owner, 2026-12-05). The body is the approved line from the ecommerce page; the capabilities and the button are new words for the owner. */
+const ECOMMERCE_SERVICE: ShowcaseService = {
+  id: "ecommerce",
+  name: `${ECOMMERCE_LABEL} Management`,
+  body: ECOMMERCE_HERO.body,
+  capabilities: ["Store creation", "Checkout and payments", "Shipping", "Order management"],
+  cta: `Explore ${ECOMMERCE_LABEL}`,
+  href: ECOMMERCE_PATH,
+};
+
+/** The showcase panels in order: the two kinds of website first, then social media and paid ads. */
+export const SHOWCASE_SERVICES: readonly ShowcaseService[] = [
+  ...HOME_SERVICES.filter((service) => service.id === "website"),
+  ECOMMERCE_SERVICE,
+  ...HOME_SERVICES.filter((service) => service.id !== "website"),
+];
+
 export const MODES = {
   heading: "Do It Yourself.",
   headingAccent: "Or Done For You.",
   diy: {
     title: "Do It Yourself",
-    body: "AI-powered tools to manage your website, social media and ads. You stay in control. AI does the heavy lifting.",
+    body: "AI-powered tools to manage your website or online store, social media and ads. You stay in control. AI does the heavy lifting.",
     cta: { label: "Start Managing Yourself" },
   },
   dfy: {
     title: "Done For You",
-    body: "Our experts manage your website, social media and ads, so you can focus on your business.",
-    included: "Included at no extra cost when you choose all three services.",
+    body: "Our experts manage your website or online store, social media and ads, so you can focus on your business.",
     addOn: "Available as a paid add-on for individual services.",
     cta: { label: "Talk to Our Team", href: CONTACT_HREF },
     photoAlt: "A Brandbasket team member with a headset, smiling at her desk",
@@ -123,7 +148,7 @@ export const HOW = {
   heading: "Up and Running in",
   headingAccent: "Three Steps.",
   steps: [
-    { title: "Choose your services", body: "Website, social media, paid ads, or all three." },
+    { title: "Choose your services", body: "A business website or online store, social media, paid ads, or all three." },
     { title: "Choose how you manage", body: "Use the platform yourself, or let our experts manage it." },
     { title: "Create, publish and improve", body: "Manage your activities with AI, track performance and keep getting better." },
   ] satisfies readonly HowStep[],
@@ -147,7 +172,7 @@ export function platformFaqFor(currency: Currency): readonly FaqItem[] {
   const pricing = pricingFaq(currency);
   const each = formatMoney(planPrice("website", currency), currency);
   return [
-    { q: "What is Brandbasket?", a: "An AI-powered platform that helps businesses manage their website, social media and paid advertising in one place." },
+    { q: "What is Brandbasket?", a: "An AI-powered platform that helps businesses manage their website or online store, social media and paid advertising in one place." },
     { q: "Can I manage everything myself?", a: "Yes. The platform gives you AI-powered tools to run your digital presence without an agency." },
     { q: "Do you offer managed services?", a: "Yes. Our team can manage your digital presence for you. It's available as a paid add-on." },
     { q: "Can I use just one service?", a: "Yes. Choose one service or combine them, whatever suits your business." },
@@ -166,7 +191,7 @@ export function platformFaqFor(currency: Currency): readonly FaqItem[] {
 export const FINAL_CTA = {
   heading: "Your Digital Presence",
   headingAccent: "Deserves Better.",
-  body: "Website, social media and paid ads. Managed with AI, in one place.",
+  body: "Website or online store, social media and paid ads. Managed with AI, in one place.",
   primary: { label: "Get Started Today" },
   secondary: { label: "Talk to Our Team", href: CONTACT_HREF },
 } as const;

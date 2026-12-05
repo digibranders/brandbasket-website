@@ -1,7 +1,8 @@
 // content/platform-home.test.ts
 import { describe, expect, it } from "vitest";
 import { CURRENCIES } from "@/lib/currency";
-import { platformFaqFor } from "./platform-home";
+import { ECOMMERCE_PATH } from "./ecommerce";
+import { HOME_SERVICES, platformFaqFor, SHOWCASE_SERVICES } from "./platform-home";
 
 describe("homepage FAQ", () => {
   it.each(CURRENCIES)("has at most ten distinct questions (%s)", (currency) => {
@@ -23,5 +24,19 @@ describe("homepage FAQ", () => {
   });
   it("has no em or en dashes", () => {
     for (const currency of CURRENCIES) expect(JSON.stringify(platformFaqFor(currency))).not.toMatch(/[\u2013\u2014]/);
+  });
+});
+
+describe("services showcase", () => {
+  it("shows the business website, the ecommerce store, social media and paid ads, in that order", () => {
+    expect(SHOWCASE_SERVICES.map((service) => service.id)).toEqual(["website", "ecommerce", "social", "ads"]);
+    expect(SHOWCASE_SERVICES[0]?.name).toBe("Business Website Management");
+    expect(SHOWCASE_SERVICES[1]?.href).toBe(ECOMMERCE_PATH);
+  });
+  it("keeps the basket's services to the three plans", () => {
+    expect(HOME_SERVICES.map((service) => service.id)).toEqual(["website", "social", "ads"]);
+  });
+  it("has no em or en dashes", () => {
+    expect(JSON.stringify(SHOWCASE_SERVICES)).not.toMatch(/[\u2013\u2014]/);
   });
 });

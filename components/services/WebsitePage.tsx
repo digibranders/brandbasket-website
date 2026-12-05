@@ -12,7 +12,9 @@ import { WorkShowcase } from "@/components/home/WorkShowcase";
 import { Reveal } from "@/components/motion/Reveal";
 import { Band } from "@/components/ui/Band";
 import { DecorIcon } from "@/components/ui/DecorIcon";
+import { ArrowLink } from "@/components/ui/ArrowLink";
 import { Section } from "@/components/ui/Section";
+import { ECOMMERCE_CROSS_LINK } from "@/content/ecommerce";
 import type { ServicePageContent } from "@/content/services";
 import type { FaqItem } from "@/content/types";
 import type { Currency } from "@/lib/currency";
@@ -34,7 +36,8 @@ function pick<T>(items: readonly T[], match: (item: T) => boolean, what: string)
 /**
  * /services/business-website: the website-first homepage as it was before the platform homepage (owner, 2026-11-06),
  * without the plan picker (that lives on Pricing). Kept from the old service page: the list of 10 pages, what is not
- * included, the two FAQ answers the homepage lacked, and the service and breadcrumb structured data.
+ * included, the two FAQ answers the homepage lacked, and the service and breadcrumb structured data. Under the page list, one
+ * line sends a visitor who sells online to the Ecommerce Website page.
  */
 export function WebsitePage({ page, currency }: { readonly page: ServicePageContent; readonly currency: Currency }): ReactElement {
   const pageList = pick(page.does?.groups ?? [], (g) => g.title === PAGE_LIST_TITLE, PAGE_LIST_TITLE);
@@ -50,6 +53,10 @@ export function WebsitePage({ page, currency }: { readonly page: ServicePageCont
           <div className="grid">
             <h2 id="h-page-list" className="sr-only">{pageList.title}</h2>
             <Group group={pageList} id={page.id} />
+            <p className="mt-8 flex flex-wrap items-center gap-x-2 text-[15px] text-ink-2">
+              {ECOMMERCE_CROSS_LINK.lead}
+              <ArrowLink href={ECOMMERCE_CROSS_LINK.href}>{ECOMMERCE_CROSS_LINK.label}</ArrowLink>
+            </p>
           </div>
         </Reveal>
       </Section>

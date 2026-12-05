@@ -19,9 +19,9 @@ describe("home content", () => {
     expect(HERO).not.toHaveProperty("subhead");
   });
   it("puts the owner's split-flap copy on the default share image", () => {
-    expect(`${SHARE_IMAGE.lead} ${SHARE_IMAGE.word}`).toBe("Get your business website for FREE");
+    expect(`${SHARE_IMAGE.lead} ${SHARE_IMAGE.word}`).toBe("Get your business website LIVE");
     expect(SHARE_IMAGE.word).toHaveLength(4);
-    expect(`${SHARE_IMAGE.line} ${SHARE_IMAGE.lineAccent}`).toBe("Built for you. Live in 7 working days.");
+    expect(`${SHARE_IMAGE.line} ${SHARE_IMAGE.lineAccent}`).toBe("In 7 working days. Built for you.");
   });
   it("builds the offer line from the managed website price in each currency", () => {
     for (const currency of CURRENCIES) {

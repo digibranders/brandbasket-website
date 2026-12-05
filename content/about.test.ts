@@ -4,7 +4,7 @@ import { ABOUT } from "./about";
 
 describe("about content", () => {
   it("covers the three plans, each linking to its own page", () => {
-    expect(ABOUT.what.items.map((item) => item.title)).toEqual(["Website build and management", "Social media management", "Paid ads management"]);
+    expect(ABOUT.what.items.map((item) => item.title)).toEqual(["Website and online store build and management", "Social media management", "Paid ads management"]);
     expect(ABOUT.what.items.map((item) => item.plan)).toEqual(["website", "social", "ads"]);
   });
   it("prints no price, which would drift from lib/pricing.ts", () => {

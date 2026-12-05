@@ -5,6 +5,8 @@ import type { FaqItem } from "./types";
 
 export const ECOMMERCE_PATH = "/services/ecommerce-website";
 export const ECOMMERCE_LABEL = "Ecommerce Website";
+/** The line under the Business Website page's list of pages that points sellers to this page (owner, 2026-12-05). */
+export const ECOMMERCE_CROSS_LINK = { lead: "Selling online?", label: `See ${ECOMMERCE_LABEL}`, href: ECOMMERCE_PATH } as const;
 export const ECOMMERCE_TITLE = "Ecommerce Website Design | BrandBasket";
 export const ECOMMERCE_DESCRIPTION = "Get an ecommerce website built and managed by BrandBasket. Explore store design, product catalog setup, checkout, shipping and ongoing maintenance.";
 

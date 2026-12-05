@@ -3,13 +3,15 @@ import Link from "next/link";
 import type { CSSProperties, ReactElement } from "react";
 import { Reveal } from "@/components/motion/Reveal";
 import { Section } from "@/components/ui/Section";
-import { HOME_SERVICES, type HomeServiceId, SERVICES_HEADING } from "@/content/platform-home";
+import { SERVICES_HEADING, SHOWCASE_SERVICES, type ShowcaseId } from "@/content/platform-home";
+import type { Currency } from "@/lib/currency";
 import { SERVICE_META } from "./service-meta";
 import { SERVICE_PREVIEWS } from "./ServicePreviews";
 
 /** Each panel's ground: the deep end of the plan colour, so white type reads on it. */
-const GROUND: Readonly<Record<HomeServiceId, string>> = {
+const GROUND: Readonly<Record<ShowcaseId, string>> = {
   website: "var(--rattan-ink)",
+  ecommerce: "var(--ink)",
   social: "var(--c-growth-2)",
   ads: "var(--c-search-2)",
 };
@@ -21,12 +23,12 @@ function splitName(name: string): { readonly big: string; readonly small: string
 }
 
 /**
- * "Three Services. One Platform.": the three services as three poster panels in their own colours that pin and pile up
- * as the page scrolls, so three become one. Each panel carries the service name set huge, what it does, and a live
+ * The services showcase: one poster panel per service (the business website, the ecommerce store, social media and paid
+ * ads) in its own colour, pinning and piling up as the page scrolls, so the panels become one. Each panel carries the service name set huge, what it does, and a live
  * picture of the work. Server markup only: the stacking is CSS (`position: sticky`, components/platform-home/platform-home.css).
  * The panels are direct children of the stack, with no wrapper, because a wrapper would end each panel's pin early.
  */
-export function ServicesShowcase(): ReactElement {
+export function ServicesShowcase({ currency }: { readonly currency: Currency }): ReactElement {
   return (
     <Section id="services" labelledBy="h-services" className="scroll-mt-24">
       <Reveal>
@@ -34,8 +36,8 @@ export function ServicesShowcase(): ReactElement {
           {SERVICES_HEADING.lead} <em className="font-light not-italic text-rattan-text">{SERVICES_HEADING.accent}</em>
         </h2>
       </Reveal>
-      <div className="svc-stack">
-        {HOME_SERVICES.map((service, i) => {
+      <div className="svc-stack" style={{ "--n": SHOWCASE_SERVICES.length } as CSSProperties}>
+        {SHOWCASE_SERVICES.map((service, i) => {
           const { icon: Icon } = SERVICE_META[service.id];
           const Preview = SERVICE_PREVIEWS[service.id];
           const { big, small } = splitName(service.name);
@@ -57,7 +59,7 @@ export function ServicesShowcase(): ReactElement {
                   <ArrowRight aria-hidden="true" weight="bold" className="size-[18px] transition-transform duration-300 ease-[var(--ease)] group-hover:translate-x-[3px]" />
                 </Link>
               </div>
-              <div aria-hidden="true" className="svc-stage"><Preview /></div>
+              <div aria-hidden="true" className="svc-stage"><Preview currency={currency} /></div>
             </article>
           );
         })}

@@ -114,8 +114,7 @@ export function ModesSection(): ReactElement {
           <div className="ways-photo">
             <Image src="/images/support-team-member.jpg" alt={dfy.photoAlt} fill sizes="(min-width: 900px) 520px, 100vw" className="object-cover object-[50%_30%]" />
             <div className="ways-note">
-              <b className="flex items-start gap-2.5 font-display text-[17px] font-semibold leading-snug tracking-[-0.01em]"><SealCheck weight="fill" aria-hidden="true" className="mt-0.5 size-5 flex-none text-rattan-text" />{dfy.included}</b>
-              <span className="pl-[30px] text-[14px] text-ink-2">{dfy.addOn}</span>
+              <b className="flex items-start gap-2.5 font-display text-[17px] font-semibold leading-snug tracking-[-0.01em]"><SealCheck weight="fill" aria-hidden="true" className="mt-0.5 size-5 flex-none text-rattan-text" />{dfy.addOn}</b>
             </div>
           </div>
         </div>

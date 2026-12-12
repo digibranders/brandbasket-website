@@ -80,7 +80,7 @@ describe("GET /o/[code]", () => {
       expect(location(response)).toMatch(/^https:\/\/wa\.me\/918668610953\?text=/);
       expect(message(response)).toBe("Hi! I saw your standee with the ₹20,000 off. Ref K7Q2MX");
       expect(response.headers.get("cache-control")).toBe("no-store");
-      expect(sendCampaignEvent).toHaveBeenCalledWith("K7Q2MX", "qr_visit");
+      expect(sendCampaignEvent).toHaveBeenCalledWith("K7Q2MX", "qr_visit", { headers: expect.any(Headers) });
     });
 
     it("uses the plain message for a visitor whose currency has no offer, and for a campaign that is not live", async () => {
@@ -100,7 +100,7 @@ describe("GET /o/[code]", () => {
     it("counts a plain visit when the link was not the QR one", async () => {
       getCampaign.mockResolvedValue(CHAT);
       await go("K7Q2MX", "", { "user-agent": "Mozilla/5.0 (iPhone)" });
-      expect(sendCampaignEvent).toHaveBeenCalledWith("K7Q2MX", "visit");
+      expect(sendCampaignEvent).toHaveBeenCalledWith("K7Q2MX", "visit", { headers: expect.any(Headers) });
     });
 
     it("an unknown destination from the platform is the offer page", async () => {
@@ -118,7 +118,7 @@ describe("GET /o/[code]", () => {
       getCampaign.mockResolvedValue({ ...BASE, destination });
       const response = await go("K7Q2MX", "?s=q", { "user-agent": "Mozilla/5.0 (iPhone)" });
       expect(location(response)).toBe(`${path}?c=K7Q2MX&s=q&utm_source=print&utm_medium=qr&utm_campaign=K7Q2MX`);
-      expect(sendCampaignEvent).toHaveBeenCalledWith("K7Q2MX", "qr_visit");
+      expect(sendCampaignEvent).toHaveBeenCalledWith("K7Q2MX", "qr_visit", { headers: expect.any(Headers) });
     });
 
     it("does not count the offer page here (the page counts its own), nor a crawler", async () => {

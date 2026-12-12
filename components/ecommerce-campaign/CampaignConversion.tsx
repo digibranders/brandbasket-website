@@ -1,5 +1,6 @@
 "use client";
 
+import { Check } from "@phosphor-icons/react";
 import dynamic from "next/dynamic";
 import { createContext, type ReactElement, type ReactNode, useContext, useState } from "react";
 import { useCurrency } from "@/components/currency/CurrencyProvider";
@@ -69,9 +70,9 @@ export function CampaignHeroPrices({ currency }: { readonly currency: Currency }
   );
 }
 
-export function CampaignWhatsApp({ location, tone = "default" }: { readonly location: string; readonly tone?: "default" | "inverse" }): ReactElement {
+export function CampaignWhatsApp({ location, tone = "default", prominent = false }: { readonly location: string; readonly tone?: "default" | "inverse"; readonly prominent?: boolean }): ReactElement {
   const { message } = useCampaignChoice();
-  return <WhatsAppButton location={location} tone={tone} message={message} />;
+  return <WhatsAppButton location={location} tone={tone} message={message} prominent={prominent} />;
 }
 
 interface Props {
@@ -93,6 +94,7 @@ export function CampaignConversion({ currency, hostedUrl, calendarEnabled }: Pro
   const hasBuildTestimonial = optedInPrice.testimonialDiscount > 0;
   const hasMonthlyTestimonial = optedInPrice.maintenance !== standardMonthly;
   const monthlySaving = optedIn && hasMonthlyTestimonial ? standardMonthly - price.maintenance : 0;
+  const showTestimonialOffer = hasTestimonialOffer(currency, terms);
   const toggleTitle =
     hasBuildTestimonial && hasMonthlyTestimonial
       ? `Save an extra ${money(optedInPrice.testimonialDiscount)} on the build and pay ${money(optedInPrice.maintenance)}/month for maintenance`
@@ -103,22 +105,17 @@ export function CampaignConversion({ currency, hostedUrl, calendarEnabled }: Pro
   return (
     <section className="store-campaign-offer" id="store-campaign-pricing" aria-labelledby="store-campaign-price">
       <div className="in-wrap store-campaign-offer-wrap">
-        <div className="store-campaign-offer-grid">
-          <div className="store-campaign-offer-copy">
-            <SectionHead id="store-campaign-price" className="mb-0" title={<>Your <span className="pivot">store price.</span></>} />
-            <p>A one-time price for the build. A separate monthly plan keeps the store hosted, maintained and supported.</p>
-            {hasTestimonialOffer(currency, terms) ? (
-              <label className="store-campaign-toggle">
-                <input type="checkbox" checked={optedIn} onChange={(event) => select(event.target.checked)} />
-                <span>
-                  <strong>{toggleTitle}</strong>
-                  <span>I’m willing to share an honest video testimonial after I’ve used my live store.</span>
-                </span>
-              </label>
-            ) : currency === "USD" && price.campaignDiscount === 0 && !hasMonthlyTestimonial ? (
+        <div className="store-campaign-offer-card">
+          <div className="store-campaign-offer-head">
+            <div className="store-campaign-offer-head-copy">
+              <SectionHead id="store-campaign-price" className="mb-0" title={<>Your <span className="pivot">store price.</span></>} />
+              <p>A one-time price for the build. A separate monthly plan keeps the store hosted, maintained and supported.</p>
+            </div>
+            {currency === "USD" && price.campaignDiscount === 0 && !hasMonthlyTestimonial && (
               <a className="store-campaign-link" href={`${ECOMMERCE_CAMPAIGN_PATH}?${indiaQuery}#store-campaign-pricing`}>See the India offer in rupees</a>
-            ) : null}
+            )}
           </div>
+
           <div className="store-campaign-price-sheet">
             {(price.campaignDiscount > 0 || monthlySaving > 0) && (
               <ul className="store-campaign-badges" aria-label="Discounts on the build">
@@ -127,20 +124,81 @@ export function CampaignConversion({ currency, hostedUrl, calendarEnabled }: Pro
                 {monthlySaving > 0 && <li>{money(monthlySaving)}/mo Maintenance Discount</li>}
               </ul>
             )}
-            <div aria-live="polite" aria-atomic="true"><CampaignHeroPrices currency={currency} /></div>
-            <div className="cta-pair">
-              {calendarEnabled ? (
-                <a href="#store-campaign-booking" aria-controls="store-campaign-booking" aria-expanded={calendarOpen} onClick={() => setCalendarOpen(true)} className={pillClasses("md", "action")} {...trackAttrs("cta_click", "ecommerce_campaign_booking")}>
-                  Book a store planning call <Arrow size="md" />
-                </a>
-              ) : fallback ? (
-                <a href={fallback} target="_blank" rel="noopener noreferrer" className={pillClasses("md", "action")} {...trackAttrs("cta_click", "ecommerce_campaign_booking")}>
-                  Book a store planning call <Arrow size="md" />
-                </a>
-              ) : null}
-              <CampaignWhatsApp location="ecommerce_campaign_price" />
+
+            <div className="store-campaign-breakdown" aria-live="polite" aria-atomic="true">
+              <div className="store-campaign-plan-card" data-applied={optedIn ? "true" : undefined}>
+                <div className="store-campaign-plan-top">
+                  <span className="store-campaign-plan-label">1 · One-time store build</span>
+                </div>
+                <p className="store-campaign-plan-price">
+                  {price.campaignDiscount > 0 && (
+                    <s className="num">
+                      <span className="sr-only">Was </span>
+                      {money(price.list)}
+                    </s>
+                  )}
+                  <b className="num store-campaign-build-amount">{money(price.build)}</b>
+                  <span>to build your online store</span>
+                </p>
+                <div className="store-campaign-perks">
+                  <p><Check aria-hidden="true" weight="bold" className="size-4 shrink-0" /> Custom storefront and domain setup</p>
+                  <p><Check aria-hidden="true" weight="bold" className="size-4 shrink-0" /> Checkout, payments and delivery setup</p>
+                  <p><Check aria-hidden="true" weight="bold" className="size-4 shrink-0" /> Admin dashboard and launch handover</p>
+                </div>
+              </div>
+
+              <div className="store-campaign-plan-card" data-applied={optedIn && hasMonthlyTestimonial ? "true" : undefined}>
+                <div className="store-campaign-plan-top">
+                  <span className="store-campaign-plan-label">2 · Monthly care and hosting</span>
+                </div>
+                <p className="store-campaign-plan-price">
+                  <b className="num">{money(price.maintenance)}</b>
+                  <span className="store-campaign-plan-unit">/month</span>
+                  <span>{currency === "INR" ? "to keep it running, incl. GST" : "to keep it running"}</span>
+                </p>
+                <div className="store-campaign-perks">
+                  <p><Check aria-hidden="true" weight="bold" className="size-4 shrink-0" /> Managed cloud hosting, SSL and backups</p>
+                  <p><Check aria-hidden="true" weight="bold" className="size-4 shrink-0" /> Ongoing maintenance and security updates</p>
+                  <p><Check aria-hidden="true" weight="bold" className="size-4 shrink-0" /> Technical support after launch</p>
+                </div>
+              </div>
             </div>
-            {!calendarEnabled && fallback === null && <p>Message us on WhatsApp to arrange a planning call.</p>}
+
+            {showTestimonialOffer && (
+              <label className="store-campaign-toggle">
+                <input type="checkbox" checked={optedIn} onChange={(event) => select(event.target.checked)} />
+                <span>
+                  <span className="store-campaign-toggle-head">
+                    <strong>{toggleTitle}</strong>
+                    <span className="store-campaign-toggle-pill">
+                      {optedIn ? `Applied: ${money(price.build)} build` : `Drops build to ${money(optedInPrice.build)}`}
+                    </span>
+                  </span>
+                  <span className="store-campaign-toggle-sub">I’m willing to share an honest video testimonial after I’ve used my live store.</span>
+                </span>
+              </label>
+            )}
+
+            <div className="store-campaign-offer-cta">
+              <div className="store-campaign-offer-cta-copy">
+                <p className="store-campaign-offer-cta-status">
+                  <span className="store-campaign-live-dot" aria-hidden="true" />
+                  <span>{!calendarEnabled && fallback === null ? "Message us on WhatsApp to arrange a planning call." : "Chat on WhatsApp or book a planning call."}</span>
+                </p>
+              </div>
+              <div className="store-campaign-offer-cta-actions">
+                <CampaignWhatsApp location="ecommerce_campaign_price" prominent />
+                {calendarEnabled ? (
+                  <a href="#store-campaign-booking" aria-controls="store-campaign-booking" aria-expanded={calendarOpen} onClick={() => setCalendarOpen(true)} className={pillClasses("md", "action")} {...trackAttrs("cta_click", "ecommerce_campaign_booking")}>
+                    Book a store planning call <Arrow size="md" />
+                  </a>
+                ) : fallback ? (
+                  <a href={fallback} target="_blank" rel="noopener noreferrer" className={pillClasses("md", "action")} {...trackAttrs("cta_click", "ecommerce_campaign_booking")}>
+                    Book a store planning call <Arrow size="md" />
+                  </a>
+                ) : null}
+              </div>
+            </div>
           </div>
         </div>
 

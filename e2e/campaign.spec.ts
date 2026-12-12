@@ -266,7 +266,7 @@ test.describe("counting", () => {
     await page.goto(`${OFFER}?c=${CODES.LIVE}`);
     await expect.poll(events(page)).toEqual([{ code: CODES.LIVE, event: "visit" }]);
     // A later click is the barrier: when it is counted, any second visit would be counted too.
-    await page.getByRole("link", { name: "See my price" }).first().click();
+    await page.getByRole("link", { name: "See full price breakdown" }).click();
     await expect.poll(events(page)).toEqual([{ code: CODES.LIVE, event: "visit" }, { code: CODES.LIVE, event: "price_click" }]);
 
     await page.request.delete(`${PLATFORM}/__test/records`);
@@ -282,7 +282,7 @@ test.describe("counting", () => {
   test("counts nothing when the campaign cannot be read", async ({ page }) => {
     await page.goto(`${OFFER}?c=${CODES.DOWN}`);
     // The click on a page with a code is the barrier: it is counted, and no visit came before it.
-    await page.getByRole("link", { name: "See my price" }).first().click();
+    await page.getByRole("link", { name: "See full price breakdown" }).click();
     await expect.poll(events(page)).toEqual([{ code: CODES.DOWN, event: "price_click" }]);
   });
 
@@ -293,7 +293,7 @@ test.describe("counting", () => {
       await page.goto(`${OFFER}?c=${CODES.LIVE}`);
       await expect(page.locator(".store-campaign")).toHaveAttribute("data-campaign-code", CODES.LIVE);
       // The click is the barrier: it comes after the page was served, so a visit would be counted before it.
-      await page.getByRole("link", { name: "See my price" }).first().click();
+      await page.getByRole("link", { name: "See full price breakdown" }).click();
       await expect.poll(events(page)).toEqual([{ code: CODES.LIVE, event: "price_click" }]);
     });
   });
@@ -302,7 +302,7 @@ test.describe("counting", () => {
     await keepWhatsAppLocal(page);
     await page.goto(`${OFFER}?c=${CODES.PAUSED}`);
     await expect.poll(events(page)).toEqual([{ code: CODES.PAUSED, event: "visit" }]);
-    await page.getByRole("link", { name: "See my price" }).first().click();
+    await page.getByRole("link", { name: "See full price breakdown" }).click();
     await sheet(page).getByRole("link", { name: "Chat on WhatsApp" }).click();
     await expect.poll(events(page)).toEqual([
       { code: CODES.PAUSED, event: "visit" },
@@ -317,7 +317,7 @@ test.describe("counting", () => {
     await page.getByRole("link", { name: "Chat on WhatsApp" }).first().click();
     // Then one counted click on a campaign page: it is the barrier, and the click before it left no event.
     await page.goto(`${OFFER}?c=${CODES.LIVE}`);
-    await page.getByRole("link", { name: "See my price" }).first().click();
+    await page.getByRole("link", { name: "See full price breakdown" }).click();
     await expect.poll(events(page)).toEqual([{ code: CODES.LIVE, event: "visit" }, { code: CODES.LIVE, event: "price_click" }]);
   });
 

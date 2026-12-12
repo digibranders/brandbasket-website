@@ -50,7 +50,7 @@ export default async function EcommerceCampaignPage({ params, searchParams }: Pa
   const campaign = await (urlCode === null ? getDefaultCampaign() : getCampaign(urlCode));
   // Counted after the reply, from the server: no cookie and no script. The headers are read now because they are gone once `after` runs.
   const requestHeaders = await headers();
-  if (campaign !== null && isCountableVisit(requestHeaders)) after(() => sendCampaignEvent(campaign.code, visitEvent(query.s)));
+  if (campaign !== null && isCountableVisit(requestHeaders)) after(() => sendCampaignEvent(campaign.code, visitEvent(query.s), { headers: requestHeaders }));
   const { terms, code, templates } = campaignOffer(campaign, urlCode, currency);
   const { eventTypeId, hostedUrl } = campaignCalendarConfig();
   const merchantResponsibilities = ECOMMERCE_SCOPE.maintenance[2];

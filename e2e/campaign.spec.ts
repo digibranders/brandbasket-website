@@ -22,7 +22,8 @@ interface Records {
   readonly leads: readonly unknown[];
 }
 
-// The stand-in's records are shared, and the two projects would race on them: the flow is server side, so one project is enough.
+// The stand-in's records are shared, so tests in this file must run serially to avoid racing on /__test/records.
+test.describe.configure({ mode: "serial" });
 test.beforeEach(async ({ request }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "Server side flow: the desktop project covers it.");
   await request.delete(`${PLATFORM}/__test/records`);

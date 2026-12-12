@@ -11,13 +11,13 @@ import { Panel } from "@/components/home/WhatYouGet";
 import { Reveal } from "@/components/motion/Reveal";
 import { EcommerceClosing, EcommerceDashboard, EcommerceLaunch, EcommerceLedger, EcommerceLimits, EcommerceModules } from "@/components/services/EcommerceSections";
 import { EcommerceStorePreview } from "@/components/services/EcommerceStorePreview";
-import { ArrowButton } from "@/components/ui/ArrowButton";
 import { Band } from "@/components/ui/Band";
 import { Faq } from "@/components/ui/Faq";
 import { SectionHead } from "@/components/ui/SectionHead";
 import { TwoTierHead } from "@/components/ui/TwoTierHead";
 import { CAMPAIGN_FAQ, CAMPAIGN_STEPS, campaignSource, ECOMMERCE_CAMPAIGN_PATH } from "@/content/ecommerce-campaign";
 import { ECOMMERCE_PRICE, ECOMMERCE_SCOPE } from "@/content/ecommerce";
+import { trackAttrs } from "@/lib/analytics";
 import { campaignOffer, getCampaign, getDefaultCampaign } from "@/lib/campaign";
 import { normaliseCode } from "@/lib/campaign-code";
 import { isCountableVisit, sendCampaignEvent, visitEvent } from "@/lib/campaign-events";
@@ -65,9 +65,17 @@ export default async function EcommerceCampaignPage({ params, searchParams }: Pa
               <h1 id="store-campaign-title">Open your own <em>online store.</em></h1>
               <p>BrandBasket builds your storefront, sets up checkout and delivery, and keeps your store running after launch.</p>
               <CampaignHeroPrices currency={currency} />
-              <div className="cta-pair">
-                <ArrowButton href="#store-campaign-pricing" location="ecommerce_campaign_hero">See my price</ArrowButton>
-                <CampaignWhatsApp location="ecommerce_campaign_hero" />
+              <div className="store-campaign-hero-actions">
+                <div className="store-campaign-hero-cta">
+                  <CampaignWhatsApp location="ecommerce_campaign_hero" prominent />
+                  <a href="#store-campaign-pricing" className="store-campaign-price-jump" {...trackAttrs("cta_click", "ecommerce_campaign_hero")}>
+                    See full price breakdown
+                  </a>
+                </div>
+                <p className="store-campaign-hero-note">
+                  <span className="store-campaign-live-dot" aria-hidden="true" />
+                  <span>Message us on WhatsApp to arrange a planning call. We reply within one working day.</span>
+                </p>
               </div>
             </div>
             <EcommerceStorePreview />
@@ -111,8 +119,10 @@ export default async function EcommerceCampaignPage({ params, searchParams }: Pa
       </section>
 
       <EcommerceClosing id="store-campaign-close" title="Let’s talk about your store.">
-        <ArrowButton href="#store-campaign-pricing" location="ecommerce_campaign_footer" tone="inverse">{eventTypeId !== null || hostedUrl !== null ? "View my offer and book" : "View my offer"}</ArrowButton>
-        <CampaignWhatsApp location="ecommerce_campaign_footer" tone="inverse" />
+        <CampaignWhatsApp location="ecommerce_campaign_footer" tone="inverse" prominent />
+        <a href="#store-campaign-pricing" className="store-campaign-footer-jump" {...trackAttrs("cta_click", "ecommerce_campaign_footer")}>
+          {eventTypeId !== null || hostedUrl !== null ? "View my offer and book" : "View my offer"}
+        </a>
       </EcommerceClosing>
       <JsonLd data={faqJsonLd(faq)} />
     </CampaignChoice>

@@ -91,14 +91,19 @@ function usableTerms(list: number, terms: CampaignTerms | null): CampaignTerms |
   return terms !== null && terms.campaign > 0 && terms.testimonial >= 0 && terms.campaign + terms.testimonial < list ? terms : null;
 }
 
-/** Whether the testimonial tick box and its FAQ answer are shown: there is an offer and its testimonial amount is above 0. */
+/** Whether the testimonial tick box and its FAQ answer are shown: there is a build testimonial discount or a custom monthly maintenance price. */
 export function hasTestimonialOffer(currency: Currency, terms: CampaignTerms | null): boolean {
-  return (usableTerms(siteBuildPrice("ecommerce", currency), terms)?.testimonial ?? 0) > 0;
+  const hasBuildTestimonial = (usableTerms(siteBuildPrice("ecommerce", currency), terms)?.testimonial ?? 0) > 0;
+  const standardMonthly = planPrice("website", currency, "ecommerce");
+  const customMonthly = terms?.monthly;
+  const hasMonthlyTestimonial = customMonthly !== null && customMonthly !== undefined && customMonthly > 0 && customMonthly !== standardMonthly;
+  return hasBuildTestimonial || hasMonthlyTestimonial;
 }
 
 /**
- * A campaign discounts the one-time ecommerce build and may override the monthly maintenance price, in the visitor's currency.
- * No terms (no campaign, a paused or ended one, or no offer in this currency) is the standard price.
+ * A campaign discounts the one-time ecommerce build and may set a custom monthly maintenance price when the visitor opts into
+ * the video testimonial, in the visitor's currency. No terms (no campaign, a paused or ended one, or no offer in this currency)
+ * is the standard price.
  */
 export function ecommerceCampaignPrice(currency: Currency, optedIn: boolean, terms: CampaignTerms | null): EcommerceCampaignPrice {
   const list = siteBuildPrice("ecommerce", currency);
@@ -107,7 +112,7 @@ export function ecommerceCampaignPrice(currency: Currency, optedIn: boolean, ter
   const testimonialDiscount = optedIn ? (offer?.testimonial ?? 0) : 0;
   const standardMonthly = planPrice("website", currency, "ecommerce");
   const customMonthly = terms?.monthly;
-  const maintenance = customMonthly !== null && customMonthly !== undefined && customMonthly > 0 ? customMonthly : standardMonthly;
+  const maintenance = optedIn && customMonthly !== null && customMonthly !== undefined && customMonthly > 0 ? customMonthly : standardMonthly;
   return { list, campaignDiscount, testimonialDiscount, build: list - campaignDiscount - testimonialDiscount, maintenance };
 }
 

@@ -37,10 +37,14 @@ describe("Ecommerce Store offer price", () => {
     expect(ecommerceCampaignPrice("USD", true, { campaign: 4000, testimonial: 500 })).toMatchObject({ campaignDiscount: 0, build: 4500 });
   });
 
-  it("uses the custom monthly maintenance price when set, even without a build discount", () => {
-    expect(ecommerceCampaignPrice("INR", false, { campaign: 20000, testimonial: 10000, monthly: 3999 })).toMatchObject({ build: 45000, maintenance: 3999 });
+  it("applies the custom monthly maintenance price only when opted into the testimonial", () => {
+    expect(ecommerceCampaignPrice("INR", false, { campaign: 20000, testimonial: 10000, monthly: 3999 })).toMatchObject({ build: 45000, maintenance: 5999 });
+    expect(ecommerceCampaignPrice("INR", true, { campaign: 20000, testimonial: 10000, monthly: 3999 })).toMatchObject({ build: 35000, maintenance: 3999 });
+    expect(ecommerceCampaignPrice("USD", false, { campaign: 0, testimonial: 250, monthly: 89 })).toEqual({ list: 4500, campaignDiscount: 0, testimonialDiscount: 0, build: 4500, maintenance: 120 });
     expect(ecommerceCampaignPrice("USD", true, { campaign: 0, testimonial: 250, monthly: 89 })).toEqual({ list: 4500, campaignDiscount: 0, testimonialDiscount: 0, build: 4500, maintenance: 89 });
-    expect(ecommerceCampaignPrice("INR", false, { campaign: 20000, testimonial: 10000, monthly: null }).maintenance).toBe(5999);
+    expect(hasTestimonialOffer("USD", { campaign: 0, testimonial: 0, monthly: 89 })).toBe(true);
+    expect(hasTestimonialOffer("USD", { campaign: 0, testimonial: 0, monthly: 120 })).toBe(false);
+    expect(ecommerceCampaignPrice("INR", true, { campaign: 20000, testimonial: 10000, monthly: null }).maintenance).toBe(5999);
   });
 });
 

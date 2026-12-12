@@ -119,6 +119,9 @@ test.describe("on the pricing page", () => {
   test("the basket carries from home to pricing", async ({ page }) => {
     await page.goto("/");
     await page.locator("#plans").getByRole("button", { name: slotLabel("social", false), exact: true }).click();
+    // Scrolling down to #plans hides the fixed nav; scroll back up so Open menu returns to the viewport.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(page.locator("html")).toHaveAttribute("data-nav", "shown");
     await page.getByRole("button", { name: "Open menu" }).click();
     await page.locator("header nav").getByRole("link", { name: "Pricing", exact: true }).click();
     await expect(page).toHaveURL(/\/pricing/);

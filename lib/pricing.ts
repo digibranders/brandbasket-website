@@ -71,10 +71,11 @@ export function siteBuildPrice(kind: SiteKind, currency: Currency): number {
   return SITE_BUILD_PRICES[currency][kind];
 }
 
-/** A campaign's discounts on the ecommerce build in one currency, in whole units (the platform's `terms`). */
+/** A campaign's discounts on the ecommerce build and optional custom monthly maintenance price in one currency, in whole units (the platform's `terms`). */
 export interface CampaignTerms {
   readonly campaign: number;
   readonly testimonial: number;
+  readonly monthly?: number | null;
 }
 
 interface EcommerceCampaignPrice {
@@ -85,26 +86,34 @@ interface EcommerceCampaignPrice {
   readonly maintenance: number;
 }
 
-/** Terms that give a visitor an offer: a campaign discount that leaves a price to pay, even with the testimonial discount taken. */
+/** Terms that give a visitor a build offer: a campaign discount that leaves a price to pay, even with the testimonial discount taken. */
 function usableTerms(list: number, terms: CampaignTerms | null): CampaignTerms | null {
   return terms !== null && terms.campaign > 0 && terms.testimonial >= 0 && terms.campaign + terms.testimonial < list ? terms : null;
 }
 
-/** Whether the testimonial tick box and its FAQ answer are shown: there is an offer and its testimonial amount is above 0. */
+/** Whether the testimonial tick box and its FAQ answer are shown: there is a build testimonial discount or a custom monthly maintenance price. */
 export function hasTestimonialOffer(currency: Currency, terms: CampaignTerms | null): boolean {
-  return (usableTerms(siteBuildPrice("ecommerce", currency), terms)?.testimonial ?? 0) > 0;
+  const hasBuildTestimonial = (usableTerms(siteBuildPrice("ecommerce", currency), terms)?.testimonial ?? 0) > 0;
+  const standardMonthly = planPrice("website", currency, "ecommerce");
+  const customMonthly = terms?.monthly;
+  const hasMonthlyTestimonial = customMonthly !== null && customMonthly !== undefined && customMonthly > 0 && customMonthly !== standardMonthly;
+  return hasBuildTestimonial || hasMonthlyTestimonial;
 }
 
 /**
- * A campaign discounts the one-time ecommerce build, in the visitor's currency; the standard monthly plan is separate.
- * No terms (no campaign, a paused or ended one, or no offer in this currency) is the standard price.
+ * A campaign discounts the one-time ecommerce build and may set a custom monthly maintenance price when the visitor opts into
+ * the video testimonial, in the visitor's currency. No terms (no campaign, a paused or ended one, or no offer in this currency)
+ * is the standard price.
  */
 export function ecommerceCampaignPrice(currency: Currency, optedIn: boolean, terms: CampaignTerms | null): EcommerceCampaignPrice {
   const list = siteBuildPrice("ecommerce", currency);
   const offer = usableTerms(list, terms);
   const campaignDiscount = offer?.campaign ?? 0;
   const testimonialDiscount = optedIn ? (offer?.testimonial ?? 0) : 0;
-  return { list, campaignDiscount, testimonialDiscount, build: list - campaignDiscount - testimonialDiscount, maintenance: planPrice("website", currency, "ecommerce") };
+  const standardMonthly = planPrice("website", currency, "ecommerce");
+  const customMonthly = terms?.monthly;
+  const maintenance = optedIn && customMonthly !== null && customMonthly !== undefined && customMonthly > 0 ? customMonthly : standardMonthly;
+  return { list, campaignDiscount, testimonialDiscount, build: list - campaignDiscount - testimonialDiscount, maintenance };
 }
 
 /** The ecommerce store's monthly price, shown plain (owner, 2026-11-30: rupees 5,999, dollars 120). */

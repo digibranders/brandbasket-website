@@ -10,7 +10,7 @@ import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { campaignWhatsAppMessage, type CampaignWhatsAppTemplates, ECOMMERCE_CAMPAIGN_PATH, type CampaignSource } from "@/content/ecommerce-campaign";
 import { trackAttrs } from "@/lib/analytics";
 import { type Currency, formatMoney } from "@/lib/currency";
-import { type CampaignTerms, ecommerceCampaignPrice, hasTestimonialOffer } from "@/lib/pricing";
+import { type CampaignTerms, ecommerceCampaignPrice, hasTestimonialOffer, planPrice } from "@/lib/pricing";
 
 const BookingCalendar = dynamic(() => import("./BookingCalendar"), { loading: () => <p role="status">Opening the calendar…</p> });
 
@@ -88,6 +88,18 @@ export function CampaignConversion({ currency, hostedUrl, calendarEnabled }: Pro
   const indiaQuery = new URLSearchParams({ currency: "INR", ...(source === null ? {} : { source }), ...(code === null ? {} : { c: code }) });
   const fallback = hostedUrl === null ? null : hostedBookingLink(hostedUrl, source);
 
+  const standardMonthly = planPrice("website", currency, "ecommerce");
+  const optedInPrice = ecommerceCampaignPrice(currency, true, terms);
+  const hasBuildTestimonial = optedInPrice.testimonialDiscount > 0;
+  const hasMonthlyTestimonial = optedInPrice.maintenance !== standardMonthly;
+  const monthlySaving = optedIn && hasMonthlyTestimonial ? standardMonthly - price.maintenance : 0;
+  const toggleTitle =
+    hasBuildTestimonial && hasMonthlyTestimonial
+      ? `Save an extra ${money(optedInPrice.testimonialDiscount)} on the build and pay ${money(optedInPrice.maintenance)}/month for maintenance`
+      : hasBuildTestimonial
+        ? `Save an extra ${money(optedInPrice.testimonialDiscount)} on the build`
+        : `Pay ${money(optedInPrice.maintenance)}/month for maintenance`;
+
   return (
     <section className="store-campaign-offer" id="store-campaign-pricing" aria-labelledby="store-campaign-price">
       <div className="in-wrap store-campaign-offer-wrap">
@@ -99,19 +111,20 @@ export function CampaignConversion({ currency, hostedUrl, calendarEnabled }: Pro
               <label className="store-campaign-toggle">
                 <input type="checkbox" checked={optedIn} onChange={(event) => select(event.target.checked)} />
                 <span>
-                  <strong>Save an extra {money(terms?.testimonial ?? 0)} on the build</strong>
+                  <strong>{toggleTitle}</strong>
                   <span>I’m willing to share an honest video testimonial after I’ve used my live store.</span>
                 </span>
               </label>
-            ) : currency === "USD" && price.campaignDiscount === 0 ? (
+            ) : currency === "USD" && price.campaignDiscount === 0 && !hasMonthlyTestimonial ? (
               <a className="store-campaign-link" href={`${ECOMMERCE_CAMPAIGN_PATH}?${indiaQuery}#store-campaign-pricing`}>See the India offer in rupees</a>
             ) : null}
           </div>
           <div className="store-campaign-price-sheet">
-            {price.campaignDiscount > 0 && (
+            {(price.campaignDiscount > 0 || monthlySaving > 0) && (
               <ul className="store-campaign-badges" aria-label="Discounts on the build">
-                <li>{money(price.campaignDiscount)} Campaign Discount</li>
+                {price.campaignDiscount > 0 && <li>{money(price.campaignDiscount)} Campaign Discount</li>}
                 {price.testimonialDiscount > 0 && <li>{money(price.testimonialDiscount)} Testimonial Discount</li>}
+                {monthlySaving > 0 && <li>{money(monthlySaving)}/mo Maintenance Discount</li>}
               </ul>
             )}
             <div aria-live="polite" aria-atomic="true"><CampaignHeroPrices currency={currency} /></div>

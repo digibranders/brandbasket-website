@@ -13,8 +13,14 @@ const TIMEOUT_MS = 3_000;
 const UNKNOWN_TTL_MS = 30_000;
 const UNKNOWN_MAX = 500;
 
-/** A discount per currency in whole major units; null when that currency has no offer. */
-const termsSchema = z.object({ campaign: z.number().int().min(0), testimonial: z.number().int().min(0) }).nullable();
+/** A discount and optional custom monthly maintenance price per currency in whole major units; null when that currency has no offer. */
+const termsSchema = z
+  .object({
+    campaign: z.number().int().min(0),
+    testimonial: z.number().int().min(0),
+    monthly: z.number().int().positive().nullable().optional().default(null),
+  })
+  .nullable();
 
 export const campaignSchema = z.object({
   code: z.string().min(1),

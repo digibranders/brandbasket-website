@@ -12,7 +12,7 @@ const BODY: Campaign = {
   state: "live",
   endsOn: "2027-01-31",
   whatsapp: { opener: "Hi! Ref K7Q2MX", withDiscount: "Hi, {discount} off. Ref K7Q2MX" },
-  terms: { INR: { campaign: 20000, testimonial: 10000 }, USD: null },
+  terms: { INR: { campaign: 20000, testimonial: 10000, monthly: null }, USD: null },
 };
 
 const json = (body: unknown, status = 200): Response => Response.json(body, { status });
@@ -80,10 +80,10 @@ describe("getDefaultCampaign", () => {
 });
 
 describe("campaignOffer", () => {
-  const usdBody: Campaign = { ...BODY, terms: { INR: { campaign: 20000, testimonial: 10000 }, USD: { campaign: 500, testimonial: 250 } } };
+  const usdBody: Campaign = { ...BODY, terms: { INR: { campaign: 20000, testimonial: 10000, monthly: null }, USD: { campaign: 500, testimonial: 250, monthly: 89 } } };
 
   it("gives a live campaign's terms for the visitor's currency", () => {
-    expect(campaignOffer(usdBody, null, "USD")).toMatchObject({ terms: { campaign: 500, testimonial: 250 }, code: "K7Q2MX" });
+    expect(campaignOffer(usdBody, null, "USD")).toMatchObject({ terms: { campaign: 500, testimonial: 250, monthly: 89 }, code: "K7Q2MX" });
     expect(campaignOffer(BODY, null, "USD").terms).toBeNull();
   });
 

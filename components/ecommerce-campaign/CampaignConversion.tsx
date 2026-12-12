@@ -103,7 +103,7 @@ export function CampaignConversion({ currency, hostedUrl, calendarEnabled }: Pro
                   <span>I’m willing to share an honest video testimonial after I’ve used my live store.</span>
                 </span>
               </label>
-            ) : currency === "USD" && price.campaignDiscount === 0 ? (
+            ) : currency === "USD" && price.campaignDiscount === 0 && (terms?.monthly ?? null) === null ? (
               <a className="store-campaign-link" href={`${ECOMMERCE_CAMPAIGN_PATH}?${indiaQuery}#store-campaign-pricing`}>See the India offer in rupees</a>
             ) : null}
           </div>

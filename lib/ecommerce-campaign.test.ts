@@ -36,6 +36,12 @@ describe("Ecommerce Store offer price", () => {
   it("ignores terms that would leave nothing to pay", () => {
     expect(ecommerceCampaignPrice("USD", true, { campaign: 4000, testimonial: 500 })).toMatchObject({ campaignDiscount: 0, build: 4500 });
   });
+
+  it("uses the custom monthly maintenance price when set, even without a build discount", () => {
+    expect(ecommerceCampaignPrice("INR", false, { campaign: 20000, testimonial: 10000, monthly: 3999 })).toMatchObject({ build: 45000, maintenance: 3999 });
+    expect(ecommerceCampaignPrice("USD", true, { campaign: 0, testimonial: 250, monthly: 89 })).toEqual({ list: 4500, campaignDiscount: 0, testimonialDiscount: 0, build: 4500, maintenance: 89 });
+    expect(ecommerceCampaignPrice("INR", false, { campaign: 20000, testimonial: 10000, monthly: null }).maintenance).toBe(5999);
+  });
 });
 
 const TEMPLATES: CampaignWhatsAppTemplates = {

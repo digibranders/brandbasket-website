@@ -70,7 +70,7 @@ describe("GET /o/[code]", () => {
   });
 
   describe("a campaign that opens WhatsApp", () => {
-    const CHAT: Campaign = { ...BASE, destination: "whatsapp", whatsapp: { opener: "Hi! I saw your standee. Ref K7Q2MX", withDiscount: "Hi! I saw your standee with the {discount} off. Ref K7Q2MX" }, terms: { INR: { campaign: 20000, testimonial: 10000 }, USD: null } };
+    const CHAT: Campaign = { ...BASE, destination: "whatsapp", whatsapp: { opener: "Hi! I saw your standee. Ref K7Q2MX", withDiscount: "Hi! I saw your standee with the {discount} off. Ref K7Q2MX" }, terms: { INR: { campaign: 20000, testimonial: 10000, monthly: null }, USD: null } };
     const message = (response: Response): string => new URL(location(response)).searchParams.get("text") ?? "";
 
     it("goes straight to the chat with the message typed and the code at the end, and counts the scan", async () => {

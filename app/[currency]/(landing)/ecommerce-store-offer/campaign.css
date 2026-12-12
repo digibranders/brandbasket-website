@@ -34,7 +34,9 @@
 .store-campaign-offer { scroll-margin-top: 12px; padding-block: clamp(16px, 2.5vw, 32px) clamp(48px, 7vw, 96px); }
 .store-campaign-offer-wrap { display: grid; gap: 14px; }
 .store-campaign-offer-card {
-  overflow: hidden;
+  display: grid;
+  gap: clamp(18px, 2.4vw, 24px);
+  padding: clamp(22px, 3.2vw, 38px);
   border: 1px solid var(--line);
   border-radius: 28px;
   background: var(--surface);
@@ -43,21 +45,14 @@
 .store-campaign-offer-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 14px 24px;
-  padding: clamp(22px, 3vw, 34px) clamp(20px, 3.2vw, 38px);
-  background: var(--bg);
+  padding-bottom: clamp(16px, 2.2vw, 22px);
   border-bottom: 1px solid var(--line);
 }
-.store-campaign-offer-head-copy { display: grid; gap: 8px; }
-.store-campaign-offer-head-copy > p { max-width: 54ch; line-height: 1.5; color: var(--ink-2); }
-.store-campaign-price-sheet {
-  display: grid;
-  gap: clamp(16px, 2.2vw, 22px);
-  padding: clamp(20px, 3.2vw, 38px);
-  background: var(--surface);
-}
+.store-campaign-offer-head-copy { display: grid; gap: 6px; }
+.store-campaign-offer-head-copy > p { max-width: 52ch; line-height: 1.5; color: var(--ink-2); }
 .store-campaign-badges { display: flex; flex-wrap: wrap; gap: 8px; }
 .store-campaign-badges li {
   padding: 6px 13px;
@@ -71,47 +66,30 @@
 .store-campaign-breakdown {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(14px, 2vw, 20px);
+  gap: clamp(18px, 3vw, 32px);
+  padding-block: 4px;
 }
-.store-campaign-plan-card {
-  display: grid;
-  align-content: start;
-  gap: 12px;
-  padding: clamp(18px, 2.4vw, 26px);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  background: color-mix(in srgb, var(--bg) 72%, var(--surface));
-  transition: border-color 240ms var(--ease), background-color 240ms var(--ease);
+.store-campaign-plan-col { display: grid; align-content: start; gap: 6px; }
+.store-campaign-plan-col + .store-campaign-plan-col {
+  padding-inline-start: clamp(18px, 3vw, 32px);
+  border-inline-start: 1px dashed var(--line);
 }
-.store-campaign-plan-card[data-applied="true"] {
-  border-color: color-mix(in srgb, var(--whatsapp) 52%, var(--line));
-  background: color-mix(in srgb, var(--whatsapp) 5%, var(--surface));
-}
-.store-campaign-plan-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.store-campaign-plan-label { font-size: .82rem; font-weight: 600; color: var(--ink-2); }
+.store-campaign-plan-label { font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-2); }
 .store-campaign-plan-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
-.store-campaign-plan-price s { font-family: var(--font-display); font-size: clamp(17px, 1.6vw, 21px); color: var(--ink-2); text-decoration-color: var(--rattan-text); }
-.store-campaign-plan-price b { font-family: var(--font-display); font-size: clamp(30px, 3vw, 40px); font-weight: 500; line-height: 1; letter-spacing: -.035em; color: var(--ink); }
+.store-campaign-plan-price s { font-family: var(--font-display); font-size: clamp(18px, 1.7vw, 22px); color: var(--ink-2); text-decoration-color: var(--rattan-text); }
+.store-campaign-plan-price b { font-family: var(--font-display); font-size: clamp(32px, 3.2vw, 42px); font-weight: 500; line-height: 1; letter-spacing: -.035em; color: var(--ink); }
 .store-campaign-plan-price b.store-campaign-build-amount { color: var(--rattan-text); }
-.store-campaign-plan-unit { font-size: .92rem; font-weight: 600; color: var(--ink-2); margin-inline-start: -4px; }
-.store-campaign-plan-price > span:last-child { flex-basis: 100%; font-size: .82rem; color: var(--ink-2); margin-top: 2px; }
-.store-campaign-perks {
-  display: grid;
-  gap: 8px;
-  padding-top: 12px;
-  border-top: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
-}
-.store-campaign-perks p { display: flex; align-items: flex-start; gap: 8px; font-size: .86rem; line-height: 1.4; color: var(--ink-2); }
-.store-campaign-perks svg { color: var(--rattan-text); margin-top: 2px; }
+.store-campaign-plan-unit { font-size: .95rem; font-weight: 600; color: var(--ink-2); margin-inline-start: -4px; }
+.store-campaign-plan-sub { font-size: .85rem; line-height: 1.4; color: var(--ink-2); }
 
 .store-campaign-toggle {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 12px;
+  gap: 11px;
   align-items: start;
-  padding: clamp(14px, 2vw, 18px) clamp(16px, 2.2vw, 22px);
+  padding: 13px 16px;
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 14px;
   background: var(--bg);
   color: var(--ink);
   cursor: pointer;
@@ -122,8 +100,8 @@
   border-color: var(--whatsapp);
   background: color-mix(in srgb, var(--whatsapp) 6%, var(--surface));
 }
-.store-campaign-toggle input { width: 19px; height: 19px; accent-color: var(--whatsapp); margin-top: 2px; cursor: pointer; }
-.store-campaign-toggle > span { display: grid; gap: 4px; }
+.store-campaign-toggle input { width: 18px; height: 18px; accent-color: var(--whatsapp); margin-top: 2px; cursor: pointer; }
+.store-campaign-toggle > span { display: grid; gap: 3px; }
 .store-campaign-toggle-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .store-campaign-toggle-pill {
   padding: 2px 10px;
@@ -138,21 +116,18 @@
   background: color-mix(in srgb, var(--whatsapp) 14%, var(--surface));
   color: var(--whatsapp);
 }
-.store-campaign-toggle-sub { color: var(--ink-2); line-height: 1.45; font-size: .9rem; }
+.store-campaign-toggle-sub { color: var(--ink-2); line-height: 1.4; font-size: .88rem; }
 
 .store-campaign-offer-cta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px 24px;
-  padding: clamp(16px, 2.4vw, 24px);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  background: var(--bg);
+  gap: 14px 20px;
+  padding-top: clamp(16px, 2.2vw, 22px);
+  border-top: 1px dashed var(--line);
 }
-.store-campaign-offer-cta-copy { display: grid; gap: 4px; min-width: 0; flex: 1 1 240px; }
-.store-campaign-offer-cta-status { display: flex; align-items: center; gap: 8px; font-size: .9rem; font-weight: 600; color: var(--ink); }
+.store-campaign-offer-cta-status { display: flex; align-items: center; gap: 8px; font-size: .92rem; font-weight: 600; color: var(--ink); }
 .store-campaign-offer-cta-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
 
 .store-campaign-faq { grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); align-items: start; }
@@ -242,6 +217,7 @@
 
 @media (max-width: 720px) {
   .store-campaign-breakdown, .store-campaign-faq, .store-campaign-calendar-grid { grid-template-columns: minmax(0, 1fr); }
+  .store-campaign-plan-col + .store-campaign-plan-col { padding-inline-start: 0; padding-top: 18px; border-inline-start: 0; border-top: 1px dashed var(--line); }
   .store-campaign-time-panel { padding: 12px 0 0; border-inline-start: 0; border-top: 1px solid var(--line); }
   .store-campaign-time-panel h4 { padding-block: 0; }
 }

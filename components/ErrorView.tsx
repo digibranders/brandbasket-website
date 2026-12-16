@@ -30,6 +30,7 @@ function serverOffline(): boolean {
 export function ErrorView({ retry, underNav }: ErrorViewProps): ReactElement {
   const offline = useSyncExternalStore(subscribeConnectivity, isOffline, serverOffline);
   const [catching, setCatching] = useState(false);
-  const catchAndRetry = (): void => retryAfterCatch(retry, setCatching, window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  // The offline scene has no basket to catch with, so it retries at once.
+  const catchAndRetry = (): void => retryAfterCatch(retry, setCatching, offline || window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   return <ErrorExperience kind={offline ? "offline" : "unexpected"} retry={catchAndRetry} catching={catching} underNav={underNav} />;
 }

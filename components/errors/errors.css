@@ -29,6 +29,10 @@ main:has(.error-experience) #closing { display: none; }
 .error-basket { position: absolute; width: 94%; left: 3%; top: 17%; transform-origin: 50% 85%; animation: basket-settle 4.4s var(--ease) both; }
 .error-basket__image { position: relative; width: 100%; height: auto; z-index: 2; }
 .error-scene__threads { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; z-index: 3; pointer-events: none; }
+/* Catch it: the page drops in and the basket takes its weight. The loop alternates, so it is then tossed back up. */
+.error-scene--spill .error-basket, .error-scene--tangle .error-basket { rotate: var(--lean, 0deg); transition: rotate 500ms var(--ease); }
+.error-scene--spill .error-paper--inside, .error-scene--tangle .error-paper--inside { animation: page-drop 4.4s var(--ease) both; }
+.error-experience[data-catching="true"] .error-paper--inside { animation: page-hop 600ms var(--ease) both; }
 .error-thread { transform-origin: 58% 60%; animation: thread-uncurl 4.4s var(--ease) both; }
 .error-thread--fine { animation-delay: 0.1s; }
 .error-paper { position: absolute; width: 21%; aspect-ratio: 1.05; background: var(--surface); border: 1px solid var(--line); border-radius: 5px; box-shadow: var(--shadow); overflow: hidden; }
@@ -45,7 +49,7 @@ main:has(.error-experience) #closing { display: none; }
 .error-paper__line:last-child { width: 48%; }
 .error-paper--inside { top: -7%; left: 39%; transform: rotate(-13deg); width: 22%; z-index: 1; }
 .error-paper--escaped { left: 76%; top: 38%; z-index: 4; transform: rotate(15deg); animation: page-escape 4.4s var(--ease) both; }
-.error-scene--spill .error-basket { animation-name: basket-tip; }
+.error-scene--spill .error-basket, .error-scene--tangle .error-basket { animation-name: basket-catch; }
 .error-scene--spill .error-scene__basket-shadow { left: 17%; right: 19%; }
 .error-scene--empty .error-paper--escaped { opacity: 0; animation-name: page-leave; }
 .error-empty-slot { animation: empty-slot 4.4s var(--ease) both; }
@@ -82,7 +86,9 @@ main:has(.error-experience) #closing { display: none; }
 .error-preview__status { min-height: 24px; padding-block: 12px; font-size: 12px; color: var(--ink-2); }
 .error-preview .error-experience__inner { min-height: 650px; }
 @keyframes basket-settle { 0% { transform: translateY(-18px) rotate(-5deg); } 30% { transform: translateY(2px) rotate(2deg); } 52% { transform: rotate(-1deg); } 100% { transform: none; } }
-@keyframes basket-tip { 0% { transform: rotate(0); } 30% { transform: translate(-8px, -7px) rotate(-16deg); } 65% { transform: translate(-5px, 0) rotate(-9deg); } 100% { transform: rotate(-12deg); } }
+@keyframes basket-catch { 0%, 32% { transform: none; } 40% { transform: scale(1.05, 0.93); } 52% { transform: scale(0.98, 1.02); } 64%, 100% { transform: none; } }
+@keyframes page-drop { 0% { transform: translate(-30%, -150%) rotate(30deg); opacity: 0; } 10% { opacity: 1; } 36% { transform: translateY(10%) rotate(-8deg); } 48% { transform: translateY(-6%) rotate(-15deg); } 62%, 100% { transform: rotate(-13deg); opacity: 1; } }
+@keyframes page-hop { 0%, 100% { transform: rotate(-13deg); } 45% { transform: translateY(-70%) rotate(10deg); } }
 @keyframes basket-shadow { 0% { transform: scale(0.85); opacity: 0.06; } 100% { transform: scale(1); opacity: 0.12; } }
 @keyframes page-escape { 0% { transform: translate(-170%, 10%) rotate(-15deg); opacity: 0; } 15% { opacity: 1; } 55% { transform: translate(7%, -17%) rotate(23deg); } 100% { transform: rotate(15deg); opacity: 1; } }
 @keyframes page-leave { 0% { opacity: 1; transform: translate(-80%, 0) rotate(0); } 100% { transform: translate(30%, -25%) rotate(22deg); opacity: 0; } }
@@ -120,4 +126,5 @@ main:has(.error-experience) #closing { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .error-scene *, .error-scene *::before, .error-scene *::after { animation: none !important; transition: none !important; }
   .error-motion-toggle { display: none; }
+  .error-scene .error-basket { rotate: none !important; }
 }

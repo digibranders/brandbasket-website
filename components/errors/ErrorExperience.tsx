@@ -10,14 +10,16 @@ interface ErrorExperienceProps {
   readonly kind: ErrorKind;
   readonly underNav: boolean;
   readonly retry?: () => void;
+  /** "Try again" was pressed and the catch is playing. */
+  readonly catching?: boolean;
 }
 
 /** Also renders independently of layout providers in global-error. */
-export function ErrorExperience({ kind, underNav, retry }: ErrorExperienceProps): ReactElement {
+export function ErrorExperience({ kind, underNav, retry, catching = false }: ErrorExperienceProps): ReactElement {
   const state = ERROR_STATES[kind];
   const canRetry = state.retryable && retry !== undefined;
   return (
-    <section className={`error-experience ${underNav ? "error-experience--under-nav" : ""}`} data-error-kind={kind}>
+    <section className={`error-experience ${underNav ? "error-experience--under-nav" : ""}`} data-error-kind={kind} data-catching={catching}>
       <div className="error-experience__inner in-wrap">
         <div className="error-experience__copy">
           <p className="error-experience__eyebrow"><span>{state.code}</span><span>{state.label}</span></p>
@@ -25,7 +27,7 @@ export function ErrorExperience({ kind, underNav, retry }: ErrorExperienceProps)
           <p className="error-experience__body">{state.body}</p>
           <div className="error-experience__actions">
             {canRetry ? (
-              <button className="error-action" type="button" onClick={retry}>{ERROR_UI.retry}<ArrowUpRight aria-hidden="true" size={18} /></button>
+              <button className="error-action" type="button" onClick={retry} disabled={catching}>{ERROR_UI.retry}<ArrowUpRight aria-hidden="true" size={18} /></button>
             ) : (
               <Link className="error-action" href="/" prefetch={false}>{ERROR_UI.home}<ArrowUpRight aria-hidden="true" size={18} /></Link>
             )}

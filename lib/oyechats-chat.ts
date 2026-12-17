@@ -60,3 +60,35 @@ export async function askBot({ question, sessionId, botKey, signal, timeoutMs = 
   if (!parsed.success) throw new ChatError("failed");
   return { answer: parsed.data.answer, sessionId: parsed.data.session_id };
 }
+
+export interface LeadParams {
+  readonly name: string;
+  readonly email: string;
+  readonly sessionId: string;
+  readonly botKey: string;
+  readonly signal?: AbortSignal;
+  readonly timeoutMs?: number;
+  /** Replaceable in tests. */
+  readonly fetchFn?: typeof fetch;
+}
+
+/** Enough to tell a typo from an address; OyeChats checks the address properly. */
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Hands the visitor's name and email to OyeChats against the conversation they started, so the team sees a lead and not an anonymous chat. */
+export async function captureLead({ name, email, sessionId, botKey, signal, timeoutMs = 20_000, fetchFn = fetch }: LeadParams): Promise<void> {
+  const timeout = AbortSignal.timeout(timeoutMs);
+  let response: Response;
+  try {
+    response = await fetchFn(`${OYECHATS_API_URL}/chat/lead-capture`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Bot-Key": botKey },
+      body: JSON.stringify({ session_id: sessionId, name, email }),
+      signal: signal === undefined ? timeout : AbortSignal.any([signal, timeout]),
+    });
+  } catch (error) {
+    if (signal?.aborted === true) throw error;
+    throw new ChatError(timeout.aborted ? "timeout" : "failed");
+  }
+  if (!response.ok) throw new ChatError(FAILURE_BY_STATUS[response.status] ?? "failed");
+}

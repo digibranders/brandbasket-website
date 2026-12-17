@@ -5,10 +5,11 @@ import { ArrowUp, CaretDown, ChatCircleDots } from "@phosphor-icons/react";
 import Image from "next/image";
 import Link from "next/link";
 import { type FormEvent, type ReactElement, useEffect, useId, useRef, useState } from "react";
-import { CONTACT_CHAT } from "@/content/contact";
+import { CONTACT_CHAT, CONTACT_LEAD } from "@/content/contact";
 import { type Block, type Inline, parseChatText } from "@/lib/chat-format";
 import { OYECHATS_BOT_KEY, OYECHATS_SITE_URL } from "@/lib/oyechats";
 import { askBot, ChatError } from "@/lib/oyechats-chat";
+import { ChatLeadForm } from "./ChatLeadForm";
 
 type Role = "bot" | "user";
 interface Message {
@@ -19,6 +20,8 @@ interface Message {
 }
 
 const SESSION_KEY = "bb_chat_session";
+/** Set once the visitor has answered the follow-up step either way, so a reload does not ask again. */
+const LEAD_KEY = "bb_chat_lead";
 const MAX_QUESTION = 1000;
 
 /** Moving focus into the box opens the keyboard on a phone, which would cover the conversation, so only a mouse or keyboard visitor gets it. */
@@ -39,6 +42,22 @@ function writeSession(id: string): void {
     window.sessionStorage.setItem(SESSION_KEY, id);
   } catch {
     // Private mode or blocked storage: the chat still works, it just starts a new conversation after a reload.
+  }
+}
+
+function leadAnswered(): boolean {
+  try {
+    return window.sessionStorage.getItem(LEAD_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
+function markLeadAnswered(): void {
+  try {
+    window.sessionStorage.setItem(LEAD_KEY, "1");
+  } catch {
+    // Blocked storage: the step may be offered again after a reload, which is harmless.
   }
 }
 
@@ -82,6 +101,9 @@ export function ContactChat(): ReactElement | null {
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [tipOpen, setTipOpen] = useState(false);
+  /** The follow-up step: offered after the first answer, then settled by sending or skipping. */
+  const [lead, setLead] = useState<"idle" | "asking" | "settled">("idle");
+  const [leadSession, setLeadSession] = useState<string | null>(null);
   const [messages, setMessages] = useState<readonly Message[]>([{ id: 0, role: "bot", text: CONTACT_CHAT.greeting }]);
   const nextId = useRef(1);
   const sessionRef = useRef<string | null>(null);
@@ -126,6 +148,10 @@ export function ContactChat(): ReactElement | null {
       sessionRef.current = result.sessionId;
       writeSession(result.sessionId);
       add("bot", result.answer);
+      if (lead === "idle") {
+        setLeadSession(result.sessionId);
+        setLead(leadAnswered() ? "settled" : "asking");
+      }
     } catch (error) {
       if (controller.signal.aborted) return;
       add("bot", CONTACT_CHAT.errors[error instanceof ChatError ? error.kind : "failed"], true);
@@ -133,6 +159,13 @@ export function ContactChat(): ReactElement | null {
       setSending(false);
       focusInput(inputRef.current);
     }
+  }
+
+  function settleLead(sent: boolean): void {
+    markLeadAnswered();
+    setLead("settled");
+    if (sent) add("bot", CONTACT_LEAD.thanks);
+    focusInput(inputRef.current);
   }
 
   function submit(event: FormEvent<HTMLFormElement>): void {
@@ -177,6 +210,9 @@ export function ContactChat(): ReactElement | null {
               <a href={CONTACT_CHAT.support.href} className="ct-starter">{CONTACT_CHAT.support.label}</a>
             </div>
           )}
+          {lead === "asking" && leadSession !== null ? (
+            <ChatLeadForm sessionId={leadSession} botKey={botKey} onSent={() => settleLead(true)} onSkip={() => settleLead(false)} />
+          ) : null}
           {sending ? (
             <div className="ct-row" role="status" aria-label={CONTACT_CHAT.typing}>
               <Avatar />

@@ -38,6 +38,22 @@ export const CONTACT_CHAT = {
   },
 } as const;
 
+/** The follow-up step the chat offers after its first answer (components/contact/ChatLeadForm.tsx). New copy: it goes to the owner before it ships. */
+export const CONTACT_LEAD = {
+  prompt: "Want a person from our team to follow up? Leave your name and email.",
+  name: "Your name",
+  email: "Email",
+  submit: "Send my details",
+  skip: "No thanks",
+  sending: "Sending",
+  thanks: "Thank you. Our team will write to you soon.",
+  errors: {
+    name: "Please enter your name.",
+    email: "Please enter a valid email address.",
+    failed: "We could not send your details. Please try again, or use the form below.",
+  },
+} as const;
+
 export const CONTACT_FOLLOW = { heading: "Follow us" } as const;
 
 /** The homepage questions a visitor most often has before writing, in the order shown. The answers come from content/home.ts. */

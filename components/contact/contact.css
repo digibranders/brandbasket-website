@@ -167,3 +167,18 @@ textarea.ct-input { min-height: 148px; resize: vertical; }
 .ct-chat-foot[data-open="true"] .ct-tooltip,
 .ct-chat-foot:has(.ct-tip-trigger:hover) .ct-tooltip,
 .ct-chat-foot:has(.ct-tip-trigger:focus-visible) .ct-tooltip { opacity: 1; transform: none; visibility: visible; }
+
+/* The follow-up step in the chat: it sits in the conversation, indented like the assistant's replies. */
+.ct-lead { display: grid; gap: 6px; margin-left: 36px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.ct-lead-prompt { margin-bottom: 4px; font-size: 15px; line-height: 1.5; }
+.ct-lead-label { font-size: 13px; font-weight: 500; color: var(--ink-2); }
+.ct-lead .ct-chat-input { flex: none; height: 44px; }
+.ct-lead .ct-chat-input[aria-invalid="true"] { border-color: var(--error); }
+.ct-lead-error { font-size: 13px; color: var(--error); }
+.ct-lead-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.ct-lead-submit { min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--action); color: var(--action-ink); font: inherit; font-size: 14.5px; font-weight: 500; cursor: pointer; transition: transform 200ms var(--ease), opacity 200ms var(--ease); }
+.ct-lead-submit:active:not(:disabled) { transform: scale(0.97); }
+.ct-lead-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+.ct-lead-skip { min-height: 44px; padding: 0 14px; border: 0; background: none; color: var(--ink-2); font: inherit; font-size: 14.5px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ct-lead-submit:focus-visible, .ct-lead-skip:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (width < 640px) { .ct-lead { margin-left: 0; } .ct-lead .ct-chat-input { height: 50px; font-size: 16px; } }

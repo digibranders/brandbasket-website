@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { askBot, ChatError } from "./oyechats-chat";
+import { askBot, captureLead, ChatError, EMAIL_PATTERN } from "./oyechats-chat";
 
 const BASE = { question: "What do you do?", sessionId: null, botKey: "bot-abc123" } as const;
 const reply = (status: number, body: unknown): typeof fetch => vi.fn(async () => new Response(typeof body === "string" ? body : JSON.stringify(body), { status })) as unknown as typeof fetch;
@@ -46,5 +46,29 @@ describe("askBot", () => {
     const pending = askBot({ ...BASE, fetchFn, signal: controller.signal });
     controller.abort();
     await expect(pending).rejects.toMatchObject({ name: "AbortError" });
+  });
+});
+
+describe("captureLead", () => {
+  const LEAD = { name: "Asha Rao", email: "asha@raodental.in", sessionId: "s-1", botKey: "bot-abc123" } as const;
+
+  it("posts the name and email against the conversation's session", async () => {
+    const fetchFn = reply(200, { success: true });
+    await captureLead({ ...LEAD, fetchFn });
+    const [url, init] = vi.mocked(fetchFn).mock.calls[0] ?? [];
+    expect(url).toBe("https://api.oyechats.com/chat/lead-capture");
+    expect((init?.headers as Record<string, string>)["X-Bot-Key"]).toBe("bot-abc123");
+    expect(JSON.parse(String(init?.body))).toEqual({ session_id: "s-1", name: "Asha Rao", email: "asha@raodental.in" });
+  });
+
+  it("names the failure when OyeChats refuses", async () => {
+    await expect(captureLead({ ...LEAD, fetchFn: reply(429, {}) })).rejects.toMatchObject({ kind: "rate_limited" });
+    await expect(captureLead({ ...LEAD, fetchFn: reply(500, {}) })).rejects.toMatchObject({ kind: "failed" });
+  });
+
+  it("accepts an address and rejects a typo", () => {
+    expect(EMAIL_PATTERN.test("asha@raodental.in")).toBe(true);
+    expect(EMAIL_PATTERN.test("asha@raodental")).toBe(false);
+    expect(EMAIL_PATTERN.test("asha raodental.in")).toBe(false);
   });
 });

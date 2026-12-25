@@ -7,7 +7,7 @@ const { legalName, tradeName, email, phone } = businessDetails;
 
 export const shippingPolicy: LegalDocument = {
   title: "Shipping and delivery policy",
-  updated: "October 2026",
+  updated: "December 2026",
   version: LEGAL_TEXT_VERSION,
   intro: `${tradeName}, a brand of ${legalName}, sells digital services. This policy explains how and when they are delivered. Nothing physical is shipped.`,
   sections: [
@@ -20,7 +20,7 @@ export const shippingPolicy: LegalDocument = {
       heading: "Your website",
       requiredBy: ["Razorpay merchant terms"],
       paragraphs: [
-        "Your website is delivered online, at your domain. It is usually live within 7 working days of us receiving your content.",
+        "Your website is delivered online, at your domain. It is usually live within 7 working days of us receiving your content. For an ecommerce store our target is 21 days, once we have your catalog, brand assets and setup requirements.",
       ],
     },
     {

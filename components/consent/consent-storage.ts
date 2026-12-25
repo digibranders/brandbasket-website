@@ -27,9 +27,18 @@ export function saveConsent(choice: ConsentChoice): void {
   listeners.forEach((listener) => listener());
 }
 
+/** A choice made in another tab counts here too: the next read takes it from storage. `key` is null when storage was cleared. */
+function onStorage(event: StorageEvent): void {
+  if (event.key !== CONSENT_KEY && event.key !== null) return;
+  cached = undefined;
+  listeners.forEach((listener) => listener());
+}
+
 export function subscribeConsent(listener: () => void): () => void {
+  if (listeners.size === 0) window.addEventListener("storage", onStorage);
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
+    if (listeners.size === 0) window.removeEventListener("storage", onStorage);
   };
 }

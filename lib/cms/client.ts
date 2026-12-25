@@ -7,9 +7,10 @@ import { cmsEnv, type CmsEnv } from "@/lib/env";
 /** The cache tag every CMS read carries; app/api/revalidate purges it. */
 export const BLOG_TAG = "blog";
 const REVALIDATE_SECONDS = 3600;
-const ATTEMPTS = 3;
+const ATTEMPTS = 4;
 const TIMEOUT_MS = 8000;
-const RETRY_DELAY_MS = 250;
+/** The wait before try n is n-1 times this: 0.5, 1 and 1.5 seconds, so a connection reset that lasts a moment is not hit again at once. */
+const RETRY_DELAY_MS = 500;
 
 export class CmsError extends Error {
   constructor(message: string) {
@@ -53,7 +54,14 @@ export async function cmsGet<T>(path: string, schema: ZodType<T>, options: CmsFe
     }
     // 401 or 400 means this site is misconfigured: retrying cannot help.
     if (!response.ok) throw new CmsError(`The CMS refused ${path}: HTTP ${response.status}.`);
-    const parsed = schema.safeParse(await response.json());
+    let body: unknown;
+    try {
+      body = await response.json();
+    } catch (error) {
+      failure = error instanceof Error ? error.message : String(error);
+      continue;
+    }
+    const parsed = schema.safeParse(body);
     if (!parsed.success) throw new CmsError(`The CMS answered ${path} in a shape this site does not know: ${parsed.error.issues.map((issue) => issue.path.join(".")).join(", ")}.`);
     return { ok: true, data: parsed.data };
   }

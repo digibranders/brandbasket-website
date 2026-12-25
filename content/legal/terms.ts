@@ -16,7 +16,7 @@ const gstPercent = Math.round(GST_RATE * 100);
 
 export const termsOfService: LegalDocument = {
   title: "Terms and conditions",
-  updated: "October 2026",
+  updated: "November 2026",
   version: LEGAL_TEXT_VERSION,
   intro: `${tradeName} is a brand of ${legalName} (CIN ${cin}, GSTIN ${gstNumber}), "we", "us" or "our". These terms govern your use of this website and the services we provide to you.`,
   sections: [

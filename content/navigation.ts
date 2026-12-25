@@ -45,6 +45,7 @@ export const FOOTER_NAV: readonly NavLink[] = [
 ];
 
 export const COOKIE_SETTINGS_HREF = "/privacy#cookies";
+export const COOKIE_SETTINGS_LABEL = "Cookie settings";
 
 export const LEGAL_NAV: readonly NavLink[] = [
   { label: "Privacy policy", href: "/privacy" },
@@ -52,7 +53,7 @@ export const LEGAL_NAV: readonly NavLink[] = [
   { label: "Refund and cancellation", href: "/refund" },
   { label: "Shipping and delivery", href: "/shipping" },
   // Only when a tag needs consent. Without JavaScript it opens the policy's Cookies section; ConsentBanner intercepts it.
-  ...(TOOLS.length > 0 ? [{ label: "Cookie settings", href: COOKIE_SETTINGS_HREF }] : []),
+  ...(TOOLS.length > 0 ? [{ label: COOKIE_SETTINGS_LABEL, href: COOKIE_SETTINGS_HREF }] : []),
 ];
 
 export const PRIMARY_CTA: NavLink = { label: "Start my plan", href: signupHref(DEFAULT_BASKET, false) };

@@ -41,7 +41,7 @@ export interface CompareCopy {
 export function compareCopy(currency: Currency): CompareCopy {
   return {
     heading: "Which plan fits you?",
-    lede: `Three plans, each on its own. Prices are monthly${currency === "INR" ? ", GST included" : ""}. Every plan costs the same.`,
+    lede: `Three plans, each on its own. Prices are monthly${currency === "INR" ? ", GST included" : ""}. The website plan costs more for an ecommerce store.`,
     doesLabel: "What we do",
     excludesLabel: "Not included",
   };

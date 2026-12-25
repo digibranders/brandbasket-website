@@ -8,7 +8,7 @@ export { ATTRIBUTION_CAPS, cleanAttribution, START_PARAM, type Attribution, type
  * mobile number, and the ad that brought them (plan 59), sealed with AES-256-GCM under a key made from LEADS_API_TOKEN (the secret both servers already share) and
  * good for an hour. The address carries an opaque string, never the details themselves.
  *
- * brandbasket-platform keeps an identical copy (apps/platform/lib/start-token.ts). Change both together.
+ * brandbasket-platform keeps an identical copy (apps/customer/src/features/entry/rules/start-token.ts). Change both together.
  * Browser code must import from ./start-attribution instead: this file needs node:crypto, which a client bundle pays for in size.
  */
 

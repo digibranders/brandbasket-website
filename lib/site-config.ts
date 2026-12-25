@@ -77,7 +77,11 @@ export const businessDetails: BusinessDetails = {
   courts: "Thane, Maharashtra",
   processors: [
     { name: "Vercel", purpose: "hosts this website, counts visits without cookies and measures page speed", location: "from the United States and edge servers in India" },
+    { name: "Hostinger", purpose: "runs the servers that store your enquiries, bookings and client records", location: "in India" },
     { name: "Brevo", purpose: "sends our team the messages you send through this website", location: "from the European Union" },
+    { name: "Microsoft Teams", purpose: "alerts our team to a new enquiry, with the details you sent", location: "on Microsoft's servers, which may be outside India" },
+    { name: "Cal.com", purpose: "books the planning call you ask for on our online store offer page", location: "from the United States" },
+    { name: "Zoho", purpose: "runs the mailbox you reach when you email us", location: "in India" },
     { name: "Razorpay", purpose: "takes payments from clients", location: "in India" },
     { name: "Cloudflare", purpose: "runs our domain name system", location: "across its worldwide network" },
   ],
@@ -113,7 +117,7 @@ export const siteConfig: SiteConfig = {
   name: businessDetails.tradeName,
   url: "https://www.brandbasket.in",
   appUrl: process.env.NEXT_PUBLIC_APP_URL || "https://app.brandbasket.in",
-  description: "Website, Google profile, ads and local search for local businesses in India, run for you every month.",
+  description: "Websites, online stores and social media for local businesses in India, run for you every month.",
 };
 
 export { isProductionSite } from "./indexing";

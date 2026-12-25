@@ -5,6 +5,18 @@ const BASE = { question: "What do you do?", sessionId: null, botKey: "bot-abc123
 const reply = (status: number, body: unknown): typeof fetch => vi.fn(async () => new Response(typeof body === "string" ? body : JSON.stringify(body), { status })) as unknown as typeof fetch;
 
 describe("askBot", () => {
+  it("cancels with the visitor's signal in a browser without AbortSignal.any", async () => {
+    vi.stubGlobal("AbortSignal", Object.assign(function () {}, { timeout: AbortSignal.timeout.bind(AbortSignal) }));
+    const controller = new AbortController();
+    const fetchFn = vi.fn((_url: unknown, init?: RequestInit) => new Promise((_resolve, reject) => {
+      init?.signal?.addEventListener("abort", () => reject(new Error("aborted")));
+    })) as unknown as typeof fetch;
+    const asked = askBot({ ...BASE, fetchFn, signal: controller.signal });
+    controller.abort();
+    await expect(asked).rejects.toThrow("aborted");
+    vi.unstubAllGlobals();
+  });
+
   it("sends the question with the bot key and returns the answer and session", async () => {
     const fetchFn = reply(200, { answer: "We build websites.", session_id: "s-1", sources: [] });
     await expect(askBot({ ...BASE, sessionId: "s-0", fetchFn })).resolves.toEqual({ answer: "We build websites.", sessionId: "s-1" });

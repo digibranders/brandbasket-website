@@ -228,6 +228,11 @@
 /* The field is as wide as its text (its size attribute), so the address ending sits right after the name. */
 .ecommerce-shop-url input { min-width: 0; max-width: 100%; padding: 0; background: none; color: var(--ink); font: inherit; outline: none; }
 .ecommerce-shop-url input::placeholder { color: var(--rattan-ink); opacity: 1; }
+/* iOS zooms the page into a field whose text is under 16px. The hint stays small, or a phone cuts it off. */
+@media (max-width: 640px) {
+  .ecommerce-shop-url input { font-size: 16px; }
+  .ecommerce-shop-url input::placeholder { font-size: 14px; }
+}
 .ecommerce-shop-url > span[aria-hidden] { color: var(--ink-2); }
 .ecommerce-shop-tag { font-family: var(--font-mono); font-size: 12px; color: var(--ink-2); white-space: nowrap; }
 .ecommerce-shop-nav { display: flex; align-items: center; gap: clamp(12px, 2vw, 26px); padding: 14px clamp(14px, 2vw, 22px); font-size: 14px; color: var(--ink-2); }

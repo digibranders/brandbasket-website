@@ -8,7 +8,7 @@ interface Entry {
   readonly level: 2 | 3 | 4;
 }
 
-/** The heading that last crossed the top fifth of the screen. */
+/** The last heading above the line one fifth down the screen: the section being read. */
 export function TocRail({ toc }: { readonly toc: readonly Entry[] }): ReactElement {
   const [current, setCurrent] = useState<string | null>(null);
   useEffect(() => {
@@ -20,10 +20,10 @@ export function TocRail({ toc }: { readonly toc: readonly Entry[] }): ReactEleme
           if (entry.isIntersecting) seen.add(entry.target.id);
           else seen.delete(entry.target.id);
         }
-        const first = toc.find((item) => seen.has(item.id));
-        if (first !== undefined) setCurrent(first.id);
+        setCurrent(toc.findLast((item) => seen.has(item.id))?.id ?? null);
       },
-      { rootMargin: "0px 0px -80% 0px" },
+      // Every heading above the line counts, however far up, so a jump past several is not missed.
+      { rootMargin: "1000000px 0px -80% 0px" },
     );
     for (const item of toc) {
       const heading = document.getElementById(item.id);

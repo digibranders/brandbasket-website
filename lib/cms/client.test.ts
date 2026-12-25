@@ -5,7 +5,7 @@ import { cmsGet, CmsError } from "./client";
 const ENV = { url: "https://cms.test", token: "t".repeat(32) };
 const schema = z.object({ ok: z.literal(true) });
 const reply = (status: number, body: unknown = { ok: true }): Response => new Response(JSON.stringify(body), { status });
-const sleep = vi.fn(async () => undefined);
+const sleep = vi.fn<(ms: number) => Promise<void>>(async () => undefined);
 const get = (fetcher: typeof fetch) => cmsGet("/api/site/x", schema, { env: ENV, fetcher, sleep });
 
 describe("cmsGet", () => {
@@ -28,15 +28,25 @@ describe("cmsGet", () => {
   });
 
   it("tries again after a 5xx or a network error, then succeeds", async () => {
-    const fetcher = vi.fn().mockResolvedValueOnce(reply(502)).mockRejectedValueOnce(new Error("socket hang up")).mockResolvedValueOnce(reply(200));
+    const fetcher = vi.fn().mockResolvedValueOnce(reply(502)).mockRejectedValueOnce(new Error("socket hang up")).mockRejectedValueOnce(new Error("ECONNRESET")).mockResolvedValueOnce(reply(200));
     await expect(get(fetcher as unknown as typeof fetch)).resolves.toMatchObject({ ok: true });
-    expect(fetcher).toHaveBeenCalledTimes(3);
+    expect(fetcher).toHaveBeenCalledTimes(4);
+  });
+
+  it("tries again when the connection drops halfway through the answer", async () => {
+    const cut = { ok: true, status: 200, json: async () => Promise.reject(new TypeError("terminated")) } as unknown as Response;
+    const fetcher = vi.fn().mockResolvedValueOnce(cut).mockResolvedValueOnce(reply(200));
+    await expect(get(fetcher as unknown as typeof fetch)).resolves.toMatchObject({ ok: true });
+    expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
   it("throws, never says not found, when the CMS stays down", async () => {
     const fetcher = vi.fn(async () => reply(503));
-    await expect(get(fetcher as unknown as typeof fetch)).rejects.toThrow(/after 3 tries: HTTP 503/);
-    expect(fetcher).toHaveBeenCalledTimes(3);
+    sleep.mockClear();
+    await expect(get(fetcher as unknown as typeof fetch)).rejects.toThrow(/after 4 tries: HTTP 503/);
+    expect(fetcher).toHaveBeenCalledTimes(4);
+    // The waits grow, about 3 seconds in all, so a connection that resets for a moment is not tried again at once.
+    expect(sleep.mock.calls.map(([ms]) => ms)).toEqual([500, 1000, 1500]);
   });
 
   it("does not retry a refusal, which means this site is misconfigured", async () => {

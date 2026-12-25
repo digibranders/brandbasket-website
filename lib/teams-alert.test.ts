@@ -25,6 +25,14 @@ describe("enquiryCard", () => {
   });
 });
 
+describe("enquiryCard text", () => {
+  it("shows a visitor's markdown link as plain text, so staff see where it goes", () => {
+    const card = JSON.stringify(enquiryCard({ ...LEAD, business: "[Rao](https://evil.example)", message: "[Open lead](https://evil.example)" }));
+    expect(card).not.toContain("](");
+    expect(card).toContain("[Open lead] (https://evil.example)");
+  });
+});
+
 describe("postEnquiryToTeams", () => {
   it("posts the card to the address", async () => {
     const fetchMock = vi.fn(async () => new Response(null, { status: 202 }));

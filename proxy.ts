@@ -1,6 +1,7 @@
 // proxy.ts
-import { NextResponse, type NextRequest, userAgent } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { wantsMarkdown } from "@/lib/agents/markdown";
+import { isBotAgent } from "@/lib/bots";
 import { CURRENCY_COOKIE, CURRENCY_COOKIE_MAX_AGE_SECONDS, type Currency, currencyForCountry, currencyFromSegment, currencySegment, DEFAULT_CURRENCY, isCurrency } from "@/lib/currency";
 
 /**
@@ -10,7 +11,7 @@ import { CURRENCY_COOKIE, CURRENCY_COOKIE_MAX_AGE_SECONDS, type Currency, curren
  * rupee page. Pages are prebuilt per currency, so there is no flash of the wrong price.
  */
 export function currencyFor(request: NextRequest): Currency {
-  if (userAgent(request).isBot) return DEFAULT_CURRENCY;
+  if (isBotAgent(request.headers)) return DEFAULT_CURRENCY;
   const chosen = request.cookies.get(CURRENCY_COOKIE)?.value;
   if (isCurrency(chosen)) return chosen;
   return currencyForCountry(request.headers.get("x-vercel-ip-country"));

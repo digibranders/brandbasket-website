@@ -67,7 +67,7 @@ export const GUIDE_PAGES: readonly GuidePageContent[] = [
     metaDescription: "A website for your clinic or dental practice, built for you: treatments, doctors, timings, map and a way to call or message. We run it every month.",
     h1: "A website for your clinic or dental practice.",
     answer:
-      "Patients search for a clinic by treatment and by area, then look at the website before they call. Brandbasket builds your clinic website free, with your treatments, doctors, timings, map and a way to call or message you. You pay a monthly plan that keeps it hosted, secure and up to date.",
+      "Patients search for a clinic by treatment and by area, then look at the website before they call. Brandbasket builds your clinic website for a one-time price, with your treatments, doctors, timings, map and a way to call or message you. A monthly plan then keeps it hosted, secure and up to date.",
     sections: [
       {
         heading: "What a patient looks for first",
@@ -114,7 +114,7 @@ export const GUIDE_PAGES: readonly GuidePageContent[] = [
     metaDescription: "A restaurant website built for you: menu, timings, location and a direct call or WhatsApp button. We host and update it for you every month.",
     h1: "A website for your restaurant or cafe.",
     answer:
-      "A restaurant website gives guests your menu, timings, location and a direct way to call or message you, on an address you own. Brandbasket builds it free and runs it for a monthly plan. It works alongside Zomato and Swiggy, it does not replace them.",
+      "A restaurant website gives guests your menu, timings, location and a direct way to call or message you, on an address you own. Brandbasket builds it for a one-time price, then runs it on a monthly plan. It works alongside Zomato and Swiggy, it does not replace them.",
     sections: [
       {
         heading: "What guests check before they come",
@@ -161,7 +161,7 @@ export const GUIDE_PAGES: readonly GuidePageContent[] = [
     metaDescription: "A website for your salon, gym or coaching institute, built for you: services, batches, trainers, timings and an enquiry form. We run it every month.",
     h1: "A website for your salon, gym or coaching institute.",
     answer:
-      "Customers of a salon, gym or coaching class choose by what you offer, when you are open and whether the place looks trustworthy. Brandbasket builds your website free with services, batches, timings and an enquiry form, then runs it for a monthly plan.",
+      "Customers of a salon, gym or coaching class choose by what you offer, when you are open and whether the place looks trustworthy. Brandbasket builds your website for a one-time price, with services, batches, timings and an enquiry form, then runs it on a monthly plan.",
     sections: [
       {
         heading: "What the site should hold",
@@ -198,11 +198,11 @@ export const GUIDE_PAGES: readonly GuidePageContent[] = [
   {
     slug: "website-options",
     path: "/compare/website-options",
-    metaTitle: "Free website, freelancer, agency or DIY? | Brandbasket",
-    metaDescription: "How a free website with a monthly plan compares with a freelancer, an agency and a do-it-yourself builder: cost shape, upkeep, ownership and lock-in.",
-    h1: "Free website, freelancer, agency or DIY builder?",
+    metaTitle: "Managed website, freelancer, agency or DIY? | Brandbasket",
+    metaDescription: "How a managed website compares with a freelancer, an agency and a do-it-yourself builder: what you pay, who does the upkeep, and what you own.",
+    h1: "Managed website, freelancer, agency or DIY builder?",
     answer:
-      "The four routes differ in who pays for the build, who looks after the site afterwards, and what you own if you leave. Brandbasket builds the site free and charges a monthly plan that covers upkeep, with the domain in your name. Here is how it compares.",
+      "The four routes differ in what you pay for the build, who looks after the site afterwards, and what you own if you leave. Brandbasket builds the site for a one-time price and looks after it on a monthly plan, with the domain in your name. Here is how it compares.",
     sections: [
       {
         heading: "Questions to ask any of them",
@@ -219,16 +219,16 @@ export const GUIDE_PAGES: readonly GuidePageContent[] = [
       {
         heading: "What you give up with ours",
         paragraphs: [
-          "The design and the content we write stay with Brandbasket and are provided as a hosted service while you are subscribed. Your domain is yours either way. If that matters to you, choose an option where you own the files, and expect to pay for the build and the upkeep yourself.",
+          "The design and the content we write stay with Brandbasket and are provided as a hosted service while you are subscribed. Your domain is yours either way. If that matters to you, choose an option where you own the files, and expect to look after the upkeep yourself.",
         ],
       },
     ],
     table: {
       heading: "The four routes side by side",
       lede: "General patterns, not quotes. Any one freelancer, agency or builder may work differently, so check each point.",
-      head: ["", "Free build with a monthly plan", "Freelancer", "Agency", "DIY builder"],
+      head: ["", "Managed website (ours)", "Freelancer", "Agency", "DIY builder"],
       rows: [
-        ["Cost at the start", "No build fee", "Usually a one-time fee", "Usually a project fee", "Usually low, plus your own time"],
+        ["Cost at the start", "A one-time build price", "Usually a one-time fee", "Usually a project fee", "Usually low, plus your own time"],
         ["Cost afterwards", "A monthly plan", "Often agreed separately, or not at all", "Often a separate monthly agreement", "The builder's subscription"],
         ["Hosting, security and updates", "Included in the plan", "Check what is covered", "Check what is covered", "Handled by the builder, in its own limits"],
         ["Who builds it", "We do, from your details", "The freelancer", "The agency team", "You do"],
@@ -237,8 +237,8 @@ export const GUIDE_PAGES: readonly GuidePageContent[] = [
       ],
     },
     faq: [
-      { q: "Is a free website a trap?", a: "It is free to build because the money comes from the monthly plan. The questions above, and our guide to what to ask an agency, show what to check before you sign anything." },
-      { q: "Is a monthly plan cheaper than paying once?", a: "It depends on what you need and for how long. A one-time fee often leaves hosting, security and updates to you. A monthly plan covers them. Compare the full cost over a year or two, not the first payment." },
+      { q: "Is a free website a trap?", a: "It can be, if the cost has only moved into the monthly fee, the extras or what you lose when you leave. We charge a one-time price for the build, then a monthly plan. The questions above, and our guide to what to ask an agency, show what to check before you sign anything." },
+      { q: "Is a monthly plan cheaper than paying once?", a: "It depends on what you need and for how long. A one-time fee alone often leaves hosting, security and updates to you. Our monthly plan covers them, after the one-time price for the build. Compare the full cost over a year or two, not the first payment." },
       { q: "Can I move my site later?", a: "Your domain moves with you. The design and the content we write are provided as a hosted service while you are subscribed, so they stay with Brandbasket." },
     ],
     next: [
@@ -295,12 +295,12 @@ export const GUIDE_LINKS = {
   pricing: [
     { label: "How much does a website cost for a small business in India?", href: "/blog/website-cost-small-business-india", summary: "What a small business website should cost in India, and what the price must include." },
     { label: "Is a free website really free? What to ask an agency", href: "/blog/is-a-free-website-really-free", summary: "Where a free website fits, its catch, and what to ask an agency before you agree." },
-    { label: "Free website, freelancer, agency or DIY builder?", href: "/compare/website-options", summary: "Free website, freelancer, agency or DIY builder: what each gives you and who it suits." },
+    { label: "Managed website, freelancer, agency or DIY builder?", href: "/compare/website-options", summary: "Managed website, freelancer, agency or DIY builder: what each gives you and who it suits." },
   ],
   website: [
     { label: "Is a free website really free? What to ask an agency", href: "/blog/is-a-free-website-really-free", summary: "Where a free website fits, its catch, and what to ask an agency before you agree." },
     { label: "How much does a website cost for a small business in India?", href: "/blog/website-cost-small-business-india", summary: "What a small business website should cost in India, and what the price must include." },
-    { label: "Free website, freelancer, agency or DIY builder?", href: "/compare/website-options", summary: "Free website, freelancer, agency or DIY builder: what each gives you and who it suits." },
+    { label: "Managed website, freelancer, agency or DIY builder?", href: "/compare/website-options", summary: "Managed website, freelancer, agency or DIY builder: what each gives you and who it suits." },
   ],
   // No guide is about social media posting yet; the page shows no guides until one is written.
   social: [],

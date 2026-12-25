@@ -7,7 +7,7 @@ import { guideRoute } from "@/lib/seo/routes";
 
 export const metadata: Metadata = pageMetadata(guideRoute(COMPARE_PAGE));
 
-/** /compare/website-options: a free build with a monthly plan against a freelancer, an agency and a DIY builder. */
+/** /compare/website-options: a managed website against a freelancer, an agency and a DIY builder. */
 export default function CompareRoute(): ReactElement {
   return <GuidePage page={COMPARE_PAGE} />;
 }

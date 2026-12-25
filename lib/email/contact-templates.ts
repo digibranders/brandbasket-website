@@ -130,8 +130,8 @@ export function buildLeadEmail(input: ContactInput): LeadEmail {
   return { subject, html, text };
 }
 
-/** A first name we are happy to print back: letters, ' and - only, so the form cannot carry a link to a stranger. */
-const PERSON_NAME = /^\p{L}[\p{L}'-]{0,39}$/u;
+/** A first name we are happy to print back: letters (with the vowel signs and joiners Indian scripts need), ' and - only, so the form cannot carry a link to a stranger. */
+const PERSON_NAME = /^\p{L}[\p{L}\p{M}\u200C\u200D'’-]{0,39}$/u;
 
 /**
  * The confirmation sent to the address on the form. Anyone can type someone else's address, so it repeats nothing the

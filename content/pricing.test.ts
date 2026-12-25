@@ -76,7 +76,7 @@ describe("pricing content", () => {
     it("keeps the approved prices and GST wording", () => {
       expect(planColumns("INR").map((c) => c.price)).toEqual(["₹4,999", "₹4,999", "₹4,999"]);
       expect(planColumns("INR").every((c) => c.priceNote === "a month, incl. GST")).toBe(true);
-      expect(compareCopy("INR").lede).toBe("Three plans, each on its own. Prices are monthly, GST included. Every plan costs the same.");
+      expect(compareCopy("INR").lede).toBe("Three plans, each on its own. Prices are monthly, GST included. The website plan costs more for an ecommerce store.");
       expect(everyPlan("INR").items).toContain("Billed monthly, GST included");
       expect(pricingFaq("INR")[0]?.a).toBe("No. Building it is a one-time price: ₹35,000 for a B2B website or ₹65,000 for an ecommerce store. The monthly plan, ₹4,999 a month (₹5,999 for an ecommerce store), keeps it hosted, secure and up to date.");
       expect(pricingFaq("INR")[4]?.a).toContain("up to ₹10,000 a month");
@@ -88,7 +88,7 @@ describe("pricing content", () => {
     it("prints dollar prices", () => {
       expect(planColumns("USD").map((c) => c.price)).toEqual(["$79", "$79", "$79"]);
       expect(planColumns("USD").every((c) => c.priceNote === "a month")).toBe(true);
-      expect(compareCopy("USD").lede).toBe("Three plans, each on its own. Prices are monthly. Every plan costs the same.");
+      expect(compareCopy("USD").lede).toBe("Three plans, each on its own. Prices are monthly. The website plan costs more for an ecommerce store.");
       expect(pricingFaq("USD")[0]?.a).toBe("No. Building it is a one-time price: $1,200 for a B2B website or $4,500 for an ecommerce store. The monthly plan, $79 a month ($120 for an ecommerce store), keeps it hosted, secure and up to date.");
       expect(pricingFaq("USD")[4]?.a).toContain("up to $120 a month");
       expect(planColumns("USD")[1]?.excludes).toContain("Extra reels and video editing, $10 per reel");

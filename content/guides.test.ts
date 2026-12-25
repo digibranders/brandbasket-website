@@ -27,6 +27,10 @@ describe("guide pages", () => {
     for (const text of everyText()) expect(text).not.toMatch(/[₹$]|\bGST\b|\d+% off|\bper month\b/i);
   });
 
+  it("never says we build the website free: the build has a one-time price", () => {
+    expect(JSON.stringify(GUIDE_PAGES)).not.toMatch(/\bfree build\b|no build fee|free to build|builds? [^.]{0,40}\bfree\b/i);
+  });
+
   it("gives the comparison table the same number of cells in every row", () => {
     for (const page of GUIDE_PAGES) {
       if (page.table === undefined) continue;

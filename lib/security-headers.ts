@@ -36,7 +36,7 @@ export function securityHeaders({ dev, tools = TOOLS, mediaOrigin, chat = OYECHA
     { key: "X-Content-Type-Options", value: "nosniff" },
     { key: "X-Frame-Options", value: "DENY" },
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-    { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()" },
+    { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
   ];
 }
 
@@ -63,11 +63,18 @@ const TAG_MANAGER: TagOrigins = {
   connect: ["https://www.googletagmanager.com", "https://www.google.com"],
   frame: ["https://www.googletagmanager.com"],
 };
+/** Meta's facebook/capi-param-builder. The exact file, never the whole CDN: anyone can publish to that. */
+const META_PARAM_BUILDER = "https://cdn.jsdelivr.net/npm/meta-capi-param-builder-clientjs/dist/clientParamBuilder.bundle.js";
+/**
+ * Where this pixel sends its Conversions API copy of each event: the main host and its fallback, as named under "openbridge" in
+ * connect.facebook.net/signals/config/<pixel id>. They belong to this pixel only; if Meta moves them, the console shows the new ones as blocked.
+ */
+const META_GATEWAYS = ["https://7r-3c0d146726ae4cb698a4c85f7b2ff5f9.ecs.us-west-2.on.aws", "https://snofje0za8n8.cloud.run"];
 const TOOL_ORIGINS: Readonly<Record<VendorId, TagOrigins>> = {
   ga4: {
     ...NONE,
     img: ["https://*.google-analytics.com", "https://*.g.doubleclick.net", ...GOOGLE_TLDS],
-    connect: ["https://*.google-analytics.com", "https://*.analytics.google.com", "https://*.g.doubleclick.net", "https://pagead2.googlesyndication.com", ...GOOGLE_TLDS],
+    connect: ["https://*.google-analytics.com", "https://analytics.google.com", "https://*.analytics.google.com", "https://*.g.doubleclick.net", "https://pagead2.googlesyndication.com", ...GOOGLE_TLDS],
   },
   // Microsoft's Clarity CSP guide.
   clarity: { ...NONE, script: ["https://*.clarity.ms"], img: ["https://*.clarity.ms", "https://c.bing.com"], connect: ["https://*.clarity.ms", "https://c.bing.com"] },
@@ -78,8 +85,8 @@ const TOOL_ORIGINS: Readonly<Record<VendorId, TagOrigins>> = {
     connect: ["https://www.googleadservices.com", "https://googleads.g.doubleclick.net", "https://pagead2.googlesyndication.com", "https://ad.doubleclick.net", ...GOOGLE_TLDS],
     frame: ["https://td.doubleclick.net"],
   },
-  // Meta's pixel loads from connect.facebook.net and reports to www.facebook.com.
-  metaPixel: { ...NONE, script: ["https://connect.facebook.net"], img: ["https://www.facebook.com"], connect: ["https://www.facebook.com", "https://connect.facebook.net"] },
+  // Meta's pixel loads from connect.facebook.net and reports to www.facebook.com. The container's pixel tag also loads Meta's own parameter helper.
+  metaPixel: { ...NONE, script: ["https://connect.facebook.net", META_PARAM_BUILDER], img: ["https://www.facebook.com"], connect: ["https://www.facebook.com", "https://connect.facebook.net", ...META_GATEWAYS] },
 };
 
 /** The chat on the contact page calls the OyeChats API (lib/oyechats.ts). Headers are site wide, so that one address opens only when a bot key is configured. */

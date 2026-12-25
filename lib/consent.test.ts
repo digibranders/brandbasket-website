@@ -111,9 +111,9 @@ describe("withdrawal", () => {
   });
 
   it("picks each purpose's cookies and leaves the rest", () => {
-    const names = ["_ga", "_ga_ABC123", "_clck", "_clsk", "_gcl_au", "_fbp", "_fbc", "theme"];
+    const names = ["_ga", "_ga_ABC123", "_clck", "_clsk", "_gcl_au", "_fbp", "_fbc", "_fbi", "theme"];
     expect(cookiesToClear(names, ["measurement"])).toEqual(["_ga", "_ga_ABC123", "_clck", "_clsk"]);
-    expect(cookiesToClear(names, ["advertising"])).toEqual(["_gcl_au", "_fbp", "_fbc"]);
+    expect(cookiesToClear(names, ["advertising"])).toEqual(["_gcl_au", "_fbp", "_fbc", "_fbi"]);
     expect(cookiesToClear(names, [])).toEqual([]);
   });
 });

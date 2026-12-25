@@ -5,7 +5,7 @@ import { estimateTokens, htmlToMarkdown } from "@/lib/agents/markdown";
 // proxy.ts rewrites a page request that asks for text/markdown here. The page is fetched as HTML and converted, so the markdown never drifts from what a visitor reads.
 export const dynamic = "force-dynamic";
 
-// A bot user agent: proxy.ts gives bots the rupee copy, the same as llms.txt.
+// A bot user agent (lib/bots.ts knows it): proxy.ts gives bots the rupee copy, the same as llms.txt.
 const FETCH_AGENT = "BrandbasketMarkdownBot/1.0";
 
 export async function GET(request: NextRequest, { params }: { readonly params: Promise<{ slug?: string[] }> }): Promise<Response> {

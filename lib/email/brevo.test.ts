@@ -38,3 +38,16 @@ describe("sendTransactionalEmail without a live key", () => {
     expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("names Brevo accepts", () => {
+  it("cuts a name to Brevo's 70 characters, so a long one never loses the lead", async () => {
+    const fetchSpy = vi.fn().mockResolvedValue(new Response("{}", { status: 201 }));
+    vi.stubGlobal("fetch", fetchSpy);
+    env.BREVO_API_KEY = "xkeysib-test";
+    vi.stubEnv("NODE_ENV", "production");
+    await sendTransactionalEmail({ ...MAIL, to: [{ email: "owner@example.test", name: "अ".repeat(80) }], replyTo: { email: "a@b.test", name: "x".repeat(80) } });
+    const sent = JSON.parse(String((fetchSpy.mock.calls[0] as [string, RequestInit])[1].body)) as { to: { name: string }[]; replyTo: { name: string } };
+    expect(sent.to[0]?.name).toHaveLength(70);
+    expect(sent.replyTo.name).toHaveLength(70);
+  });
+});

@@ -170,6 +170,15 @@ describe("POST /api/start", () => {
       expect(JSON.stringify(vi.mocked(console.error).mock.calls).toLowerCase()).not.toContain("rahul@mehta.in");
     });
 
+    it("tells the team in production when the platform settings are missing or wrong", async () => {
+      answer(() => new Response("{}", { status: 200 }));
+      const { POST, request } = await human({ ...ENV, LEADS_API_TOKEN: "short", NODE_ENV: "production" });
+      expect((await POST(request)).status).toBe(200);
+      expect(afterCallbacks).toHaveLength(1);
+      await runAfter();
+      expect(urls()).toEqual(["https://api.brevo.com/v3/smtp/email"]);
+    });
+
     it("sends no alert when no platform is configured", async () => {
       const { POST, request } = await human(LOCAL);
       await POST(request);

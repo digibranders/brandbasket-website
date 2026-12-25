@@ -82,7 +82,7 @@ const TOPICS: readonly FaqTopicDef[] = [
         heading: "What you pay",
         entries: [
           { id: "10-10", q: "Why should I pay a monthly fee instead of building a website once and maintaining it myself?", a: "Building a website is only one part of keeping a professional online presence. You also need reliable hosting, SSL management, backups, security updates, technical monitoring and ongoing support. With Brandbasket you do not have to manage the technical side yourself. For {monthlyPrices} you get hosting, maintenance and technical support for your professionally built website, so you can run your business while we look after the website." },
-          { id: "1-1", q: "Is the website genuinely free, or are there any hidden charges?", a: "No hidden charges. Website design and development for up to 10 pages is a one-time price: {buildPrices}. Then you pay the monthly subscription ({monthlyPrices}), which covers website hosting, maintenance and ongoing technical management. There are no hidden charges for the services included in your subscription.", chip: "yes" },
+          { id: "1-1", q: "What does a website cost, and are there any hidden charges?", a: "Website design and development for up to 10 pages is a one-time price: {buildPrices}. Then you pay the monthly subscription ({monthlyPrices}), which covers website hosting, maintenance and ongoing technical management. There are no hidden charges for the services included in your subscription." },
           { id: "1-2", q: "Why is there a one-time build price?", a: "The build price pays for the design and development of your website, up to 10 pages. The monthly subscription then covers hosting, maintenance and technical management, so your website stays secure and up to date." },
           { id: "1-3", q: "Is the monthly charge fixed, or can it increase?", a: "Your monthly subscription is fixed: {monthlyPrices}{gstIncl}. Extra charges apply only if you ask for work outside the plan, such as more pages, longer edits or special functionality. We tell you the price and get your approval before we start." },
           { id: "1-4", q: "Does the price include GST?", a: "Yes. The one-time build price and the monthly price already include {gst} GST, so you do not pay GST on top.", chip: "yes", inrOnly: true },
@@ -541,7 +541,7 @@ export function faqCountFor(currency: Currency): number {
 
 /** The questions the hero's quick links open (ids without the q- the page adds). */
 export const FAQ_QUICK: readonly { readonly id: string; readonly label: string }[] = [
-  { id: "1-1", label: "Is it really free?" },
+  { id: "1-1", label: "What does it cost?" },
   { id: "9-1", label: "Can I cancel any time?" },
   { id: "4-10", label: "Who owns the website?" },
   { id: "11-1", label: "Do you build online stores?" },

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { campaignSource } from "@/content/ecommerce-campaign";
 import { normaliseCode } from "@/lib/campaign-code";
-import { bookingConfirmation, bookingTimeZone } from "./ecommerce-booking";
+import { attendee, bookingConfirmation, bookingTimeZone } from "./ecommerce-booking";
 
 const API = "https://api.cal.com/v2";
 const SLOTS_VERSION = "2024-09-04";
@@ -16,8 +16,7 @@ const calBooking = z.object({ data: bookingConfirmation });
 const calProblem = z.object({ message: z.string() });
 
 export const bookingRequest = z.looseObject({
-  name: z.string().trim().min(1).max(100),
-  email: z.email().max(254),
+  ...attendee,
   timeZone: bookingTimeZone,
   start: z.iso.datetime({ offset: true }),
   source: z.string().max(40).nullish(),

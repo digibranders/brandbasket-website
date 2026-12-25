@@ -8,8 +8,8 @@ import { useBasketPanel } from "./useBasketPanel";
 
 /** Where the panel sits from 640px up. Literal strings so Tailwind generates them. Below 640px it is a bottom sheet. */
 const PLACE: Readonly<Record<PanelAnchor, string>> = {
-  nav: "sm:inset-x-auto sm:bottom-auto sm:top-[84px] sm:right-[max(clamp(18px,4vw,56px),calc((100vw-1280px)/2+clamp(18px,4vw,56px)))] sm:origin-top-right",
-  dock: "sm:inset-x-0 sm:mx-auto sm:bottom-[100px] sm:origin-bottom",
+  nav: "sm:max-h-[calc(100dvh-108px)] sm:inset-x-auto sm:bottom-auto sm:top-[84px] sm:right-[max(clamp(18px,4vw,56px),calc((100vw-1280px)/2+clamp(18px,4vw,56px)))] sm:origin-top-right",
+  dock: "sm:max-h-[calc(100dvh-124px)] sm:inset-x-0 sm:mx-auto sm:bottom-[100px] sm:origin-bottom",
 };
 
 /**
@@ -33,6 +33,15 @@ export function BasketPopover(): ReactElement | null {
     panel?.focus();
     const onKey = (event: KeyboardEvent): void => {
       if (event.key === "Escape") basketPanel.close();
+      // On phones the page behind is dimmed, so Tab goes round inside the panel.
+      if (event.key !== "Tab" || !panel || window.matchMedia("(min-width: 640px)").matches) return;
+      const stops = panel.querySelectorAll<HTMLElement>("a[href], button:not(:disabled), input:not(:disabled)");
+      const first = stops[0];
+      const last = stops[stops.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey ? active !== first && active !== panel : active !== last) return;
+      event.preventDefault();
+      (event.shiftKey ? last : first)?.focus();
     };
     // From 640px the page behind stays usable, so a press outside closes it; on phones the dimmed backdrop does.
     const onPress = (event: PointerEvent): void => {

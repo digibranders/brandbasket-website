@@ -38,5 +38,8 @@
  *               published: the wording waits for the owner's approval.
  * 2026-11-30.1  Terms and refund policy: the plan prices are the base prices (rupees 4,999, ecommerce 5,999; dollars 79
  *               and 120), no longer shown against a struck-through price. Not yet published.
+ * 2026-12-26.1  Privacy: names Hostinger, Microsoft Teams, Cal.com and Zoho, says what the landing page form, a planning call and
+ *               an ad link collect and how campaign visits are counted, and lists every Meta cookie. Shipping policy: an
+ *               ecommerce store's target is 21 days.
  */
-export const LEGAL_TEXT_VERSION = "2026-11-30.1";
+export const LEGAL_TEXT_VERSION = "2026-12-26.1";

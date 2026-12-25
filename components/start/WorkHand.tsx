@@ -32,6 +32,8 @@ export function WorkHand(): ReactElement {
   const [active, setActive] = useState(0);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const gesture = useRef<{ readonly x: number; moved: number } | null>(null);
+  /** Set when a press ends and read by the click that follows it. */
+  const dragged = useRef(false);
   const current = SITES[active] ?? SITES[0];
 
   const go = (index: number): void => setActive(((index % COUNT) + COUNT) % COUNT);
@@ -45,11 +47,12 @@ export function WorkHand(): ReactElement {
   const onPointerEnd = (): void => {
     const moved = gesture.current?.moved ?? 0;
     gesture.current = null;
+    dragged.current = Math.abs(moved) >= TAP_PX;
     if (Math.abs(moved) >= SWIPE_PX) go(active + (moved < 0 ? 1 : -1));
   };
   /** A tap on a side phone brings it forward; a drag that happens to end on one does not. */
   const onPhoneClick = (index: number): void => {
-    if (index !== active && Math.abs(gesture.current?.moved ?? 0) < TAP_PX) go(index);
+    if (index !== active && !dragged.current) go(index);
   };
 
   const onTabKey = (event: KeyboardEvent<HTMLButtonElement>, index: number): void => {

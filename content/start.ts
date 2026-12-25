@@ -155,8 +155,8 @@ export const START_STEPS = {
   heading: "Pay today.",
   headingAccent: "Live in 7 working days.",
   steps: [
-    { icon: "CreditCard", when: "Today", title: "Pay and sign up", text: "Pay your first month and tell us about your business." },
-    { icon: "Hammer", when: "Within 7 working days", title: "We build it", text: "Your website goes live. We handle everything technical." },
+    { icon: "CreditCard", when: "Today", title: "Pay and sign up", text: "Pay for the build and your first month, and tell us about your business." },
+    { icon: "Hammer", when: "Within 7 working days", title: "We build it", text: "Your website goes live. We handle everything technical. An ecommerce store takes 21 days." },
     { icon: "Receipt", when: "Every month", title: "We run it", text: "We look after it and send you a report on how it is doing." },
   ],
 } as const satisfies { readonly heading: string; readonly headingAccent: string; readonly steps: readonly StartStep[] };

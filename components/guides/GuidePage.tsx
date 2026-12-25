@@ -44,29 +44,32 @@ function TableBlock({ table }: { readonly table: GuideTable }): ReactElement {
       <Reveal>
         <SectionHead id="h-table" title={table.heading} lede={table.lede} step />
       </Reveal>
-      <Reveal className="overflow-x-auto">
-        <table className="w-full min-w-[760px] border-collapse text-left text-[15px] text-ink-2">
-          <thead>
-            <tr>
-              {table.head.map((cell, i) => (
-                <th key={cell || "row"} scope="col" className={`border-b border-line px-4 py-3 font-display text-[16px] font-medium text-ink ${i === 1 ? "bg-sunken" : ""}`}>{cell}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {table.rows.map((row) => (
-              <tr key={row[0]}>
-                {row.map((cell, i) =>
-                  i === 0 ? (
-                    <th key={cell} scope="row" className="border-b border-line px-4 py-3 align-top font-medium text-ink">{cell}</th>
-                  ) : (
-                    <td key={`${row[0]}-${i}`} className={`border-b border-line px-4 py-3 align-top ${i === 1 ? "bg-sunken text-ink" : ""}`}>{cell}</td>
-                  ),
-                )}
+      <Reveal>
+        {/* Focusable, so the keyboard can scroll it sideways on a narrow screen. */}
+        <div role="region" aria-labelledby="h-table" tabIndex={0} className="overflow-x-auto">
+          <table className="w-full min-w-[760px] border-collapse text-left text-[15px] text-ink-2">
+            <thead>
+              <tr>
+                {table.head.map((cell, i) => (
+                  <th key={cell || "row"} scope="col" className={`border-b border-line px-4 py-3 font-display text-[16px] font-medium text-ink ${i === 1 ? "bg-sunken" : ""}`}>{cell}</th>
+                ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {table.rows.map((row) => (
+                <tr key={row[0]}>
+                  {row.map((cell, i) =>
+                    i === 0 ? (
+                      <th key={cell} scope="row" className="border-b border-line px-4 py-3 align-top font-medium text-ink">{cell}</th>
+                    ) : (
+                      <td key={`${row[0]}-${i}`} className={`border-b border-line px-4 py-3 align-top ${i === 1 ? "bg-sunken text-ink" : ""}`}>{cell}</td>
+                    ),
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </Reveal>
     </Section>
   );

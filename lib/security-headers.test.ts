@@ -58,6 +58,23 @@ describe("securityHeaders", () => {
     }
   });
 
+  it("reaches GA4's own collection host, which a *.analytics.google.com wildcard does not cover", () => {
+    expect(byKey(false, ["ga4"])["Content-Security-Policy"]).toContain(" https://analytics.google.com ");
+  });
+
+  it("opens the pixel's two gateway hosts and Meta's one helper file, never a whole shared cloud or CDN", () => {
+    const csp = byKey(false, ["metaPixel"])["Content-Security-Policy"] ?? "";
+    expect(csp).toContain("https://7r-3c0d146726ae4cb698a4c85f7b2ff5f9.ecs.us-west-2.on.aws");
+    expect(csp).toContain("https://snofje0za8n8.cloud.run");
+    expect(csp).toContain("https://cdn.jsdelivr.net/npm/meta-capi-param-builder-clientjs/dist/clientParamBuilder.bundle.js");
+    expect(csp).not.toMatch(/\*\.on\.aws|\*\.cloud\.run|cdn\.jsdelivr\.net[ ;]|unpkg/);
+    expect(byKey(false, ["ga4"])["Content-Security-Policy"]).not.toContain("jsdelivr");
+  });
+
+  it("names no feature browsers no longer know, which logs a warning on every page", () => {
+    expect(byKey(false)["Permissions-Policy"]).not.toContain("interest-cohort");
+  });
+
   it("opens only the OyeChats API, and only when the chat is on", () => {
     const csp = (chat: boolean): string => securityHeaders({ dev: false, tools: [], chat }).find((h) => h.key === "Content-Security-Policy")?.value ?? "";
     expect(csp(true)).toContain("connect-src 'self' https://api.oyechats.com;");

@@ -16,7 +16,7 @@ export function Footer(): ReactElement {
           <div className="site-footer-grid">
             <div className="site-footer-brand">
               <Logo />
-              <p>Websites, Google, ads and local search for local businesses, run for you every month.</p>
+              <p>Websites, online stores and social media for local businesses, run for you every month.</p>
             </div>
             <FooterList title="Brandbasket" links={FOOTER_NAV} />
             <FooterList title="Legal" links={LEGAL_NAV} />

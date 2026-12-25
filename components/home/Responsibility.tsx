@@ -36,6 +36,7 @@ export function Responsibility(): ReactElement {
     const chips = [...arenaEl.querySelectorAll<HTMLElement>("[data-chip]")];
     let basket: ReturnType<typeof createBasket> | null = null;
     let playing = false;
+    let width = 0;
 
     const play = (): void => {
       loadMatter().then((lib) => {
@@ -45,6 +46,7 @@ export function Responsibility(): ReactElement {
           onCount: (left, done) => { leftEl.textContent = String(left); caughtEl.textContent = String(done); },
         });
         playing = true;
+        width = arenaEl.clientWidth;
         basket.start();
       }).catch(() => { /* the section reads fine without the animation */ });
     };
@@ -59,7 +61,15 @@ export function Responsibility(): ReactElement {
     prefetch.observe(arenaEl);
     watch.observe(arenaEl);
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const onResize = (): void => { clearTimeout(timer); timer = setTimeout(() => { if (playing) basket?.start(); }, 250); };
+    // Width only: a phone also reports a resize each time scrolling hides or shows its address bar.
+    const onResize = (): void => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (arenaEl.clientWidth === width) return;
+        width = arenaEl.clientWidth;
+        if (playing) basket?.start();
+      }, 250);
+    };
     addEventListener("resize", onResize);
     return () => {
       prefetch.disconnect();

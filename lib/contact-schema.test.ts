@@ -10,6 +10,10 @@ describe("contactSchema", () => {
   it("runs zod without code generation, which a CSP without unsafe-eval would report", () => expect(z.config().jitless).toBe(true));
   it("accepts a minimal lead with no phone", () => expect(contactSchema.safeParse(valid).success).toBe(true));
   it("accepts a phone number when given", () => expect(contactSchema.safeParse({ ...valid, phone: "+91 98200 12345" }).success).toBe(true));
+  it.each(["98200-12345", "+91-98200-12345", "(415) 555-0100", "+1 (415) 555-0100"])("accepts the phone format %s", (phone) => expect(contactSchema.safeParse({ ...valid, phone }).success).toBe(true));
+  it("rejects a phone that is mostly spaces or has too many digits", () => {
+    for (const phone of ["1         2", "1234567890123456", "98200 1234"]) expect(contactSchema.safeParse({ ...valid, phone }).success, phone).toBe(false);
+  });
   it("rejects a short phone number", () => expect(contactSchema.safeParse({ ...valid, phone: "12345" }).success).toBe(false));
   it("requires an email", () => expect(contactSchema.safeParse({ ...valid, email: "" }).success).toBe(false));
   it("no longer takes a basket: a plans field from an old page is dropped, not kept", () => {

@@ -26,6 +26,9 @@ export function teamsEnquiryUrl(source: Record<string, string | undefined> = pro
 
 const clip = (value: string, max: number): string => (value.length <= max ? value : `${value.slice(0, max - 1)}…`);
 
+/** Teams renders markdown, so a visitor could dress up a link: a space after the bracket leaves the address in plain sight. */
+const plain = (value: string): string => value.replace(/\](?=\()/g, "] ");
+
 /** An Adaptive Card inside a Teams message, the shape a Workflows webhook accepts. */
 export function enquiryCard(lead: ContactInput): Record<string, unknown> {
   const facts = [
@@ -34,7 +37,7 @@ export function enquiryCard(lead: ContactInput): Record<string, unknown> {
     { title: "Phone", value: lead.phone ?? "" },
     { title: "Business", value: lead.business },
     { title: "City", value: lead.city ?? "" },
-  ].filter((fact) => fact.value.trim() !== "");
+  ].filter((fact) => fact.value.trim() !== "").map((fact) => ({ ...fact, value: plain(fact.value) }));
   return {
     type: "message",
     attachments: [
@@ -46,9 +49,9 @@ export function enquiryCard(lead: ContactInput): Record<string, unknown> {
           type: "AdaptiveCard",
           version: "1.4",
           body: [
-            { type: "TextBlock", text: clip(`New website enquiry: ${lead.business}`, 200), weight: "Bolder", size: "Medium", wrap: true },
+            { type: "TextBlock", text: clip(plain(`New website enquiry: ${lead.business}`), 200), weight: "Bolder", size: "Medium", wrap: true },
             { type: "FactSet", facts },
-            { type: "TextBlock", text: clip(lead.message, 1_500), wrap: true },
+            { type: "TextBlock", text: clip(plain(lead.message), 1_500), wrap: true },
           ],
         },
       },

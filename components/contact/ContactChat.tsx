@@ -109,6 +109,7 @@ export function ContactChat(): ReactElement | null {
   const sessionRef = useRef<string | null>(null);
   const logRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const requestRef = useRef<AbortController | null>(null);
   const panelId = useId();
   const titleId = useId();
@@ -157,7 +158,9 @@ export function ContactChat(): ReactElement | null {
       add("bot", CONTACT_CHAT.errors[error instanceof ChatError ? error.kind : "failed"], true);
     } finally {
       setSending(false);
-      focusInput(inputRef.current);
+      // Back to the box for the next question, unless the visitor has moved on to something else on the page, such as the form.
+      const focused = document.activeElement;
+      if (focused === null || focused === document.body || panelRef.current?.contains(focused)) focusInput(inputRef.current);
     }
   }
 
@@ -186,7 +189,7 @@ export function ContactChat(): ReactElement | null {
         </span>
         <CaretDown aria-hidden="true" className={`size-[18px] text-ink-2 transition-transform duration-[400ms] ease-[var(--ease)] ${open ? "rotate-180" : ""}`} />
       </button>
-      <div id={panelId} hidden={!open} className="ct-chat-panel">
+      <div id={panelId} ref={panelRef} hidden={!open} className="ct-chat-panel">
         <div ref={logRef} role="log" aria-live="polite" aria-label={CONTACT_CHAT.logLabel} className="ct-chat-log">
           {messages.map((message) =>
             message.role === "user" ? (

@@ -14,7 +14,7 @@
   --bg: #f6f5f2; --surface: #ffffff; --sunken: #eeece7;
   --ink: #15161a; --ink-2: #4e5057; --line: #e3e0d9; --line-2: rgba(21, 22, 26, 0.08);
   --rattan: #c48a47; --rattan-text: #a46c2f; --rattan-ink: #8a5524; --rattan-wash: #f4e6d3;
-  --sage: #4a745e; --sage-on-ink: #7cc4a0; --whatsapp: #1f8f4e; --error: #b42318;
+  --sage: #4a745e; --sage-on-ink: #7cc4a0; --whatsapp: #1b8046; --error: #b42318;
   --hero: radial-gradient(ellipse 55% 60% at 74% 58%, rgba(255, 255, 255, 0.95), transparent 70%), radial-gradient(ellipse 80% 60% at 74% 100%, rgba(196, 138, 71, 0.12), transparent 70%);
   --action: #15161a; --action-ink: #ffffff; --nav: rgba(246, 245, 242, 0.84);
   --shadow: 0 30px 60px -36px rgba(40, 28, 14, 0.28);
@@ -59,10 +59,15 @@
 /* The site column and its gutter (mock: .in-wrap inside the 1280px frame). */
 @utility in-wrap { width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: clamp(18px, 4vw, 56px); }
 
+/* In the base layer, so a component's own focus-visible utilities win. The light rattan is too faint on the light ground (2.7:1), and the dark one on the dark panels (2.9:1). */
+@layer base {
+  :focus-visible { outline: 2px solid var(--focus, var(--rattan-ink)); outline-offset: 3px; }
+  :is(.bg-action, .bg-ink, .band-ink) * { --focus: var(--rattan); }
+}
+
 html { background: var(--bg); }
 body { background: var(--bg); color: var(--ink); font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 h1, h2, h3, h4 { text-wrap: balance; }
-:focus-visible { outline: 2px solid var(--rattan); outline-offset: 3px; }
 .num { font-variant-numeric: tabular-nums; }
 .pivot { font-style: normal; font-weight: 300; color: var(--rattan-text); }
 

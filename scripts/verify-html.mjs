@@ -15,7 +15,7 @@ const pages = [];
 
 // S-5: the JSON-LD each page type must carry (plan 02, Task 10.3). The root layout adds Organization to every page.
 const REQUIRED_LD = [
-  [/\/index\.html$/, ["WebSite", "Organization", "Service", "FAQPage"]],
+  [/\/app\/(inr|usd)\.html$/, ["WebSite", "Organization", "Service", "FAQPage"]],
   [/\/pricing\.html$/, ["Service", "BreadcrumbList", "FAQPage"]],
   [/\/services\/[a-z-]+\.html$/, ["Service", "BreadcrumbList", "FAQPage"]],
   [/\/about\.html$/, ["AboutPage", "BreadcrumbList"]],

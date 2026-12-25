@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { after } from "next/server";
 import type { ReactElement } from "react";
-import { JsonLd } from "@/components/JsonLd";
 import { CampaignChoice, CampaignConversion, CampaignHeroPrices, CampaignWhatsApp } from "@/components/ecommerce-campaign/CampaignConversion";
 import { Promises } from "@/components/home/Promises";
 import { Responsibility } from "@/components/home/Responsibility";
@@ -23,7 +22,6 @@ import { normaliseCode } from "@/lib/campaign-code";
 import { isCountableVisit, sendCampaignEvent, visitEvent } from "@/lib/campaign-events";
 import { currencyParam } from "@/lib/currency";
 import { hasTestimonialOffer } from "@/lib/pricing";
-import { faqJsonLd } from "@/lib/seo/jsonld";
 import { ECOMMERCE_OFFER_SHARE_IMAGE_META, pageMetadata } from "@/lib/seo/metadata";
 import { campaignCalendarConfig } from "@/lib/server-ecommerce-calendar";
 import "./campaign.css";
@@ -124,7 +122,6 @@ export default async function EcommerceCampaignPage({ params, searchParams }: Pa
           {eventTypeId !== null || hostedUrl !== null ? "View my offer and book" : "View my offer"}
         </a>
       </EcommerceClosing>
-      <JsonLd data={faqJsonLd(faq)} />
     </CampaignChoice>
   );
 }

@@ -3,7 +3,7 @@
 import { WarningCircle, WhatsappLogo } from "@phosphor-icons/react/dist/ssr";
 import { track } from "@vercel/analytics";
 import Link from "next/link";
-import { type FocusEvent, type FormEvent, type ReactElement, type ReactNode, useRef, useState, useSyncExternalStore } from "react";
+import { type FocusEvent, type FormEvent, type ReactElement, type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { z } from "zod";
 import { readConsent } from "@/components/consent/consent-storage";
 import { pushConversion } from "@/components/consent/tags";
@@ -15,7 +15,7 @@ import { startSubmitEvent, trackAttrs } from "@/lib/analytics";
 import { readAttribution, type AttributionInput } from "@/lib/attribution";
 import { campaignFromSearch } from "@/lib/campaign-code";
 import { LEGAL_TEXT_VERSION } from "@/lib/legal-version";
-import { FORM_TOKEN_FIELD, HONEYPOT_FIELDS } from "@/lib/security/form-fields";
+import { FORM_TOKEN_FIELD, HONEYPOT_FIELDS, SEND_TIMEOUT_MS } from "@/lib/security/form-fields";
 import { businessDetails, siteConfig } from "@/lib/site-config";
 import { composePhone, phoneError } from "@/lib/start-phone";
 import { ADS_KEYS, START_MAX, startFields } from "@/lib/start-schema";
@@ -93,6 +93,15 @@ export function StartForm(): ReactElement {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const working = status.kind === "busy" || status.kind === "opening";
 
+  // Back from the sign-up page can restore this one exactly as it was left, with the button still saying it is opening.
+  useEffect(() => {
+    const onShow = (event: PageTransitionEvent): void => {
+      if (event.persisted) setStatus({ kind: "idle" });
+    };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
+
   const focusField = (name: ErrorField): void => formRef.current?.querySelector<HTMLElement>(`[name="${name}"]`)?.focus();
   const check = (name: Field, value: string): void => setErrors((current) => ({ ...current, [name]: fieldError(name, value, country) }));
   const onBlur = (event: FocusEvent<HTMLInputElement>, name: Field): void => {
@@ -146,7 +155,7 @@ export function StartForm(): ReactElement {
       ...Object.fromEntries(HONEYPOT_FIELDS.map((name) => [name, value(name)])),
     };
     try {
-      const res = await fetch("/api/start", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      const res = await fetch("/api/start", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(SEND_TIMEOUT_MS) });
       const result = startResponse.safeParse(await res.json().catch(() => null));
       if (res.ok && result.success && "ok" in result.data) {
         const sent = startSubmitEvent();
@@ -222,18 +231,25 @@ export function StartForm(): ReactElement {
         {HONEYPOT_FIELDS.map((name) => <input key={name} type="text" name={name} tabIndex={-1} autoComplete="off" defaultValue="" />)}
       </div>
 
-      <label className={`flex items-start gap-3 text-[13.5px] leading-[1.45] ${errors.consent ? "text-error" : "text-ink-2"}`}>
-        <input
-          type="checkbox"
-          name="consent"
-          aria-invalid={errors.consent ? true : undefined}
-          onChange={(event) => { if (event.currentTarget.checked) setErrors((current) => ({ ...current, consent: undefined })); }}
-          className="mt-px size-[22px] flex-none cursor-pointer accent-ink"
-        />
-        <span>
-          {START_FORM.consentPre} <Link href="/privacy" target="_blank" className="text-ink underline underline-offset-[3px]">{START_FORM.privacy}</Link> {START_FORM.consentMid} <Link href="/terms" target="_blank" className="text-ink underline underline-offset-[3px]">{START_FORM.terms}</Link>. {START_FORM.consentPost}
-        </span>
-      </label>
+      <div className="grid gap-1.5">
+        <label className={`flex items-start gap-3 text-[13.5px] leading-[1.45] ${errors.consent ? "text-error" : "text-ink-2"}`}>
+          <input
+            type="checkbox"
+            name="consent"
+            aria-invalid={errors.consent ? true : undefined}
+            aria-describedby="st-consent-err"
+            onChange={(event) => { if (event.currentTarget.checked) setErrors((current) => ({ ...current, consent: undefined })); }}
+            className="mt-px size-[22px] flex-none cursor-pointer accent-ink"
+          />
+          <span>
+            {START_FORM.consentPre} <Link href="/privacy" target="_blank" className="text-ink underline underline-offset-[3px]">{START_FORM.privacy}</Link> {START_FORM.consentMid} <Link href="/terms" target="_blank" className="text-ink underline underline-offset-[3px]">{START_FORM.terms}</Link>. {START_FORM.consentPost}
+          </span>
+        </label>
+        <p id="st-consent-err" className={`items-center gap-1.5 text-[13.5px] font-medium text-error ${errors.consent ? "flex" : "hidden"}`}>
+          <WarningCircle aria-hidden="true" weight="fill" className="size-[17px] flex-none" />
+          {errors.consent}
+        </p>
+      </div>
 
       {status.kind === "error" ? <p role="alert" className="rounded-[14px] border border-error/25 bg-error/5 p-4 text-sm text-error">{status.message}</p> : null}
 

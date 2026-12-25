@@ -11,7 +11,9 @@ import { Faq } from "@/components/ui/Faq";
 import { Section } from "@/components/ui/Section";
 import { SectionHead } from "@/components/ui/SectionHead";
 import { homeFaqFor } from "@/content/home";
+import { COOKIE_SETTINGS_HREF, COOKIE_SETTINGS_LABEL } from "@/content/navigation";
 import { CARE, START, START_CLOSING, START_FAQ_HEADING, START_FAQ_QUESTIONS, START_PAY_LABEL, START_STEPS, SUPPORT_HOURS } from "@/content/start";
+import { TOOLS } from "@/lib/consent";
 import type { Currency } from "@/lib/currency";
 import { businessDetails } from "@/lib/site-config";
 import "@/components/shell/footer.css";
@@ -175,6 +177,7 @@ export function StartFooter(): ReactElement {
             <Link href="/privacy" className="text-ink underline underline-offset-[3px]">Privacy Policy</Link>
             <Link href="/terms" className="text-ink underline underline-offset-[3px]">Terms</Link>
             <Link href="/refund" className="text-ink underline underline-offset-[3px]">Refund and cancellation</Link>
+            {TOOLS.length > 0 ? <Link href={COOKIE_SETTINGS_HREF} className="text-ink underline underline-offset-[3px]">{COOKIE_SETTINGS_LABEL}</Link> : null}
           </nav>
           <div className="site-footer-colophon">
             <p>&copy; {new Date().getFullYear()} {businessDetails.tradeName}</p>

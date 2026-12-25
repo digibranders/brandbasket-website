@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import type { ReactElement } from "react";
 import { ErrorExperience } from "@/components/errors/ErrorExperience";
 import { Logo } from "@/components/shell/Logo";
-import { NOT_FOUND_COPY } from "@/content/errors";
+import { NOT_FOUND_METADATA } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = { title: NOT_FOUND_COPY.metaTitle, robots: { index: false } };
+export const metadata: Metadata = NOT_FOUND_METADATA;
 
 /**
  * The 404 for addresses proxy.ts cannot hand to the site: /404 and unknown files. Without it Next shows its own bare screen.

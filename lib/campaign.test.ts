@@ -10,7 +10,7 @@ const BODY: Campaign = {
   offer: "store",
   destination: "offer_page",
   state: "live",
-  endsOn: "2027-01-31",
+  endsOn: null,
   whatsapp: { opener: "Hi! Ref K7Q2MX", withDiscount: "Hi, {discount} off. Ref K7Q2MX" },
   terms: { INR: { campaign: 20000, testimonial: 10000, monthly: null }, USD: null },
 };
@@ -22,13 +22,30 @@ afterEach(() => {
 });
 
 describe("getCampaign", () => {
-  it("fetches with the bearer token and a 60 second cache and no tag", async () => {
+  it("fetches with the bearer token, past the shared cache", async () => {
     const fetcher = vi.fn(async () => json(BODY));
     expect(await getCampaign("k7q-2mx", { env: ENV, fetcher })).toEqual(BODY);
-    const [url, init] = fetcher.mock.calls[0] as unknown as [string, RequestInit & { next?: Record<string, unknown> }];
+    const [url, init] = fetcher.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("https://app.example.test/api/campaigns/K7Q2MX");
     expect(init.headers).toMatchObject({ authorization: `Bearer ${ENV.token}` });
-    expect(init.next).toEqual({ revalidate: 60 });
+    expect(init.cache).toBe("no-store");
+  });
+
+  it("reuses an answer for 60 seconds at most, so a paused campaign stops discounting even after a quiet spell", async () => {
+    const fetcher = vi.fn(async () => json(BODY));
+    let now = 1_000_000;
+    const options = { env: ENV, fetcher, now: () => now };
+    expect((await getCampaign("DDDDDD", options))?.state).toBe("live");
+    now += 59_000;
+    expect((await getCampaign("DDDDDD", options))?.state).toBe("live");
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    now += 2_000;
+    fetcher.mockResolvedValueOnce(json({ ...BODY, state: "paused" }));
+    expect((await getCampaign("DDDDDD", options))?.state).toBe("paused");
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    now += 61_000;
+    fetcher.mockResolvedValueOnce(json({}, 500));
+    expect(await getCampaign("DDDDDD", options)).toBeNull();
   });
 
   it("never fetches a code that fails the pattern", async () => {
@@ -93,6 +110,14 @@ describe("campaignOffer", () => {
       expect(offer).toMatchObject({ terms: null, code: "K7Q2MX" });
       expect(offer.templates).not.toBeNull();
     }
+  });
+
+  it("stops the discount after the campaign's last day in India, whatever state the platform last gave", () => {
+    const ends: Campaign = { ...BODY, endsOn: "2027-01-31" };
+    // 23:59 IST on the last day, then midnight IST.
+    expect(campaignOffer(ends, null, "INR", new Date("2027-01-31T18:29:00Z")).terms).not.toBeNull();
+    expect(campaignOffer(ends, null, "INR", new Date("2027-01-31T18:30:00Z"))).toMatchObject({ terms: null, code: "K7Q2MX" });
+    expect(campaignOffer(BODY, null, "INR", new Date("2030-01-01T00:00:00Z")).terms).not.toBeNull();
   });
 
   it("with the platform unreachable: standard price, no invented discount, WhatsApp still carries the code", () => {

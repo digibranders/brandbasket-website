@@ -36,7 +36,7 @@ export function FeaturedPost({ post }: { readonly post: Card }): ReactElement {
         {post.category === null ? null : <span className={CATEGORY}>{post.category.name}</span>}
         <h2 className={`${TITLE} text-[clamp(26px,2.6vw,36px)]`}>{post.title}</h2>
         <p className="line-clamp-3 leading-[1.55] text-ink-2">{post.excerpt}</p>
-        {post.author === null ? null : (
+        {post.author === null ? <PostMeta publishedAt={post.publishedAt} minutes={post.readingMinutes} /> : (
           <div className="flex items-center gap-3">
             <Avatar name={post.author.name} />
             <div>

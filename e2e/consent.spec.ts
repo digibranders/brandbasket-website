@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { CONSENT } from "../content/consent";
-import { PRIMARY_CTA } from "../content/navigation";
+import { PLATFORM_HERO } from "../content/platform-home";
 import { CONSENT_KEY, TOOLS } from "../lib/consent";
 
 // Runs against a build made with NEXT_PUBLIC_GTM_ID set (pass the same value to Playwright). Without one there is no
@@ -44,7 +44,7 @@ test.describe("consent banner", () => {
     await expect(banner(page).getByText(CONSENT.nothing, { exact: true })).toBeVisible();
     await expect(banner(page).getByRole("switch")).toHaveCount(0);
 
-    const hero = await page.locator("#hero").getByRole("button", { name: PRIMARY_CTA.label }).boundingBox();
+    const hero = await page.locator("#hero").getByRole("button", { name: PLATFORM_HERO.primary.label }).boundingBox();
     const card = await banner(page).boundingBox();
     if ((page.viewportSize()?.width ?? 0) >= 1000 && hero && card) {
       expect(hero.x + hero.width <= card.x || hero.y + hero.height <= card.y).toBe(true);
@@ -90,7 +90,7 @@ test.describe("consent banner", () => {
     expect(layer).toContainEqual({ event: "bb_consent", consent_measurement: true, consent_advertising: false });
 
     // Conversions reach Tag Manager once it has started. The main button opens the basket, which is the first step.
-    await page.locator("#hero").getByRole("button", { name: PRIMARY_CTA.label }).click();
+    await page.locator("#hero").getByRole("button", { name: PLATFORM_HERO.primary.label }).click();
     await expect.poll(async () => (await dataLayer(page)).some((entry) => (entry as { event?: string }).event === "basket_open")).toBe(true);
   });
 

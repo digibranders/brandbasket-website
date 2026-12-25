@@ -25,16 +25,16 @@ function logFailure(stage: string, error: unknown): void {
   console.error(`contact: ${stage} failed`, reason);
 }
 
-/** Copies the enquiry into the staff console. A broken platform setting is logged and skipped: the team inbox has it. */
-async function copyToPlatform(lead: ContactInput, request: Request): Promise<void> {
+/** Copies the enquiry into the staff console; true when it was stored there. A broken platform setting is logged and skipped: the team inbox has it. */
+async function copyToPlatform(lead: ContactInput, request: Request): Promise<boolean> {
   let env: PlatformLeadsEnv | null;
   try {
     env = platformLeadsEnv();
   } catch (error) {
     logFailure("platform settings", error);
-    return;
+    return false;
   }
-  if (env !== null) await forwardEnquiry(lead, request, env);
+  return env !== null && (await forwardEnquiry(lead, request, env));
 }
 
 export async function POST(request: Request): Promise<Response> {
@@ -62,7 +62,7 @@ export async function POST(request: Request): Promise<Response> {
   if (!parsed.success) return Response.json({ error: CONTACT_ERRORS.form, fields: z.flattenError(parsed.error).fieldErrors }, { status: 422 });
 
   // Record the lead on the platform first so customer data is never lost if email delivery fails.
-  await copyToPlatform(parsed.data, request);
+  const stored = await copyToPlatform(parsed.data, request);
 
   const mail = buildLeadEmail(parsed.data);
   try {
@@ -76,7 +76,9 @@ export async function POST(request: Request): Promise<Response> {
     });
   } catch (error) {
     logFailure("mail send", error);
-    return sendFailed();
+    // The console may already have it, and then asking the visitor to send it again only makes a second lead.
+    await postEnquiryToTeams(parsed.data);
+    return stored ? Response.json({ ok: true }) : sendFailed();
   }
 
   // The lead is with us now, so a failed confirmation is logged rather than shown to the visitor as a failure.

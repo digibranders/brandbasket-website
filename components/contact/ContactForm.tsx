@@ -15,7 +15,7 @@ import { basket, DEFAULT_BASKET } from "@/lib/basket-store";
 import { CONTACT_MAX, contactSchema, parsePlanParam } from "@/lib/contact-schema";
 import { LEGAL_TEXT_VERSION } from "@/lib/legal-version";
 import { basketPlans, type PlanId, samePick } from "@/lib/pricing";
-import { FORM_TOKEN_FIELD, HONEYPOT_FIELDS, planTokenUse } from "@/lib/security/form-fields";
+import { FORM_TOKEN_FIELD, HONEYPOT_FIELDS, planTokenUse, SEND_TIMEOUT_MS } from "@/lib/security/form-fields";
 
 type Field = "name" | "phone" | "business" | "city" | "email" | "message";
 /** The text fields plus the privacy checkbox: everything that can show an error. */
@@ -153,7 +153,7 @@ export function ContactForm(): ReactElement {
       ...Object.fromEntries(HONEYPOT_FIELDS.map((name) => [name, value(name)])),
     };
     try {
-      const res = await fetch("/api/contact", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      const res = await fetch("/api/contact", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(SEND_TIMEOUT_MS) });
       const result = contactResponse.safeParse(await res.json().catch(() => null));
       if (res.ok && result.success && "ok" in result.data) {
         const sent = submitEvent(plans);

@@ -115,7 +115,11 @@ export function WorkColumns(): ReactElement {
       el.addEventListener("pointercancel", end, on);
     }
 
-    document.addEventListener("visibilitychange", () => (document.hidden ? cancelAnimationFrame(raf) : wake()), on);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) return wake();
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }, on);
     const io = new IntersectionObserver(([entry]) => {
       inView = Boolean(entry?.isIntersecting);
       if (inView) wake();

@@ -9,7 +9,8 @@ interface RevealProps {
 
 /**
  * Fades content up once when it scrolls into view. Elements already on screen at mount, hidden tabs and browsers
- * without IntersectionObserver show immediately, so nothing is ever stuck invisible.
+ * without IntersectionObserver show immediately, so nothing is ever stuck invisible. No threshold either: a share of a block
+ * much taller than the screen (the stacked plan cards on a phone on its side) can never be in view.
  */
 export function Reveal({ children, delay = 0, className = "" }: RevealProps): ReactElement {
   const ref = useRef<HTMLDivElement>(null);
@@ -23,7 +24,7 @@ export function Reveal({ children, delay = 0, className = "" }: RevealProps): Re
       if (!entry?.isIntersecting) return;
       el.dataset.reveal = "done";
       io.disconnect();
-    }, { rootMargin: "0px 0px -80px 0px", threshold: 0.14 });
+    }, { rootMargin: "0px 0px -80px 0px" });
     io.observe(el);
     return () => io.disconnect();
   }, []);

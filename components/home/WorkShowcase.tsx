@@ -269,7 +269,7 @@ export function WorkShowcase(): ReactElement {
                   onKeyDown={(e) => onTabKey(e, i)}
                   className={`group/case grid w-full cursor-pointer gap-1 border-0 border-t border-line bg-transparent pb-4 pt-[18px] text-left font-sans leading-[1.55] text-ink-2 transition-colors duration-300 ease-[var(--ease)] max-[999px]:pt-3 ${i === WORK.cases.length - 1 ? "min-[1000px]:border-b" : ""}`}
                 >
-                  <b className="font-display text-[clamp(22px,2.2vw,30px)] font-medium leading-[1.1] tracking-[-0.03em] text-[color-mix(in_srgb,var(--ink)_45%,transparent)] transition-colors duration-300 ease-[var(--ease)] group-hover/case:text-ink group-aria-selected/case:text-ink">{c.name}</b>
+                  <b className="font-display text-[clamp(22px,2.2vw,30px)] font-medium leading-[1.1] tracking-[-0.03em] text-[color-mix(in_srgb,var(--ink)_65%,transparent)] transition-colors duration-300 ease-[var(--ease)] group-hover/case:text-ink group-aria-selected/case:text-ink">{c.name}</b>
                   <span className="text-sm">{c.category}</span>
                   <span aria-hidden="true" className="mt-2.5 h-0.5 overflow-hidden rounded-[2px] bg-line opacity-0 transition-opacity duration-300 ease-[var(--ease)] group-aria-selected/case:opacity-100">
                     <i data-track={c.id} className="block h-full w-full origin-left bg-rattan [transform:scaleX(0)]" />

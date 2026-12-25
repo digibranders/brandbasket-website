@@ -33,7 +33,7 @@ describe("businessDetails", () => {
   });
 
   it("lists each data processor with a purpose and a location", () => {
-    expect(businessDetails.processors.map((p) => p.name)).toEqual(["Vercel", "Brevo", "Razorpay", "Cloudflare"]);
+    expect(businessDetails.processors.map((p) => p.name)).toEqual(["Vercel", "Hostinger", "Brevo", "Microsoft Teams", "Cal.com", "Zoho", "Razorpay", "Cloudflare"]);
     for (const p of businessDetails.processors) {
       expect(p.purpose.trim()).not.toBe("");
       expect(p.location.trim()).not.toBe("");

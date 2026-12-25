@@ -1,17 +1,18 @@
 // lib/campaign.ts: reads one marketing campaign from the platform (plan 67, section 3.6). Server only: it holds the bearer token.
-// Cached 60 seconds with no tag (the site allows only the `blog` tag). Every failure returns null, so a page never breaks and never invents an offer.
+// Remembered in memory for at most 60 seconds, not in the shared data cache, which hands out an old answer first and refreshes after. Every failure returns null, so a page never breaks and never invents an offer.
 import { z } from "zod";
 import { normaliseCode } from "@/lib/campaign-code";
+import { indiaDay } from "@/lib/campaign-events";
 import type { Currency } from "@/lib/currency";
 import { platformLeadsEnv } from "@/lib/env";
 import type { PlatformLeadsEnv } from "@/lib/platform-leads";
 import type { CampaignTerms } from "@/lib/pricing";
 
-const REVALIDATE_SECONDS = 60;
+const KNOWN_TTL_MS = 60_000;
 const TIMEOUT_MS = 3_000;
-/** Next does not cache a 404, so an unknown code is remembered here: a scanner cannot cause one platform call per request. */
+/** An unknown code is remembered too: a scanner cannot cause one platform call per request. */
 const UNKNOWN_TTL_MS = 30_000;
-const UNKNOWN_MAX = 500;
+const REMEMBERED_MAX = 500;
 
 /** A discount and optional custom monthly maintenance price per currency in whole major units; null when that currency has no offer. */
 const termsSchema = z
@@ -43,14 +44,15 @@ export interface CampaignFetchOptions {
   readonly now?: () => number;
 }
 
-const unknownUntil = new Map<string, number>();
+/** The platform's last answer for a code, or null for a code it does not know. A failure is never kept. */
+const remembered = new Map<string, { readonly campaign: Campaign | null; readonly until: number }>();
 
-function rememberUnknown(key: string, now: number): void {
-  if (unknownUntil.size >= UNKNOWN_MAX) {
-    for (const [stored, until] of unknownUntil) if (until <= now) unknownUntil.delete(stored);
-    if (unknownUntil.size >= UNKNOWN_MAX) unknownUntil.clear();
+function remember(key: string, campaign: Campaign | null, until: number, now: number): void {
+  if (remembered.size >= REMEMBERED_MAX) {
+    for (const [stored, entry] of remembered) if (entry.until <= now) remembered.delete(stored);
+    if (remembered.size >= REMEMBERED_MAX) remembered.clear();
   }
-  unknownUntil.set(key, now + UNKNOWN_TTL_MS);
+  remembered.set(key, { campaign, until });
 }
 
 function platformEnv(): PlatformLeadsEnv | null {
@@ -64,17 +66,18 @@ function platformEnv(): PlatformLeadsEnv | null {
 
 async function readCampaign(key: string, options: CampaignFetchOptions): Promise<Campaign | null> {
   const now = (options.now ?? Date.now)();
-  if ((unknownUntil.get(key) ?? 0) > now) return null;
+  const known = remembered.get(key);
+  if (known !== undefined && known.until > now) return known.campaign;
   const env = options.env === undefined ? platformEnv() : options.env;
   if (env === null) return null;
   try {
     const response = await (options.fetcher ?? fetch)(`${env.url}/api/campaigns/${key}`, {
       headers: { authorization: `Bearer ${env.token}`, accept: "application/json" },
       signal: AbortSignal.timeout(TIMEOUT_MS),
-      next: { revalidate: REVALIDATE_SECONDS },
+      cache: "no-store",
     });
     if (response.status === 404) {
-      rememberUnknown(key, now);
+      remember(key, null, now + UNKNOWN_TTL_MS, now);
       return null;
     }
     if (!response.ok) {
@@ -86,6 +89,7 @@ async function readCampaign(key: string, options: CampaignFetchOptions): Promise
       console.error("campaign: unexpected answer from the platform");
       return null;
     }
+    remember(key, parsed.data, now + KNOWN_TTL_MS, now);
     return parsed.data;
   } catch (error) {
     console.error("campaign: platform unreachable", error instanceof Error ? error.name : "unknown");
@@ -112,7 +116,8 @@ export interface CampaignOffer {
   readonly templates: Campaign["whatsapp"] | null;
 }
 
-/** What the page shows for a campaign read (or not read). Only a live campaign discounts; a paused or ended one still keeps its code. */
-export function campaignOffer(campaign: Campaign | null, urlCode: string | null, currency: Currency): CampaignOffer {
-  return { terms: campaign?.state === "live" ? campaign.terms[currency] : null, code: campaign?.code ?? urlCode, templates: campaign?.whatsapp ?? null };
+/** What the page shows for a campaign read (or not read). Only a live campaign discounts, through its last day in India; a paused or ended one still keeps its code. */
+export function campaignOffer(campaign: Campaign | null, urlCode: string | null, currency: Currency, now: Date = new Date()): CampaignOffer {
+  const live = campaign?.state === "live" && (campaign.endsOn === null || campaign.endsOn >= indiaDay(now));
+  return { terms: live ? campaign.terms[currency] : null, code: campaign?.code ?? urlCode, templates: campaign?.whatsapp ?? null };
 }

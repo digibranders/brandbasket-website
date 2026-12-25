@@ -1,6 +1,6 @@
 // lib/campaign-events.ts: sends one campaign count to the platform (plan 67, section 3.6). Server only: it holds the bearer token.
 import { createHmac } from "node:crypto";
-import { userAgent } from "next/server";
+import { isBotAgent } from "@/lib/bots";
 import { platformLeadsEnv } from "@/lib/env";
 import type { PlatformLeadsEnv } from "@/lib/platform-leads";
 
@@ -21,7 +21,8 @@ function clientIpFrom(headers: Pick<Headers, "get">): string {
   return headers.get("x-real-ip")?.trim() ?? "";
 }
 
-function indiaDay(now: Date): string {
+/** The calendar day in India, as YYYY-MM-DD. */
+export function indiaDay(now: Date): string {
   return new Date(now.getTime() + INDIA_OFFSET_MS).toISOString().slice(0, 10);
 }
 
@@ -49,7 +50,7 @@ export function campaignVisitorHash({
 
 /** A person's own page view: not a crawler, and not a prefetch the browser made before anyone looked. */
 export function isCountableVisit(headers: Headers): boolean {
-  if (userAgent({ headers }).isBot) return false;
+  if (isBotAgent(headers)) return false;
   return headers.get("sec-purpose")?.includes("prefetch") !== true && headers.get("purpose") !== "prefetch" && headers.get("next-router-prefetch") === null;
 }
 

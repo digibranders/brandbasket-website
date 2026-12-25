@@ -31,6 +31,8 @@ export function ConsentBanner(): ReactElement | null {
   const [view, setView] = useState<View>("first");
   const [draft, setDraft] = useState<ConsentChoice>(NO_CONSENT);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  /** The Cookie settings link that opened the choices, to give focus back to. */
+  const openerRef = useRef<HTMLElement | null>(null);
   const headingId = useId();
 
   const offered = TOOLS.filter((vendor) => !(gpc && PURPOSE_OF[vendor] === "advertising"));
@@ -43,9 +45,10 @@ export function ConsentBanner(): ReactElement | null {
   // The footer link falls back to the privacy policy's Cookies section; with the banner mounted it reopens the choices.
   useEffect(() => {
     const onClick = (event: MouseEvent): void => {
-      const link = event.target instanceof Element ? event.target.closest(`a[href="${COOKIE_SETTINGS_HREF}"]`) : null;
+      const link = event.target instanceof Element ? event.target.closest<HTMLElement>(`a[href="${COOKIE_SETTINGS_HREF}"]`) : null;
       if (!link) return;
       event.preventDefault();
+      openerRef.current = link;
       setDraft(readConsent() ?? NO_CONSENT);
       setView("choices");
       setReopened(true);
@@ -67,6 +70,7 @@ export function ConsentBanner(): ReactElement | null {
     saveConsent(choice);
     setReopened(false);
     setView("first");
+    openerRef.current?.focus();
     if (gone.length > 0) {
       clearTrackingCookies(gone);
       // Tags already running cannot be unloaded; a fresh page starts with only what is still allowed.

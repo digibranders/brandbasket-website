@@ -106,8 +106,8 @@ export function withdrawn(before: ConsentChoice | null, after: ConsentChoice): P
   return before ? PURPOSE_ORDER.filter((purpose) => before[purpose] && !after[purpose]) : [];
 }
 
-// First-party cookie name prefixes: GA4 _ga and _ga_<id>; Clarity _clck and _clsk; Google Ads _gcl_*; Meta _fbp and _fbc.
-const TRACKING_COOKIES: Readonly<Record<Purpose, readonly string[]>> = { measurement: ["_ga", "_clck", "_clsk"], advertising: ["_gcl_", "_fbp", "_fbc"] };
+// First-party cookie name prefixes: GA4 _ga and _ga_<id>; Clarity _clck and _clsk; Google Ads _gcl_*; Meta _fbp, _fbc and _fbi.
+const TRACKING_COOKIES: Readonly<Record<Purpose, readonly string[]>> = { measurement: ["_ga", "_clck", "_clsk"], advertising: ["_gcl_", "_fbp", "_fbc", "_fbi"] };
 
 export function cookiesToClear(names: readonly string[], purposes: readonly Purpose[]): string[] {
   const prefixes = purposes.flatMap((purpose) => TRACKING_COOKIES[purpose]);

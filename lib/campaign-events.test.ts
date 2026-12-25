@@ -35,6 +35,7 @@ describe("isCountableVisit", () => {
 
   it("counts nothing for a bot or a prefetch", () => {
     expect(isCountableVisit(new Headers({ "user-agent": "Googlebot/2.1 (+http://www.google.com/bot.html)" }))).toBe(false);
+    expect(isCountableVisit(new Headers({ "user-agent": "PerplexityBot/1.0" }))).toBe(false);
     expect(isCountableVisit(new Headers({ "user-agent": BROWSER, "sec-purpose": "prefetch" }))).toBe(false);
     expect(isCountableVisit(new Headers({ "user-agent": BROWSER, "sec-purpose": "prefetch;anonymous-client-ip" }))).toBe(false);
     expect(isCountableVisit(new Headers({ "user-agent": BROWSER, purpose: "prefetch" }))).toBe(false);

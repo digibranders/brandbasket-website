@@ -21,7 +21,7 @@ const TOOL_NOTICE: Readonly<Record<VendorId, string>> = {
   ga4: "Measurement: Google Analytics counts visits and where they come from, so we know which pages help. Its cookies (_ga) last up to 2 years, and Google keeps the data for 14 months.",
   clarity: "Measurement: Microsoft Clarity records how visitors scroll and click, with anything you type hidden, so we can see where a page confuses people. Its cookies (_clck, _clsk) last up to 1 year.",
   googleAds: "Advertising: Google Ads tells us when a visitor from our ads gets in touch, and Google may use this to show you our ads elsewhere. Its cookie (_gcl_au) lasts 90 days.",
-  metaPixel: "Advertising: Meta Pixel tells us when a visitor from our Facebook or Instagram ads gets in touch, and Meta may use this to show you our ads elsewhere. Its cookie (_fbp) lasts 90 days.",
+  metaPixel: "Advertising: Meta Pixel tells us when a visitor from our Facebook or Instagram ads gets in touch, and Meta may use this to show you our ads elsewhere. Its cookies (_fbp, _fbc, _fbi) last 90 days.",
 };
 const cookieParagraphs: string[] = tagged
   ? [
@@ -35,7 +35,7 @@ const cookieParagraphs: string[] = tagged
 
 export const privacyPolicy: LegalDocument = {
   title: "Privacy policy",
-  updated: "October 2026",
+  updated: "December 2026",
   version: LEGAL_TEXT_VERSION,
   intro: `${tradeName} is a brand of ${legalName}, which is responsible for the personal data described here. This policy explains what we collect when you use this website or become a client, why we use it, who we share it with, how long we keep it and the rights you have under the Digital Personal Data Protection Act, 2023.`,
   sections: [
@@ -52,10 +52,12 @@ export const privacyPolicy: LegalDocument = {
       requiredBy: ["DPDP Act s.5 and Rule 3(1)(a)"],
       paragraphs: [
         "When you send the form on our Contact page, we collect your name, phone number, business name, and, if you add them, your city, email address and message, with the plans you picked. We also record which version of this policy the form showed you and that you agreed to it.",
+        "When you start a plan from our website landing page, we collect your name, mobile number and email address. When you book a planning call, we collect your name, email address, time zone, the time you pick and whether you would record a video testimonial.",
+        "If you came to our landing page from an ad or a campaign link, we keep the campaign name, the ad click ID in the address, the page you landed on and the website you came from with your details. We add Google and Meta cookie identifiers only if you allowed those cookies.",
         "To stop spam, we briefly use your IP address to limit how often a form can be sent from one place. We don't store it with your message.",
         "If you message us on WhatsApp, call us or email us, we receive your name, number or address and whatever you send. WhatsApp is run by Meta, so a WhatsApp conversation is also covered by WhatsApp's own terms and privacy policy.",
         "When you become a client, we hold your account and billing details, your GSTIN if you give one, and what we need to run your services: your website content, and access to your Google Business Profile, domain and ad accounts.",
-        "We count visits to this website in aggregate, without cookies and without identifying you.",
+        "We count visits to this website in aggregate, without cookies and without identifying you. For campaign links, we count unique visits with a code made from your IP address and browser. The code changes every day, and we don't keep the address it was made from.",
         ...(tagged ? [`If you allow it, ${companies} also collect the cookie identifiers and visit details described under Cookies.`] : []),
       ],
     },

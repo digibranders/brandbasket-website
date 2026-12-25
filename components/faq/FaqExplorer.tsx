@@ -91,7 +91,12 @@ export function FaqExplorer({ topics, copy, quick, chipLabels, aside }: FaqExplo
 
   const goTo = useCallback(
     (hash: string) => {
-      const id = decodeURIComponent(hash.replace(/^#/, ""));
+      let id: string;
+      try {
+        id = decodeURIComponent(hash.replace(/^#/, ""));
+      } catch {
+        return; // A cut-off or mistyped address, such as #%E0.
+      }
       const topic = id.startsWith("t-") ? topics.find((candidate) => `t-${candidate.slug}` === id) : topics.find((candidate) => candidate.groups.some((group) => group.questions.some((question) => `q-${question.id}` === id)));
       if (topic === undefined) return;
       pending.current = id.startsWith("q-") ? id : null;
@@ -175,7 +180,7 @@ export function FaqExplorer({ topics, copy, quick, chipLabels, aside }: FaqExplo
                   if (event.key === "Escape") setQuery("");
                 }}
                 placeholder={copy.searchPlaceholder}
-                className="h-12 w-full rounded-full border border-line bg-surface pl-12 pr-24 text-base text-ink transition-colors duration-300 placeholder:text-ink-2 hover:border-ink-2 focus-visible:border-ink focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
+                className="h-12 w-full rounded-full border border-line bg-surface pl-12 pr-24 text-base text-ink transition-colors duration-300 placeholder:text-ink-2 hover:border-ink-2 focus-visible:border-ink [&::-webkit-search-cancel-button]:hidden"
               />
               {query === "" ? (
                 <kbd aria-hidden="true" className="absolute right-[18px] top-1/2 hidden -translate-y-1/2 rounded-md bg-sunken px-2 py-px font-mono text-xs text-ink-2 min-[720px]:block">/</kbd>
@@ -196,7 +201,7 @@ export function FaqExplorer({ topics, copy, quick, chipLabels, aside }: FaqExplo
             <ul className="mt-5 flex flex-wrap gap-2">
               {quick.map((item) => (
                 <li key={item.id}>
-                  <a href={`#q-${item.id}`} className="block rounded-full border border-line bg-surface px-4 py-2 text-[14.5px] font-medium transition-[background-color,transform] duration-500 ease-[var(--ease)] hover:-translate-y-px hover:bg-rattan-wash focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rattan-ink">
+                  <a href={`#q-${item.id}`} onClick={() => goTo(`#q-${item.id}`)} className="block rounded-full border border-line bg-surface px-4 py-2 text-[14.5px] font-medium transition-[background-color,transform] duration-500 ease-[var(--ease)] hover:-translate-y-px hover:bg-rattan-wash focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rattan-ink">
                     {item.label}
                   </a>
                 </li>
@@ -243,12 +248,10 @@ export function FaqExplorer({ topics, copy, quick, chipLabels, aside }: FaqExplo
           </nav>
 
           <div className="min-w-0">
-            {searching ? (
-              <p role="status" className="mb-7 font-display text-[clamp(24px,2.6vw,34px)] font-medium tracking-[-0.035em]">
-                {hits === 0 ? "" : `${hits} ${hits === 1 ? "answer" : "answers"} for `}
-                {hits === 0 ? null : <span className="text-rattan-ink">“{query.trim()}”</span>}
-              </p>
-            ) : null}
+            {/* Always in the page, so a screen reader hears each change, "no answer" included. */}
+            <p role="status" className={searching && hits > 0 ? "mb-7 font-display text-[clamp(24px,2.6vw,34px)] font-medium tracking-[-0.035em]" : "sr-only"}>
+              {!searching ? null : hits === 0 ? copy.emptyHeading : <>{`${hits} ${hits === 1 ? "answer" : "answers"} for `}<span className="text-rattan-ink">“{query.trim()}”</span></>}
+            </p>
             {searching && hits === 0 ? (
               <div className="max-w-[52ch] pb-6">
                 <h2 className="font-display text-[clamp(26px,3vw,38px)] font-normal leading-[1.1] tracking-[-0.04em]">{copy.emptyHeading}</h2>

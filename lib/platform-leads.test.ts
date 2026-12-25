@@ -42,9 +42,9 @@ describe("forwardEnquiry", () => {
 
   it("never throws, and logs no personal field, when the platform refuses or cannot be reached", async () => {
     fetchMock.mockResolvedValueOnce(new Response("no", { status: 500 }));
-    await expect(forwardEnquiry(LEAD, visit(null), ENV)).resolves.toBeUndefined();
+    await expect(forwardEnquiry(LEAD, visit(null), ENV)).resolves.toBe(false);
     fetchMock.mockRejectedValueOnce(new TypeError("fetch failed"));
-    await expect(forwardEnquiry(LEAD, visit(null), ENV)).resolves.toBeUndefined();
+    await expect(forwardEnquiry(LEAD, visit(null), ENV)).resolves.toBe(false);
     expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain("asha@example.in");
   });
 });

@@ -33,6 +33,13 @@ describe("cmsGet", () => {
     expect(fetcher).toHaveBeenCalledTimes(4);
   });
 
+  it("tries again when the connection drops halfway through the answer", async () => {
+    const cut = { ok: true, status: 200, json: async () => Promise.reject(new TypeError("terminated")) } as unknown as Response;
+    const fetcher = vi.fn().mockResolvedValueOnce(cut).mockResolvedValueOnce(reply(200));
+    await expect(get(fetcher as unknown as typeof fetch)).resolves.toMatchObject({ ok: true });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
   it("throws, never says not found, when the CMS stays down", async () => {
     const fetcher = vi.fn(async () => reply(503));
     sleep.mockClear();

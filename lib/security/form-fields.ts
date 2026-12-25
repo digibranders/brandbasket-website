@@ -11,6 +11,8 @@ export const FORM_TOKEN_FIELD = "formToken";
  * users are not false-flagged; the signed token and decoy fields are the primary defences.
  */
 export const MIN_FILL_MS = 1_500;
+/** How long a form waits for the server before it says the send failed. Longer than the server's own calls, so it only cuts off a dead connection. */
+export const SEND_TIMEOUT_MS = 30_000;
 /** Token lifetime. Older means stale or replayed. */
 export const MAX_TOKEN_AGE_MS = 2 * 60 * 60 * 1_000;
 

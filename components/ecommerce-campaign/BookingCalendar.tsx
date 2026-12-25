@@ -3,11 +3,12 @@
 import { CalendarDots } from "@phosphor-icons/react";
 import { type FormEvent, type ReactElement, useEffect, useRef, useState } from "react";
 import { useFormToken } from "@/components/start/use-form-token";
-import { FORM_TOKEN_FIELD, HONEYPOT_FIELDS } from "@/lib/security/form-fields";
+import { START_ERRORS } from "@/content/start";
+import { FORM_TOKEN_FIELD, HONEYPOT_FIELDS, SEND_TIMEOUT_MS } from "@/lib/security/form-fields";
 import { ArrowSubmitButton } from "@/components/ui/ArrowButton";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import type { CampaignSource } from "@/content/ecommerce-campaign";
-import { availability, bookingConfirmation, ECOMMERCE_BOOKING_API } from "@/lib/ecommerce-booking";
+import { attendee, availability, bookingConfirmation, ECOMMERCE_BOOKING_API } from "@/lib/ecommerce-booking";
 import { calendarDate, calendarMonth, dateOf } from "@/lib/ecommerce-booking-calendar";
 import { BookingMonth } from "./BookingMonth";
 
@@ -35,6 +36,9 @@ export default function BookingCalendar({ source, campaign, testimonialOptIn, me
   const [attempt, setAttempt] = useState(0);
   const [month, setMonth] = useState<string | null>(null);
   const [choice, setChoice] = useState<{ readonly date: string; readonly start: string | null } | null>(null);
+  // Kept here, not in the inputs: the form unmounts whenever another day is picked or a time turns out to be taken.
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
@@ -75,6 +79,15 @@ export default function BookingCalendar({ source, campaign, testimonialOptIn, me
     event.preventDefault();
     const start = choice?.start;
     if (!start || submitLock.current) return;
+    // The browser lets through what the server refuses: a name of spaces, an address with no dot.
+    if (!attendee.name.safeParse(name).success) {
+      setError(START_ERRORS.name);
+      return;
+    }
+    if (!attendee.email.safeParse(email).success) {
+      setError(START_ERRORS.email);
+      return;
+    }
     const form = new FormData(event.currentTarget);
     submitLock.current = true;
     setSubmitting(true);
@@ -89,8 +102,8 @@ export default function BookingCalendar({ source, campaign, testimonialOptIn, me
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: form.get("name"),
-          email: form.get("email"),
+          name,
+          email,
           start,
           timeZone,
           source,
@@ -99,6 +112,7 @@ export default function BookingCalendar({ source, campaign, testimonialOptIn, me
           [FORM_TOKEN_FIELD]: token,
           ...Object.fromEntries(HONEYPOT_FIELDS.map((field) => [field, form.get(field)])),
         }),
+        signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
       });
       if (response.status === 409) {
         setError("That time was just taken. Choose another time below.");
@@ -107,6 +121,7 @@ export default function BookingCalendar({ source, campaign, testimonialOptIn, me
         setError("There have been several booking attempts. Please wait a few minutes or contact us on WhatsApp.");
       } else if (response.ok) {
         setConfirmation(bookingConfirmation.parse(await response.json()));
+        heading.current?.focus();
       } else {
         setError("We couldn’t confirm this booking. Check your email for an invitation before trying again, or contact us on WhatsApp.");
       }
@@ -174,8 +189,8 @@ export default function BookingCalendar({ source, campaign, testimonialOptIn, me
                   {choice?.start && (
                     <form className="store-campaign-attendee" onSubmit={(event) => { void submit(event); }}>
                       <p><strong>{fullTime.format(new Date(choice.start))}</strong></p>
-                      <label>Your name<input name="name" autoComplete="name" required maxLength={100} disabled={submitting} /></label>
-                      <label>Email address<input name="email" type="email" autoComplete="email" required maxLength={254} disabled={submitting} /></label>
+                      <label>Your name<input name="name" value={name} onChange={(change) => setName(change.target.value)} autoComplete="name" required maxLength={100} disabled={submitting} /></label>
+                      <label>Email address<input name="email" type="email" value={email} onChange={(change) => setEmail(change.target.value)} autoComplete="email" required maxLength={254} disabled={submitting} /></label>
                       <div className="sr-only" aria-hidden="true">
                         {HONEYPOT_FIELDS.map((name) => <input key={name} name={name} tabIndex={-1} autoComplete="off" />)}
                       </div>

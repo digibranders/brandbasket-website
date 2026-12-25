@@ -6,6 +6,9 @@ test("missing pages return 404 and offer immediate home navigation", async ({ pa
   const response = await page.goto("/this-page-slipped-out");
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(ERROR_STATES["not-found"].title);
+  // The browser applies the page's own metadata after load, so wait for that before reading the title.
+  await page.waitForLoadState("networkidle");
+  await expect(page).toHaveTitle(`${ERROR_STATES["not-found"].label} | Brandbasket`);
   await page.getByRole("link", { name: ERROR_UI.home, exact: true }).click();
   await expect(page).toHaveURL("/");
 });
@@ -56,9 +59,9 @@ test("the artwork can pause and resume motion without a visible replay control",
   await page.goto("/error-preview");
   await page.getByRole("button", { name: "Pause animation", exact: true }).click();
   const resume = page.getByRole("button", { name: "Resume animation", exact: true });
-  await expect(resume).toHaveAttribute("aria-pressed", "true");
+  await expect(resume).toBeVisible();
   expect(await page.locator(".error-scene").evaluate((element) => element.getAnimations({ subtree: true }).every((animation) => animation.playState === "paused"))).toBe(true);
   await resume.focus();
   await page.keyboard.press("Space");
-  await expect(page.getByRole("button", { name: "Pause animation", exact: true })).toHaveAttribute("aria-pressed", "false");
+  await expect(page.getByRole("button", { name: "Pause animation", exact: true })).toBeVisible();
 });

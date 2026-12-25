@@ -8,6 +8,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { getPost } from "@/lib/cms/blog";
 import { blogPostingJsonLd, breadcrumbJsonLd, personJsonLd } from "@/lib/seo/jsonld";
 import { postMetadata } from "@/lib/seo/blog";
+import { NOT_FOUND_METADATA } from "@/lib/seo/metadata";
 
 interface Props {
   readonly params: Promise<{ readonly slug: string }>;
@@ -15,7 +16,7 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const found = await getPost((await params).slug);
-  return found === null || "redirect" in found ? {} : postMetadata(found.post);
+  return found === null || "redirect" in found ? NOT_FOUND_METADATA : postMetadata(found.post);
 }
 
 export default async function PostPage({ params }: Props): Promise<ReactElement> {

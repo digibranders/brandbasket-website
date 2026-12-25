@@ -161,6 +161,27 @@ describe("POST /api/contact", () => {
     expect((await POST(post({ ...LEAD, formToken }))).status).toBe(502);
   });
 
+  it("says the message arrived, and still tells Teams, when the platform has the lead but the mail fails", async () => {
+    const teams = "https://prod-12.centralindia.logic.azure.com/workflows/abc";
+    fetchMock.mockImplementation(async (target) => new Response("{}", { status: String(target).includes("api.brevo.com") ? 402 : 201 }));
+    const { POST, token } = await load({ ...ENV, PLATFORM_LEADS_URL: "https://app.example.test", LEADS_API_TOKEN: "t".repeat(32), TEAMS_ENQUIRIES_WEBHOOK_URL: teams });
+    const formToken = token();
+    vi.setSystemTime(T0.getTime() + 5_000);
+    const res = await POST(post({ ...LEAD, formToken }));
+    expect(res.status).toBe(200);
+    expect(fetchMock.mock.calls.map(([target]) => String(target))).toContain(teams);
+  });
+
+  it("tells Teams even when nothing else took the lead, and does not claim it arrived", async () => {
+    const teams = "https://prod-12.centralindia.logic.azure.com/workflows/abc";
+    fetchMock.mockImplementation(async (target) => new Response("{}", { status: String(target) === teams ? 202 : 503 }));
+    const { POST, token } = await load({ ...ENV, PLATFORM_LEADS_URL: "https://app.example.test", LEADS_API_TOKEN: "t".repeat(32), TEAMS_ENQUIRIES_WEBHOOK_URL: teams });
+    const formToken = token();
+    vi.setSystemTime(T0.getTime() + 5_000);
+    expect((await POST(post({ ...LEAD, formToken }))).status).toBe(502);
+    expect(fetchMock.mock.calls.map(([target]) => String(target))).toContain(teams);
+  });
+
   it("copies a valid lead to the platform before sending emails, when the platform is set", async () => {
     fetchMock.mockResolvedValue(new Response("{}", { status: 201 }));
     const { POST, token } = await load({ ...ENV, PLATFORM_LEADS_URL: "https://app.example.test", LEADS_API_TOKEN: "t".repeat(32) });

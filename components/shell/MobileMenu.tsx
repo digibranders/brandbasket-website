@@ -68,7 +68,7 @@ export function MobileMenu(): ReactElement {
             type="button"
             data-basket-trigger
             aria-haspopup="dialog"
-            onClick={() => { setOpen(false); basketPanel.open("nav", null); }}
+            onClick={() => { setOpen(false); basketPanel.open("nav", toggleRef.current); }}
             {...trackAttrs("basket_open", "menu")}
             className="mx-[clamp(18px,4vw,56px)] my-5 cursor-pointer rounded-full bg-action px-5 py-3.5 text-center font-semibold text-action-ink"
           >{BASKET_COPY.startPlan}</button>

@@ -18,7 +18,7 @@ import { ECOMMERCE_CLOSING, ECOMMERCE_HERO, ECOMMERCE_LABEL, ECOMMERCE_PATH, ECO
 import { websiteOfferFor } from "@/content/home";
 import { type Currency, formatMoney } from "@/lib/currency";
 import { planPrice, siteBuildPrice } from "@/lib/pricing";
-import { breadcrumbJsonLd, ecommerceServiceJsonLd, faqJsonLd } from "@/lib/seo/jsonld";
+import { breadcrumbJsonLd, ecommerceServiceJsonLd } from "@/lib/seo/jsonld";
 import { signupHref } from "@/lib/signup";
 import { EcommerceClosing, EcommerceDashboard, EcommerceLaunch, EcommerceLedger, EcommerceLimits, EcommerceModules } from "./EcommerceSections";
 import { EcommerceStorePreview } from "./EcommerceStorePreview";
@@ -90,7 +90,6 @@ export function EcommercePage({ currency }: { readonly currency: Currency }): Re
         <WhatsAppButton location="ecommerce_footer" tone="inverse" short={CLOSING_COPY.whatsappShort} />
       </EcommerceClosing>
       <JsonLd data={ecommerceServiceJsonLd(currency)} />
-      <JsonLd data={faqJsonLd(faqItems)} />
       <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: ECOMMERCE_LABEL, path: ECOMMERCE_PATH }])} />
     </div>
   );

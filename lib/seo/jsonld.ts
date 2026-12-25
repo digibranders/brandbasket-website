@@ -49,7 +49,7 @@ export function organizationJsonLd(): OrganizationLd {
     telephone: businessDetails.phone,
     taxID: businessDetails.gstNumber,
     foundingDate: String(businessDetails.foundingYear),
-    description: "Brandbasket builds websites for local businesses in India, then runs the website, Google profile, ads and local search for a monthly fee.",
+    description: "Brandbasket builds websites and online stores for local businesses in India, then runs the website and social media for a monthly fee.",
     contactPoint: { "@type": "ContactPoint", contactType: "customer support", telephone: businessDetails.phone, email: businessDetails.email, areaServed: "IN", availableLanguage: "English" },
     address: {
       "@type": "PostalAddress",
@@ -127,7 +127,7 @@ export function planOffersJsonLd(currency: Currency): ServiceLd {
   return {
     "@context": "https://schema.org",
     "@type": "Service",
-    name: "Website, Google and local search management for local businesses",
+    name: "Website and social media management for local businesses",
     provider: { "@id": ORGANIZATION_ID },
     areaServed: { "@type": "Country", name: "India" },
     hasOfferCatalog: {

@@ -23,17 +23,21 @@ export interface RouteMeta {
 }
 
 const { legalName, tradeName, postalAddress } = businessDetails;
-const UPDATED = "2026-10-31";
 const LEGAL_UPDATED = "2026-10-28";
-const SERVICES_UPDATED = "2026-10-26";
-const GUIDES_UPDATED = "2026-10-28";
+/** The build fee and base prices went into the terms and the refund policy on this day (lib/legal-version.ts). */
+const FEES_UPDATED = "2026-11-30";
+const SERVICES_UPDATED = "2026-11-17";
+const GLOSSARY_UPDATED = "2026-12-05";
+/** The one-time build price reached the guides, and the privacy and shipping policies changed, on this day. */
+const GUIDES_UPDATED = "2026-12-26";
+const PRIVACY_UPDATED = "2026-12-26";
 
 /** The home page's entry. Titles and descriptions never carry a price, so one entry serves both currencies. */
 export const HOME_ROUTE: RouteMeta = {
   path: "/",
   title: `Website, Social Media and Ads, Managed with AI | ${tradeName}`,
   description: "A professional website for your local business, built for you and live in 7 working days. We host, secure and update it for you every month.",
-  updated: UPDATED,
+  updated: "2026-12-05",
   priority: 1,
 };
 
@@ -42,7 +46,7 @@ export const PRICING_ROUTE: RouteMeta = {
   path: "/pricing",
   title: `Pricing: Website, Social Media and Ads Plans | ${tradeName}`,
   description: `Your website is built for you. Choose ${PLANS.website.name}, ${PLANS.social.name} or ${PLANS.ads.name}, on their own or together, and pay month to month.`,
-  updated: UPDATED,
+  updated: "2026-12-26",
   priority: 0.9,
 };
 
@@ -50,19 +54,19 @@ export const PRICING_ROUTE: RouteMeta = {
 export const ROUTES = {
   home: HOME_ROUTE,
   pricing: PRICING_ROUTE,
-  ecommerce: { path: ECOMMERCE_PATH, title: ECOMMERCE_TITLE, description: ECOMMERCE_DESCRIPTION, updated: "2026-11-28", priority: 0.8 },
+  ecommerce: { path: ECOMMERCE_PATH, title: ECOMMERCE_TITLE, description: ECOMMERCE_DESCRIPTION, updated: "2026-12-05", priority: 0.8 },
   contact: {
     path: "/contact",
     title: `Contact ${tradeName}: Talk to Our Team`,
     description: `Talk to ${tradeName} about a website built for your local business, a monthly plan or the site you already have. WhatsApp, call, email or send a message.`,
-    updated: UPDATED,
+    updated: "2026-12-26",
     priority: 0.7,
   },
   faq: {
     path: "/faq",
     title: `Questions about your website plan | ${tradeName}`,
     description: `Answers on price, delivery, ownership, edits, SEO and cancelling for the ${PLANS.website.name} plan. Search all the questions or pick a topic.`,
-    updated: "2026-11-24",
+    updated: "2026-12-26",
     priority: 0.8,
   },
   start: {
@@ -78,49 +82,49 @@ export const ROUTES = {
     path: "/blog",
     title: `Blog: guides for local businesses | ${tradeName}`,
     description: `Guides on websites, Google, social and AI search for local businesses, written by the team that runs them for our clients.`,
-    updated: UPDATED,
+    updated: "2026-10-31",
     priority: 0.8,
   },
   about: {
     path: "/about",
     title: `About ${tradeName}: Digital Services for Local Business`,
     description: `${tradeName} is a brand of ${legalName}, ${postalAddress.locality}. We build websites for local businesses, then run them for you every month.`,
-    updated: UPDATED,
+    updated: "2026-12-05",
     priority: 0.6,
   },
   privacy: {
     path: "/privacy",
     title: `${privacyPolicy.title} | ${tradeName}`,
     description: `How ${tradeName}, a brand of ${legalName}, collects, uses and protects personal data under the DPDP Act 2023 of India.`,
-    updated: LEGAL_UPDATED,
+    updated: PRIVACY_UPDATED,
     priority: 0.3,
   },
   terms: {
     path: "/terms",
     title: `${termsOfService.title} | ${tradeName}`,
     description: `The terms for the ${tradeName} website build and monthly plans: fees, GST, ownership, cancellation, liability and governing law.`,
-    updated: LEGAL_UPDATED,
+    updated: FEES_UPDATED,
     priority: 0.3,
   },
   refund: {
     path: "/refund",
     title: `${refundPolicy.title} | ${tradeName}`,
     description: `How ${tradeName} bills its monthly plans, how to cancel, when we refund a payment and how long a refund takes to reach your bank.`,
-    updated: LEGAL_UPDATED,
+    updated: FEES_UPDATED,
     priority: 0.3,
   },
   shipping: {
     path: "/shipping",
     title: `${shippingPolicy.title} | ${tradeName}`,
     description: `${tradeName} sells digital services and ships nothing physical. How and when your website and monthly services are delivered online.`,
-    updated: LEGAL_UPDATED,
+    updated: PRIVACY_UPDATED,
     priority: 0.3,
   },
   glossary: {
     path: "/glossary",
     title: GLOSSARY.metaTitle,
     description: GLOSSARY.metaDescription,
-    updated: GUIDES_UPDATED,
+    updated: GLOSSARY_UPDATED,
     priority: 0.5,
   },
   notice: {
@@ -135,7 +139,7 @@ export const ROUTES = {
 
 /** The registry entry of one service page (content/services.ts holds its title and description). */
 export function serviceRoute(page: ServicePageContent): RouteMeta {
-  return { path: page.path, title: page.metaTitle, description: page.metaDescription, updated: page.id === "website" ? "2026-11-28" : SERVICES_UPDATED, priority: 0.8 };
+  return { path: page.path, title: page.metaTitle, description: page.metaDescription, updated: page.id === "website" ? "2026-12-05" : SERVICES_UPDATED, priority: 0.8 };
 }
 
 /** The registry entry of one guide or comparison page (content/guides.ts holds its title and description). */

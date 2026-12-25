@@ -25,8 +25,10 @@ export interface Mobile {
 /** An Indian mobile (ten digits starting 6 to 9, with or without +91, 91 or 0 in front) or an international number written with its + and country code. Null for anything else. */
 export function readMobile(value: string): Mobile | null {
   const compact = value.replace(/[\s-]/g, "");
-  const ten = compact.replace(/^(\+91|91|0)(?=\d{10}$)/, "");
+  const ten = compact.replace(/^(\+910?|91|0)(?=\d{10}$)/, "");
   if (/^[6-9]\d{9}$/.test(ten)) return { e164: `+91${ten}`, indian: ten };
+  // A +91 number that is not a mobile is a typing mistake, never an international number.
+  if (compact.startsWith("+91")) return null;
   return /^\+\d{8,14}$/.test(compact) ? { e164: compact, indian: "" } : null;
 }
 

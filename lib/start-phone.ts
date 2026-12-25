@@ -4,13 +4,15 @@ import { readMobile } from "./start-schema";
 
 /**
  * The number as the form sends it: the chosen dial code, a space and the digits typed. A number typed with its own "+code"
- * wins over the dropdown. A leading 0 (the trunk prefix) is dropped, and for India so is a typed "91".
+ * wins over the dropdown. A leading 0 (the trunk prefix) is dropped, and so is the country code typed again ("91" for India, "1" for the US and Canada).
  */
 export function composePhone(dial: string, typed: string): string {
   const text = typed.trim();
   if (text.startsWith("+")) return text.replace(/[^\d+]/g, "");
   let digits = text.replace(/\D/g, "");
   if (dial === "+91" && /^91\d{10}$/.test(digits)) digits = digits.slice(2);
+  // The US and Canada: no area code starts with 1, so an eleventh digit in front is the country code typed again.
+  if (dial === "+1" && /^1\d{10}$/.test(digits)) digits = digits.slice(1);
   digits = digits.replace(/^0+/, "");
   return digits === "" ? "" : `${dial} ${digits}`;
 }

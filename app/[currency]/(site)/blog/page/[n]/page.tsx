@@ -6,6 +6,7 @@ import type { ReactElement } from "react";
 import { BlogListing } from "@/components/blog/BlogListing";
 import { pageNumber } from "@/lib/blog/format";
 import { listingMetadata } from "@/lib/seo/blog";
+import { NOT_FOUND_METADATA } from "@/lib/seo/metadata";
 
 interface Props {
   readonly params: Promise<{ readonly n: string }>;
@@ -13,7 +14,7 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = pageNumber((await params).n);
-  return page === null || page === 1 ? {} : listingMetadata(page);
+  return page === null || page === 1 ? NOT_FOUND_METADATA : listingMetadata(page);
 }
 
 export default async function BlogPageN({ params }: Props): Promise<ReactElement> {

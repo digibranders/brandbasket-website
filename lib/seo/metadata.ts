@@ -1,5 +1,6 @@
 // lib/seo/metadata.ts
 import type { Metadata } from "next";
+import { NOT_FOUND_COPY } from "@/content/errors";
 import { isProductionSite, siteConfig } from "@/lib/site-config";
 import type { RouteMeta } from "./routes";
 
@@ -62,3 +63,6 @@ export function pageMetadata(
     ...(noindex ? { robots: { index: false, follow: isProductionSite() } } : {}),
   };
 }
+
+/** Every 404. A page that calls notFound() needs it as well as not-found.tsx: the server uses the latter, but the browser then applies the page's own title. */
+export const NOT_FOUND_METADATA: Metadata = { title: NOT_FOUND_COPY.metaTitle, robots: { index: false } };

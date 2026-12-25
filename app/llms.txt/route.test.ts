@@ -17,8 +17,15 @@ describe("GET /llms.txt", () => {
     expect(body).toContain("Website Management: ₹4,999 a month, GST included");
     expect(body).toContain("Social Media Management: ₹4,999 a month, GST included");
     expect(body).toContain("Paid Ads Management: ₹4,999 a month, GST included");
-    expect(body).toContain("- Offers: none. Every plan costs the same and is billed at its own price");
+    expect(body).toContain("- Offers: none. Every plan is billed at its own price\n");
+    expect(body).not.toContain("costs the same");
     expect(body).not.toContain("chosen at sign-up");
+  });
+
+  it("says a paused plan is not on sale, wherever the plan is named", async () => {
+    const lines = (await (await GET()).text()).split("\n").filter((line) => line.startsWith("- Paid Ads Management:"));
+    expect(lines).toHaveLength(2);
+    for (const line of lines) expect(line).toContain("Coming soon");
   });
 
   it("states the build fee, GST and billing", async () => {

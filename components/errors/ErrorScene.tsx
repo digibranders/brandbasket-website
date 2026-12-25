@@ -43,7 +43,7 @@ export function ErrorScene({ scene, code }: { readonly scene: ErrorSceneKind; re
           <span className="error-connection-mark"><i /><i /><i /></span>
         </>}
       </div>
-      <button type="button" className="error-motion-toggle" aria-label={paused ? ERROR_UI.resume : ERROR_UI.pause} title={paused ? ERROR_UI.resume : ERROR_UI.pause} aria-pressed={paused} onClick={() => setPaused((value) => !value)} />
+      <button type="button" className="error-motion-toggle" aria-label={paused ? ERROR_UI.resume : ERROR_UI.pause} title={paused ? ERROR_UI.resume : ERROR_UI.pause} onClick={() => setPaused((value) => !value)} />
     </div>
   );
 }

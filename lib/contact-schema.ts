@@ -10,17 +10,20 @@ z.config({ jitless: true });
 /** No control characters (CR, LF, NUL and friends): these fields reach the mail subject and the reply-to name. */
 const NO_CONTROL = /^\P{Cc}*$/u;
 
+/** 10 to 15 digits, however they are spaced: "+91 98200 12345", "98200-12345", "(415) 555-0100". */
+const PHONE = /^\+?(?:[ ().-]*\d){10,15}$/;
+
 const optionalText = (max: number, oneLine = false) => {
   const text = z.string().trim().max(max);
   return z.union([oneLine ? text.regex(NO_CONTROL, CONTACT_ERRORS.form) : text, z.literal("")]).optional();
 };
 
 /** Field length caps, shared with the inputs' maxLength so the browser never lets a visitor exceed them. */
-export const CONTACT_MAX = { name: 80, phone: 16, email: 120, business: 120, city: 60, message: 1500 } as const;
+export const CONTACT_MAX = { name: 80, phone: 20, email: 120, business: 120, city: 60, message: 1500 } as const;
 
 export const contactSchema = z.object({
   name: z.string().trim().min(2, CONTACT_ERRORS.name).max(CONTACT_MAX.name).regex(NO_CONTROL, CONTACT_ERRORS.name),
-  phone: z.union([z.string().trim().regex(/^\+?[0-9][0-9 ]{9,14}$/, CONTACT_ERRORS.phone), z.literal("")]).optional(),
+  phone: z.union([z.string().trim().max(CONTACT_MAX.phone, CONTACT_ERRORS.phone).regex(PHONE, CONTACT_ERRORS.phone), z.literal("")]).optional(),
   email: z.email(CONTACT_ERRORS.email).max(CONTACT_MAX.email),
   business: z.string().trim().min(2, CONTACT_ERRORS.business).max(CONTACT_MAX.business).regex(NO_CONTROL, CONTACT_ERRORS.business),
   city: optionalText(CONTACT_MAX.city, true),

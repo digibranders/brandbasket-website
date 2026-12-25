@@ -4,6 +4,8 @@ import { serverEnv } from "@/lib/env";
 const BREVO_API_URL = "https://api.brevo.com/v3/smtp/email";
 /** A hung Brevo call must not hold the function open until the platform kills it. */
 const BREVO_TIMEOUT_MS = 10_000;
+/** Brevo refuses the whole mail when a name is longer. */
+const BREVO_NAME_MAX = 70;
 
 export type EmailAddress = {
   email: string;
@@ -26,6 +28,8 @@ export class BrevoSendError extends Error {
   }
 }
 
+const fitName = (address: EmailAddress): EmailAddress => (address.name === undefined ? address : { ...address, name: Array.from(address.name).slice(0, BREVO_NAME_MAX).join("") });
+
 export async function sendTransactionalEmail(params: SendTransactionalEmailParams): Promise<void> {
   const apiKey = serverEnv().BREVO_API_KEY?.trim();
   // Only outside production: a production server without a key must fail loudly, not report mail as sent.
@@ -41,9 +45,9 @@ export async function sendTransactionalEmail(params: SendTransactionalEmailParam
       "api-key": serverEnv().BREVO_API_KEY,
     },
     body: JSON.stringify({
-      sender: params.sender,
-      to: params.to,
-      replyTo: params.replyTo,
+      sender: fitName(params.sender),
+      to: params.to.map(fitName),
+      replyTo: params.replyTo && fitName(params.replyTo),
       subject: params.subject,
       htmlContent: params.htmlContent,
       textContent: params.textContent,

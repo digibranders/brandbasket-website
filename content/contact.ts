@@ -3,7 +3,7 @@
 
 export const CONTACT_PAGE = {
   title: "Contact us.",
-  lede: "Ask about a free website, a plan, or the site you already have. We reply within one working day.",
+  lede: "Ask about a new website, a plan, or the site you already have. We reply within one working day.",
   whatsappNote: "the fastest way to reach us",
 } as const;
 
@@ -14,7 +14,7 @@ export const CONTACT_NEXT = { heading: "What happens next" } as const;
 export const CONTACT_CHAT = {
   title: "Chat with us",
   subtitle: "Instant answers about plans, pricing and your website",
-  greeting: "Hi! I'm the Brandbasket assistant. how can i help ?",
+  greeting: "Hi! I'm the Brandbasket assistant. How can I help?",
   /** Tap to ask. They are shown only until the visitor sends a first message. */
   starters: ["Is the website really free?", "Can I cancel?"],
   /** Hands the visitor to the team: a link to the contact form further down the page, shown with the starters. */
@@ -50,7 +50,7 @@ export const CONTACT_LEAD = {
   errors: {
     name: "Please enter your name.",
     email: "Please enter a valid email address.",
-    failed: "We could not send your details. Please try again, or use the form below.",
+    failed: "We could not send your details. Please try again, or use the contact form.",
   },
 } as const;
 

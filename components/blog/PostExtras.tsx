@@ -24,7 +24,7 @@ export function RelatedPosts({ posts, categoryName }: { readonly posts: readonly
   return (
     <section aria-labelledby="related-h" className="mt-24">
       <h2 id="related-h" className="mb-8 font-display text-[clamp(30px,3.4vw,44px)] font-normal leading-none tracking-[-0.045em]">
-        {categoryName === null ? BLOG_COPY.post.relatedFallback : `${BLOG_COPY.post.relatedPrefix} ${categoryName.toLowerCase()}`}
+        {categoryName === null ? BLOG_COPY.post.relatedFallback : `${BLOG_COPY.post.relatedPrefix} ${categoryName}`}
       </h2>
       <div className="grid gap-7 min-[860px]:grid-cols-3">
         {posts.map((post) => <PostCard key={post.slug} post={post} heading="h3" showExcerpt={false} showCategory={false} />)}

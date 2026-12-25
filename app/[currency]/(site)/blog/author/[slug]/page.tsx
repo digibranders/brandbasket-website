@@ -11,6 +11,7 @@ import { BLOG_COPY } from "@/content/blog";
 import { getAuthor } from "@/lib/cms/blog";
 import { authorMetadata } from "@/lib/seo/blog";
 import { breadcrumbJsonLd, personJsonLd, profilePageJsonLd } from "@/lib/seo/jsonld";
+import { NOT_FOUND_METADATA } from "@/lib/seo/metadata";
 
 interface Props {
   readonly params: Promise<{ readonly slug: string }>;
@@ -24,7 +25,7 @@ function linkLabel(address: string): { readonly label: string; readonly linkedin
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const found = await getAuthor((await params).slug);
-  return found === null || "redirect" in found ? {} : authorMetadata(found.author);
+  return found === null || "redirect" in found ? NOT_FOUND_METADATA : authorMetadata(found.author);
 }
 
 export default async function AuthorPage({ params }: Props): Promise<ReactElement> {

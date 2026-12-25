@@ -65,13 +65,10 @@ function postContact(contact: PlatformContact, noticeVersion: string, request: R
   return postLead({ kind: "contact", contact: { ...contact, page: pageOf(request) }, clientIp: clientKey(request), noticeVersion, ...campaignField(campaign) }, env, label);
 }
 
-/**
- * Copies an enquiry the team has already been emailed into the platform, so it shows in the staff console. Never throws:
- * the message is safe in the inbox whatever happens here, so a failure is logged without any personal field.
- */
-export async function forwardEnquiry(lead: ContactInput, request: Request, env: PlatformLeadsEnv): Promise<void> {
+/** Copies an enquiry into the platform, so it shows in the staff console. True when it was stored. Never throws; a failure is logged without any personal field. */
+export async function forwardEnquiry(lead: ContactInput, request: Request, env: PlatformLeadsEnv): Promise<boolean> {
   // The form no longer takes a basket; the platform's intake still wants the list.
-  await postContact({ name: lead.name, business: lead.business, email: lead.email, phone: lead.phone ?? "", city: lead.city ?? "", plans: [], message: lead.message }, lead.noticeVersion, request, env, "contact", lead.campaign);
+  return postContact({ name: lead.name, business: lead.business, email: lead.email, phone: lead.phone ?? "", city: lead.city ?? "", plans: [], message: lead.message }, lead.noticeVersion, request, env, "contact", lead.campaign);
 }
 
 /** The ad page's business name until the sign-up asks for it: the platform's intake wants one. */

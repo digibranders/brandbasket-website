@@ -10,7 +10,7 @@ const gstPercent = Math.round(GST_RATE * 100);
 
 export const refundPolicy: LegalDocument = {
   title: "Refund and cancellation policy",
-  updated: "October 2026",
+  updated: "November 2026",
   version: LEGAL_TEXT_VERSION,
   intro: `How billing, cancellation and refunds work for everything you buy from ${tradeName}, a brand of ${legalName}. This policy forms part of our Terms and conditions. Prices are in Indian rupees, and every price includes GST at ${gstPercent}%.`,
   sections: [

@@ -92,6 +92,10 @@ describe("buildConfirmationEmail", () => {
     expect(mail.html).toContain("https://www.brandbasket.in/email/brandbasket-logo.png");
   });
 
+  it.each(["प्रिया", "राहुल", "கார்த்திக்", "D’Souza", "O'Brien"])("greets %s by name", (name) => {
+    expect(buildConfirmationEmail({ ...lead, name: `${name} Test` }).text).toContain(`Hi ${name},`);
+  });
+
   it("offers a WhatsApp button and the phone number", () => {
     const mail = buildConfirmationEmail(lead);
     expect(mail.html).toContain(">Chat on WhatsApp<");

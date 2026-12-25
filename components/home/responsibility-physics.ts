@@ -48,7 +48,8 @@ interface Handles {
   raf: number;
   toss: ReturnType<typeof setInterval> | undefined;
   kick: ReturnType<typeof setTimeout> | undefined;
-  up: ((e: MouseEvent) => void) | null;
+  /** Takes the drag listeners off again; Matter has no call for it. */
+  release: (() => void) | null;
 }
 
 const STEP_MS = 1000 / 60;
@@ -100,7 +101,7 @@ export function createBasket(M: MatterLib, parts: BasketParts): BasketRun {
     cancelAnimationFrame(run.raf);
     clearInterval(run.toss);
     clearTimeout(run.kick);
-    if (run.up) window.removeEventListener("mouseup", run.up);
+    run.release?.();
     svgHost.replaceChildren();
     for (const el of chipEls) { el.style.transform = ""; el.classList.remove("ok", "live"); }
     arena.classList.remove("done", "grabbing");
@@ -161,18 +162,21 @@ export function createBasket(M: MatterLib, parts: BasketParts): BasketRun {
     });
 
     const state = { dragging: false, pausedUntil: 0 };
-    let up: ((e: MouseEvent) => void) | null = null;
+    let release: (() => void) | null = null;
     if (fine && !reduced) {
       const mouse = Mouse.create(arena);
       // Matter's wheel listeners would swallow page scrolling over the stage.
-      const wheel = (mouse as unknown as { mousewheel: EventListener }).mousewheel;
-      for (const e of ["mousewheel", "DOMMouseScroll", "wheel"]) arena.removeEventListener(e, wheel);
+      const { mousewheel, mousemove, mousedown, mouseup } = mouse as unknown as Readonly<Record<"mousewheel" | "mousemove" | "mousedown" | "mouseup", EventListener>>;
+      for (const e of ["mousewheel", "DOMMouseScroll", "wheel"]) arena.removeEventListener(e, mousewheel);
       const mc = MouseConstraint.create(engine, { mouse, constraint: { stiffness: 0.2, render: { visible: false } } as MatterNS.IConstraintDefinition });
       Composite.add(engine.world, mc);
       Events.on(mc, "startdrag", () => { state.dragging = true; arena.classList.add("grabbing"); });
       Events.on(mc, "enddrag", () => { state.dragging = false; state.pausedUntil = performance.now() + 2400; arena.classList.remove("grabbing"); });
-      up = (mouse as unknown as { mouseup: (e: MouseEvent) => void }).mouseup;
-      window.addEventListener("mouseup", up);
+      window.addEventListener("mouseup", mouseup);
+      release = () => {
+        window.removeEventListener("mouseup", mouseup);
+        for (const [type, listener] of [["mousemove", mousemove], ["mousedown", mousedown], ["mouseup", mouseup], ["touchmove", mousemove], ["touchstart", mousedown], ["touchend", mouseup]] as const) arena.removeEventListener(type, listener);
+      };
     }
 
     const paint = (): void => {
@@ -245,12 +249,12 @@ export function createBasket(M: MatterLib, parts: BasketParts): BasketRun {
       // No motion: settle the finished state at once.
       for (let k = 0; k < 1400; k++) Engine.update(engine, STEP_MS);
       paint();
-      run = { raf: 0, toss: undefined, kick: undefined, up };
+      run = { raf: 0, toss: undefined, kick: undefined, release };
       return;
     }
     let last = performance.now();
     let acc = 0;
-    const handles: Handles = { raf: 0, toss: undefined, kick: undefined, up };
+    const handles: Handles = { raf: 0, toss: undefined, kick: undefined, release };
     const loop = (now: number): void => {
       acc = Math.min(acc + now - last, STEP_MS * 4);
       last = now;

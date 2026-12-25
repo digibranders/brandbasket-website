@@ -34,6 +34,16 @@ const answerSchema = z.object({ answer: z.string().min(1), session_id: z.string(
 /** The status codes OyeChats uses for the cases a visitor should hear about in plain words. */
 const FAILURE_BY_STATUS: Readonly<Record<number, ChatFailure>> = { 402: "over_capacity", 429: "rate_limited", 503: "maintenance" };
 
+/** Aborts when either signal does. AbortSignal.any does this, but Safari before 17.4 and Chrome before 116 do not have it. */
+function eitherSignal(...signals: readonly AbortSignal[]): AbortSignal {
+  const controller = new AbortController();
+  for (const signal of signals) {
+    if (signal.aborted) controller.abort(signal.reason);
+    signal.addEventListener("abort", () => controller.abort(signal.reason), { once: true });
+  }
+  return controller.signal;
+}
+
 export async function askBot({ question, sessionId, botKey, signal, timeoutMs = 45_000, fetchFn = fetch }: AskParams): Promise<ChatAnswer> {
   const timeout = AbortSignal.timeout(timeoutMs);
   let response: Response;
@@ -42,7 +52,7 @@ export async function askBot({ question, sessionId, botKey, signal, timeoutMs = 
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Bot-Key": botKey },
       body: JSON.stringify({ question, session_id: sessionId }),
-      signal: signal === undefined ? timeout : AbortSignal.any([signal, timeout]),
+      signal: signal === undefined ? timeout : eitherSignal(signal, timeout),
     });
   } catch (error) {
     // A visitor who closes the chat cancels the request: that is not a failure to report.
@@ -84,7 +94,7 @@ export async function captureLead({ name, email, sessionId, botKey, signal, time
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Bot-Key": botKey },
       body: JSON.stringify({ session_id: sessionId, name, email }),
-      signal: signal === undefined ? timeout : AbortSignal.any([signal, timeout]),
+      signal: signal === undefined ? timeout : eitherSignal(signal, timeout),
     });
   } catch (error) {
     if (signal?.aborted === true) throw error;

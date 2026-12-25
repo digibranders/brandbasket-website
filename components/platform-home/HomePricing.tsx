@@ -33,7 +33,7 @@ function PlanCard({ plan, currency }: { readonly plan: PlanColumn; readonly curr
           <div className="flex items-center gap-3.5">
             <span aria-hidden="true" className="grid size-12 flex-none place-items-center rounded-2xl bg-[var(--c)] text-action-ink"><PlanIcon weight="fill" className="size-6" /></span>
             <div>
-              <p className="text-[13px] font-semibold text-[var(--c)]">{HOME_PRICING.planPrefix}</p>
+              <p className="text-[13px] font-semibold text-[color-mix(in_srgb,var(--c)_85%,var(--ink))]">{HOME_PRICING.planPrefix}</p>
               <h3 id={headingId} className="font-display text-[clamp(21px,1.9vw,25px)] font-semibold leading-[1.15] tracking-[-0.03em]">{plan.name}</h3>
             </div>
           </div>

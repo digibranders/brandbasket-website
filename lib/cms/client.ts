@@ -54,7 +54,14 @@ export async function cmsGet<T>(path: string, schema: ZodType<T>, options: CmsFe
     }
     // 401 or 400 means this site is misconfigured: retrying cannot help.
     if (!response.ok) throw new CmsError(`The CMS refused ${path}: HTTP ${response.status}.`);
-    const parsed = schema.safeParse(await response.json());
+    let body: unknown;
+    try {
+      body = await response.json();
+    } catch (error) {
+      failure = error instanceof Error ? error.message : String(error);
+      continue;
+    }
+    const parsed = schema.safeParse(body);
     if (!parsed.success) throw new CmsError(`The CMS answered ${path} in a shape this site does not know: ${parsed.error.issues.map((issue) => issue.path.join(".")).join(", ")}.`);
     return { ok: true, data: parsed.data };
   }

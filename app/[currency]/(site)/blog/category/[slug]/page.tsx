@@ -10,6 +10,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { getCategories, getCategory } from "@/lib/cms/blog";
 import { categoryMetadata } from "@/lib/seo/blog";
 import { breadcrumbJsonLd } from "@/lib/seo/jsonld";
+import { NOT_FOUND_METADATA } from "@/lib/seo/metadata";
 
 interface Props {
   readonly params: Promise<{ readonly slug: string }>;
@@ -17,7 +18,7 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const found = await getCategory((await params).slug);
-  return found === null || "redirect" in found ? {} : categoryMetadata(found.category);
+  return found === null || "redirect" in found ? NOT_FOUND_METADATA : categoryMetadata(found.category);
 }
 
 export default async function CategoryPage({ params }: Props): Promise<ReactElement> {
